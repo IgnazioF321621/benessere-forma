@@ -1694,6 +1694,7 @@ window.smartSavePasto = async function() {
       if (p0 && p0.time) return String(p0.time).slice(0, 5);
       if (ST.smartForm.editingTime) return String(ST.smartForm.editingTime).slice(0, 5);
     }
+    if (!isEdit && ST.smartForm.oraScelta) return ST.smartForm.oraScelta;   // «Da confermare» (app/conferma.js): l'ora solita, non adesso
     const inputEl = document.getElementById('log-time');
     if (inputEl && inputEl.value) return inputEl.value;
     const now = new Date();

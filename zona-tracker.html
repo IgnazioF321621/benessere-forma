@@ -19,7 +19,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232A7A6F'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='46' fill='white'%3EZT%3C/text%3E%3C/svg%3E"/>
 <link rel="apple-touch-icon" href="assets/icone/icona-180.png"/>
 
-<link rel="stylesheet" href="app/stile.css?v=20261223-2121"/>
+<link rel="stylesheet" href="app/stile.css?v=20261223-2303"/>
 <!-- La veste nuova, Giro 1 (Passo 0, Ignazio 29/10/2026): html.v5 la accende. Dal 29/10/2026 sera è accesa per tutti (Ignazio): la spegne solo
      zt_v5 = '0' sul telefono, messo da ?v5=0 o dall'interruttore in Impostazioni › Crediti; ?v5=1 la riaccende; letto, ?v5 esce dall'indirizzo (gli altri parametri, ?code= e #access_token compresi, restano), così una ricarica non la riaccende. Qui, prima del disegno, così la pagina non cambia veste sotto gli occhi -->
 <script>(function(){try{var q=new URLSearchParams(location.search).get('v5');if(q==='1')localStorage.removeItem('zt_v5');if(q==='0')localStorage.setItem('zt_v5','0');if(q!==null){var u=new URL(location.href);u.searchParams.delete('v5');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}if(localStorage.getItem('zt_v5')!=='0')document.documentElement.classList.add('v5');}catch(e){}})();</script>
@@ -1296,10 +1296,11 @@
         </div>
       </div>
       <!-- Notifiche 170: i promemoria del pasto non registrato. Partono spenti; la scelta sta in profiles.promemoria_pasti e si
-           scrive subito, al tocco (app/notifiche.js); l'avviso lo manda il Worker alle 10, 15 e 22 di Roma se il pasto manca. -->
+           scrive subito, al tocco (app/notifiche.js); l'avviso lo manda il Worker alle 10, 15 e 22 di Roma se il pasto manca.
+           Notifiche 180: anche pesata (alle 7) e integratori (insieme ai pasti), in profiles.promemoria_altri. -->
       <div class="onb-field" style="margin-top:14px;">
-        <label>Promemoria dei pasti</label>
-        <div style="font-size:12px;color:var(--t2);font-family:var(--font-sans);line-height:1.5;margin-bottom:4px;">Se a quell'ora il pasto non è registrato, ti arriva un avviso sul telefono.</div>
+        <label>Promemoria sul telefono</label>
+        <div style="font-size:12px;color:var(--t2);font-family:var(--font-sans);line-height:1.5;margin-bottom:4px;">Se a quell'ora manca qualcosa, ti arriva un avviso: lo tocchi e confermi.</div>
         <div id="set-promemoria"></div>
         <div id="set-prom-nota" style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:6px;line-height:1.5;"></div>
       </div>
@@ -1395,6 +1396,11 @@
     </div>
 
     <div class="set-pagina" data-pagina="salute" hidden>
+      <!-- Notifiche 180: la pesata che arriva da sola da Apple Salute con Comandi rapidi (app/conferma.js, POST /pesata del Worker) -->
+      <div style="margin-bottom:24px;">
+        <div class="lbl">Pesata automatica</div>
+        <div id="set-pesata"></div>
+      </div>
       <div style="margin-bottom:20px;">
       <div class="lbl">Note sulla salute</div>
       <textarea id="set-note-salute" class="inp" rows="3" placeholder="es. ferritina bassa, affaticamento cronico, sonnolenza post-prandiale..."></textarea>
@@ -1442,14 +1448,14 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Moduli condivisi con il Worker: una fonte sola, shared/. Vanno prima del codice dell'app. -->
-<script src="shared/nutrizione.js?v=20261223-2121"></script>
-<script src="shared/coach_rules.js?v=20261223-2121"></script>
-<script src="shared/quadro.js?v=20261223-2121"></script>
-<script src="shared/rotazione.js?v=20261223-2121"></script>
-<script src="shared/esami.js?v=20261223-2121"></script>
-<script src="shared/ritratto.js?v=20261223-2121"></script>
-<script src="shared/fitdays.js?v=20261223-2121"></script>
-<script src="shared/promemoria.js?v=20261223-2121"></script>
+<script src="shared/nutrizione.js?v=20261223-2303"></script>
+<script src="shared/coach_rules.js?v=20261223-2303"></script>
+<script src="shared/quadro.js?v=20261223-2303"></script>
+<script src="shared/rotazione.js?v=20261223-2303"></script>
+<script src="shared/esami.js?v=20261223-2303"></script>
+<script src="shared/ritratto.js?v=20261223-2303"></script>
+<script src="shared/fitdays.js?v=20261223-2303"></script>
+<script src="shared/promemoria.js?v=20261223-2303"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // CONFIG
@@ -1556,7 +1562,7 @@ const DEFAULT_SLOT_TIP = 'Segui le indicazioni del prodotto';
 // ═══════════════════════════════════════════════════════════
 // VERSION (sostituita automaticamente da .git/hooks/pre-commit)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '2026.12.23 · 21:21';
+const APP_VERSION = '2026.12.23 · 23:03';
 
 // ═══════════════════════════════════════════════════════════
 // NOME DEL COACH — provvisorio, in prova.
@@ -1588,18 +1594,19 @@ function showClosedScreen() {
 }
 
 </script>
-<script src="app/comune.js?v=20261223-2121"></script>
-<script src="app/body.js?v=20261223-2121"></script>
-<script src="app/nutrition.js?v=20261223-2121"></script>
-<script src="app/home.js?v=20261223-2121"></script>
-<script src="app/training_generatore.js?v=20261223-2121"></script>
-<script src="app/training.js?v=20261223-2121"></script>
-<script src="app/pirsi.js?v=20261223-2121"></script>
-<script src="app/onboarding.js?v=20261223-2121"></script>
-<script src="app/impostazioni.js?v=20261223-2121"></script>
-<script src="app/segnala.js?v=20261223-2121"></script>
-<script src="app/notifiche.js?v=20261223-2121"></script>
-<script src="app/analisi.js?v=20261223-2121"></script>
+<script src="app/comune.js?v=20261223-2303"></script>
+<script src="app/body.js?v=20261223-2303"></script>
+<script src="app/nutrition.js?v=20261223-2303"></script>
+<script src="app/home.js?v=20261223-2303"></script>
+<script src="app/training_generatore.js?v=20261223-2303"></script>
+<script src="app/training.js?v=20261223-2303"></script>
+<script src="app/pirsi.js?v=20261223-2303"></script>
+<script src="app/onboarding.js?v=20261223-2303"></script>
+<script src="app/impostazioni.js?v=20261223-2303"></script>
+<script src="app/segnala.js?v=20261223-2303"></script>
+<script src="app/notifiche.js?v=20261223-2303"></script>
+<script src="app/analisi.js?v=20261223-2303"></script>
+<script src="app/conferma.js?v=20261223-2303"></script>
 <script>
 // Onboarding: calcolo del fabbisogno (TDEE) con la soglia minima di calorie, M1 (benvenuto, accesso, 7 passi): spostato in app/onboarding.js (Fondamenta 035, tappa 9).
 
@@ -2151,7 +2158,10 @@ function _rinfrescoFinale(profRes) {
     ST.profile = profile;
     if (profileIsComplete(profile)) applyProfile(profile);
   }
+  // Pesata automatica accesa: il peso può essere arrivato mentre l'app era chiusa
+  if(ST.profile && ST.profile.pesata_token && ST.weightLogs) loadWeightLogs().then(() => renderPage(ST.page)).catch(() => {});
   renderPage(ST.page);
+  if(typeof confermaAggiorna === 'function') confermaAggiorna();
   saveCache();
   ST.lastRefreshAt = Date.now();
 }

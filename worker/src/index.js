@@ -11,17 +11,20 @@
 //                            PDF anche di più pagine o foto; il file non si conserva, la lettura torna all'app
 //   GET  /calendario       -> il calendario delle sedute a cui l'iPhone si iscrive (text/calendar, src/calendario.js):
 //                            ?t=<calendario_token del profilo>; nessun token valido → 404. Solo letture
+//   POST /pesata           -> la pesata di oggi mandata da Comandi rapidi dell'iPhone (src/pesata.js, Notifiche 180):
+//                            ?t=<pesata_token del profilo>, corpo { peso }
 //   GET  /push-chiave      -> la chiave pubblica VAPID con cui l'app iscrive il telefono alle notifiche
 //                            (Notifiche 170): { chiave } o 404 se il Worker non ha le chiavi
 //   tutto il resto         -> 404
 // Cron:
 //   lunedì 06:00 Europe/Rome -> Pirsi propone: quadro della settimana chiusa + proposte (src/coach-cron.js)
-//   ogni ora, alle 10, 15 e 22 di Roma -> il promemoria del pasto non registrato (src/promemoria-cron.js)
+//   ogni ora, alle 7, 10, 15 e 22 di Roma -> pesata, pasti e integratori che mancano (src/promemoria-cron.js)
 
 import { handleVisionCheck } from './vision-check.js';
 import { handleFitdays } from './fitdays.js';
 import { handleEsami } from './esami.js';
 import { handleCalendario } from './calendario.js';
+import { handlePesata } from './pesata.js';
 import { handleScheduled } from './coach-cron.js';
 import { handlePromemoria } from './promemoria-cron.js';
 import { chiavePubblica } from './webpush.js';
@@ -279,6 +282,7 @@ async function instrada(request, env) {
     : url.pathname === '/fitdays-report' ? 'fitdays'
     : url.pathname === '/esami-report' ? 'esami'
     : url.pathname === '/calendario' ? 'calendario'
+    : url.pathname === '/pesata' ? 'pesata'
     : url.pathname === '/push-chiave' ? 'push-chiave'
     : null;
   if (!rotta) return jsonResponse({ error: { source: 'worker', kind: 'not-found', status: 404, code: null, message: 'Non trovato' } }, 404);
@@ -289,6 +293,7 @@ async function instrada(request, env) {
   if (rotta === 'fitdays') return handleFitdays(request, env, {});
   if (rotta === 'esami') return handleEsami(request, env, {});
   if (rotta === 'calendario') return handleCalendario(request, env);
+  if (rotta === 'pesata') return handlePesata(request, env);
   if (rotta === 'push-chiave') return handlePushChiave(request, env);
   return handleGroqProxy(request, env);
 }
