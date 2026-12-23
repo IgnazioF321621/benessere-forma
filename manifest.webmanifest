@@ -1,10 +1,10 @@
 {
   "name": "Zona Tracker",
   "short_name": "Zona Tracker",
-  "description": "Benessere e Forma: nutrizione, allenamento e misure, con il coach.",
+  "description": "Nutrizione, allenamento e misure, con il coach.",
   "lang": "it",
-  "start_url": "/benessere-forma/zona-tracker.html",
-  "scope": "/benessere-forma/",
+  "start_url": "zona-tracker.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#F5F3EE",
   "theme_color": "#F5F3EE",

@@ -97,11 +97,11 @@ function fotografa(win){
   { const b = await apri({ locale:{ zt_v5:'1' } });
     atteso('accesa per tutti: senza lo spegnimento parte accesa (anche col vecchio zt_v5 = 1)', classe(b), true);
     b.win.close(); }
-  { const b = await apri({ url:'https://ignaziof321621.github.io/benessere-forma/zona-tracker.html?test=0&v5=1&da=link#sezione' });
+  { const b = await apri({ url:'https://ignaziof321621.github.io/zona-tracker/zona-tracker.html?test=0&v5=1&da=link#sezione' });
     atteso('?v5=1 la accende (toglie lo spegnimento)', [classe(b), chiave(b)], [true, null]);
     atteso('letto, ?v5 esce dall\'indirizzo e gli altri parametri e il # restano', [b.win.location.search, b.win.location.hash], ['?test=0&da=link', '#sezione']);
     b.win.close(); }
-  { const b = await apri({ url:'https://ignaziof321621.github.io/benessere-forma/zona-tracker.html?v5=0', locale:{ zt_v5:'1' } });
+  { const b = await apri({ url:'https://ignaziof321621.github.io/zona-tracker/zona-tracker.html?v5=0', locale:{ zt_v5:'1' } });
     atteso('?v5=0 la spegne e lo ricorda', [classe(b), chiave(b)], [false, '0']);
     b.win.close(); }
 

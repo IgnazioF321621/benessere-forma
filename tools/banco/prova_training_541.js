@@ -92,10 +92,10 @@ function avvio(url){
   // ── 3 · ?apri=training ──
   {
     const a = await nuovo();
-    a.W.history.replaceState(null, '', '/benessere-forma/zona-tracker.html?apri=training&v=1#x');
+    a.W.history.replaceState(null, '', '/zona-tracker/zona-tracker.html?apri=training&v=1#x');
     const p1 = a.W.paginaDiAvvio();
     atteso('3 · ?apri=training → Training, e il parametro esce dall\'indirizzo (gli altri restano)', [p1, a.W.location.search, a.W.location.hash], ['training', '?v=1', '#x']);
-    a.W.history.replaceState(null, '', '/benessere-forma/zona-tracker.html?apri=boh');
+    a.W.history.replaceState(null, '', '/zona-tracker/zona-tracker.html?apri=boh');
     atteso('3 · ?apri=altro → Home, e il parametro esce lo stesso; senza parametro Home', [a.W.paginaDiAvvio(), a.W.location.search, a.W.paginaDiAvvio()], ['home', '', 'home']);
     const r1 = await avvio('https://ignaziof321621.github.io/benessere-forma/zona-tracker.html?apri=training');
     atteso('3 · all\'avvio vero, con ?apri=training: l\'app si apre su Training, l\'indirizzo è pulito, zero errori', [r1.pagina, r1.indirizzo, r1.errori], ['training', '', 0]);

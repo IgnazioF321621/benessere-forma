@@ -66,8 +66,7 @@ button:disabled{cursor:not-allowed;opacity:.45;transform:none!important;}
 .closed-exit{margin-top:28px;background:none;border:none;cursor:pointer;font-family:var(--font-mono);font-size:12px;color:var(--t3);text-decoration:underline;}
 .splash-logo{animation:splashPulse 1.5s ease-in-out infinite;}
 @keyframes splashPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
-.splash-brand{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:rgba(var(--bianco-rgb),.6);font-family:var(--font-mono);margin-top:18px;}
-.splash-title{font-size:26px;font-weight:800;color:var(--bianco);margin-top:6px;letter-spacing:-.5px;}
+.splash-title{font-size:26px;font-weight:800;color:var(--bianco);margin-top:18px;letter-spacing:-.5px;}
 .splash-loader{width:40px;height:3px;background:rgba(var(--bianco-rgb),.2);border-radius:2px;margin-top:28px;overflow:hidden;}
 .splash-loader-bar{height:100%;width:0;background:var(--bianco);border-radius:2px;animation:loadBar 1.8s ease forwards;}
 @keyframes loadBar{0%{width:0;}60%{width:70%;}100%{width:100%;}}
@@ -1188,7 +1187,6 @@ div.ex-media-vuoto{display:flex;align-items:center;justify-content:center;text-a
 .m1-welcome-logo svg{flex-shrink:0;}
 .m1-welcome-logo-text{display:flex;flex-direction:column;line-height:1.1;}
 .m1-welcome-logo-name{font-family:var(--font-sans);font-size:18px;font-weight:700;color:var(--t1);}
-.m1-welcome-logo-sub{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);margin-top:3px;}
 .m1-welcome-title{font-family:var(--font-sans);font-weight:800;font-size:30px;line-height:1.05;letter-spacing:-.02em;color:var(--t1);margin-top:32px;}
 .m1-welcome-title-accent{color:var(--acc);}
 .m1-welcome-sub{font-family:var(--font-sans);font-size:15px;color:var(--t3);line-height:1.5;margin-top:14px;}

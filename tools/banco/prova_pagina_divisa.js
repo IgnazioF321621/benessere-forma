@@ -28,7 +28,7 @@ function avviaSW(){
   const cache = { put: async (k, r) => { archivio.set(typeof k === 'string' ? k : new URL(k.url).pathname, r); }, };
   const ctx = {
     URL, Promise, console, setTimeout, clearTimeout,
-    self: { location: { origin: 'https://ignaziof321621.github.io' }, skipWaiting(){}, clients: { claim(){} }, addEventListener: (t, f) => { ascolti[t] = f; } },
+    self: { location: { origin: 'https://ignaziof321621.github.io', href: 'https://ignaziof321621.github.io/zona-tracker/sw.js' }, skipWaiting(){}, clients: { claim(){} }, addEventListener: (t, f) => { ascolti[t] = f; } },
     caches: { open: async () => cache, keys: async () => ['zt-v2'], delete: async () => true,
               match: async (k) => archivio.get(typeof k === 'string' ? k : new URL(k.url).pathname) },
     fetch: (r) => { const u = typeof r === 'string' ? r : new URL(r.url).pathname; chieste.push(u); if(lenta) return new Promise(() => {}); if(!inLinea) return Promise.reject(new Error('senza rete')); return Promise.resolve(u in rete ? risposta(rete[u]) : risposta('', false)); },

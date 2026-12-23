@@ -38,7 +38,8 @@ export const PULIZIA_GIORNI = 30;
 // Il nome del coach nel titolo dell'avviso. Nell'app vive in COACH_NAME (zona-tracker.html); il Worker non
 // legge la pagina, quindi qui c'è la seconda e ultima copia fuori dai prompt (docs/COACH.md → La costante).
 export const COACH_NAME = 'Pirsi';
-const URL_APERTURA = '/benessere-forma/zona-tracker.html?apri=oggi';
+// Relativo alla cartella dell'app: lo completa il service worker del telefono, così vale a qualunque indirizzo.
+const URL_APERTURA = 'zona-tracker.html?apri=oggi';
 
 const svc = (env) => ({ apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` });
 const breve = (id) => String(id).slice(0, 8);
