@@ -106,7 +106,7 @@ function fotografa(win){
     b.win.close(); }
 
   // ── 2. in Chrome vero, la Home a 390 px: spenta e accesa ──
-  const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  const CHROME = process.env.CHROME || process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   if(!fs.existsSync(CHROME)){ atteso('Chrome trovato', false, true); console.log(`\n${ko} KO`); process.exit(1); }
   const radice = fs.mkdtempSync(path.join(os.tmpdir(), 'zt-veste-'));
   fs.copyFileSync(path.join(REPO, 'app', 'stile.css'), path.join(radice, 'stile.css'));

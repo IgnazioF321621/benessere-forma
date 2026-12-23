@@ -92,7 +92,7 @@ const rotto = { ...senzaVeste(N), nomi: { ...N.nomi, 'carta': '#FFFCF7' } };
 atteso('controprova: con --carta cambiata di un punto il confronto se ne accorge', piatto(rotto) !== a);
 
 // ── 3. in Chrome vero: le schermate dell'app con lo stile di prima e con il nuovo ──
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = process.env.CHROME || process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if(!fs.existsSync(CHROME)){ atteso('Chrome trovato', false, CHROME); console.log(`\n${ko} KO`); process.exit(1); }
 const { boot } = require('./banco');
 const U = 'u1', OGGI = '2026-10-04';

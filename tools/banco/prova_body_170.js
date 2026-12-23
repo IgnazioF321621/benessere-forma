@@ -195,7 +195,7 @@ function csvGrande(n){
     atteso('tabella aperta · 30 righe × 38 date, le date in colonna dalla più recente, la colonna del nome con l\'unità, i fuori fascia segnati', [tab.querySelectorAll('tbody tr').length, tab.querySelectorAll('thead th').length, testo(tab.querySelector('thead th:nth-child(2)')), /^Ferritina.*ng\/mL$/.test(testo(tab.querySelector('tbody th'))), tab.querySelectorAll('td.an-fuori').length >= 2, !!d.querySelector('.an-tab-scroll')], [30, 39, '28 mar 26', true, true, true]);
     b.chrome = { html: b.win.document };
     // l'altezza in Chrome vero: la scheda chiusa con 38 prelievi deve stare sotto i 2 400 px a 390 px di larghezza
-    const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+    const CHROME = process.env.CHROME || process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
     if(fs.existsSync(CHROME)){
       b.ST.analisiFamiglie = {}; b.ST.analisiValore = null; b.ST.analisiTutte = false; b.ST.analisiAperta = null; b.ST.analisiTabella = false;
       for(let i = 0; i < 500 && !d.getElementById('app').classList.contains('visible'); i++) await attendi(10);

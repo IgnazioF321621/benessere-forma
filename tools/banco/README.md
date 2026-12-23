@@ -155,3 +155,8 @@ Se la prova che sul nuovo dà OK non dà **KO** sul vecchio, non sta misurando q
 - lo stato dell'app si prende con `win.eval('ST')` (le `const` di un classic script non stanno su `window`, le `function` sì)
 - ogni seduta di Training si apre pronta da registrare (Training 530): basta `ST.trainSession = 'upperA'`. Le prove di prima scrivono ancora `ST.trainAnticipato`, che l'app non legge più
 - una funzione globale si può sostituire per la durata della prova: `win.getCycleWeekInfo = () => ({ isScarico:true, … })`
+
+
+## Nel cloud o su un Mac nuovo
+
+`source tools/cloud/prepara.sh` installa jsdom, acorn e wrangler fuori dal repo, imposta `NODE_PATH` e cerca Chrome (`CHROME` o `CHROME_PATH`, poi `/usr/bin/google-chrome`). Le prove col browser leggono `CHROME` o `CHROME_PATH`.
