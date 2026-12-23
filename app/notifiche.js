@@ -25,7 +25,7 @@
 async function _swRegistrazione() {
   try {
     if(typeof navigator === 'undefined' || !navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return null;
-    return (await navigator.serviceWorker.getRegistration('/benessere-forma/')) || (await navigator.serviceWorker.getRegistration()) || null;
+    return (await navigator.serviceWorker.getRegistration()) || null;
   } catch(e) { return null; }
 }
 

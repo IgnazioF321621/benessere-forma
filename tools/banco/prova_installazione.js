@@ -15,7 +15,7 @@ const misuraPng = (f) => { const b = fs.readFileSync(path.join(REPO, f)); return
 (async () => {
   const html = fs.readFileSync(path.join(REPO, 'zona-tracker.html'), 'utf8');
   const man = JSON.parse(fs.readFileSync(path.join(REPO, 'manifest.webmanifest'), 'utf8'));
-  atteso('manifest · nome, avvio e modo app', [man.name, man.start_url, man.display, man.scope], ['Zona Tracker', '/benessere-forma/zona-tracker.html', 'standalone', '/benessere-forma/']);
+  atteso('manifest · nome, avvio e modo app', [man.name, man.start_url, man.display, man.scope], ['Zona Tracker', 'zona-tracker.html', 'standalone', './']);
   atteso('manifest · icone PNG vere della misura dichiarata, per ogni uso', man.icons.map(i => [i.purpose, i.sizes, JSON.stringify(misuraPng(i.src))]), [['any', '192x192', '[192,192]'], ['any', '512x512', '[512,512]'], ['maskable', '192x192', '[192,192]'], ['maskable', '512x512', '[512,512]']]);
   atteso('pagina · richiama il manifest e un\'icona PNG per iPhone', [/<link rel="manifest" href="manifest\.webmanifest"\/>/.test(html), /<link rel="apple-touch-icon" href="assets\/icone\/icona-180\.png"\/>/.test(html), JSON.stringify(misuraPng('assets/icone/icona-180.png'))], [true, true, '[180,180]']);
   atteso('icone · rigenerabili con lo strumento (stesso contenuto)', (() => { const prima = fs.readFileSync(path.join(REPO, 'assets/icone/icona-192.png')); require('child_process').execSync('node tools/icone/genera.js', { cwd: REPO }); return prima.equals(fs.readFileSync(path.join(REPO, 'assets/icone/icona-192.png'))); })(), true);

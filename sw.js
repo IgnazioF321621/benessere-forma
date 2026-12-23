@@ -3,14 +3,14 @@
 // Le chiamate REST a *.supabase.co non vengono intercettate (default browser, sempre network).
 
 const CACHE = 'zt-v2';
-const HTML_URL = '/benessere-forma/zona-tracker.html';
 // I file in cui è divisa la pagina (Fondamenta 035): lo stile in app/, i moduli condivisi
 // col Worker in shared/. Vanno elencati TUTTI: si salvano all'installazione, così l'app si
 // apre intera anche senza rete. Un file richiamato dalla pagina e assente da qui fa fallire
 // tools/banco/prova_pagina_divisa.js.
 // Si salvano e si ritrovano per percorso, SENZA la coda «?v=…» che il rilascio mette nella
 // pagina: senza rete conta avere il file, non quale coda aveva l'indirizzo.
-const BASE = '/benessere-forma/';
+// La cartella da cui l'app è servita si ricava dall'indirizzo di questo file: il nome del repo non è scritto qui.
+const BASE = new URL('./', self.location.href).pathname;
 const APP_DIRS = ['app/', 'shared/'];
 const APP_FILES = [
   'app/stile.css',

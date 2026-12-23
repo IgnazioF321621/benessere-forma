@@ -182,7 +182,7 @@ atteso('541 · la seduta di oggi già fatta non conta due volte', (() => {
 // l'evento con la sua durata, la sua descrizione e l'indirizzo
 const t541 = spiega(R.ics({ eventi: [{ date: GIO, sid: 'upperA', durataMin: 55, descrizione: 'Circa 55 minuti\n1. Rematore — 3 × 4-6' }, { date: '2026-10-30', sid: 'lowerA' }], nomi, orario: '07:30', chiave: 'p', adesso: ADESSO, url: R.URL_TRAINING }));
 atteso('541 · ics: DTEND con la durata della seduta, la descrizione scappata, URL; senza durata un\'ora', [t541.filter(r => r.startsWith('DTEND')), t541.find(r => r.startsWith('DESCRIPTION')), t541.filter(r => r.startsWith('URL:')).length, R.URL_TRAINING],
-  [['DTEND:20261029T072500Z', 'DTEND:20261030T073000Z'], 'DESCRIPTION:Circa 55 minuti\\n1. Rematore — 3 × 4-6', 2, 'https://ignaziof321621.github.io/benessere-forma/zona-tracker.html?apri=training']);
+  [['DTEND:20261029T072500Z', 'DTEND:20261030T073000Z'], 'DESCRIPTION:Circa 55 minuti\\n1. Rematore — 3 × 4-6', 2, 'https://ignaziof321621.github.io/zona-tracker/zona-tracker.html?apri=training']);
 
 console.log(ko ? `\n  ${ko} KO` : '\n  tutto verde');
 process.exit(ko ? 1 : 0);

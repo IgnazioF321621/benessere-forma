@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <meta name="apple-mobile-web-app-title" content="Zona Tracker"/>
 <meta name="theme-color" content="#F5F3EE"/>
-<title>Zona Tracker — Benessere & Forma</title>
+<title>Zona Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
 
@@ -32,7 +32,6 @@
     <rect width="100" height="100" rx="22" fill="rgba(255,255,255,.15)"/>
     <text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text>
   </svg>
-  <div class="splash-brand">Benessere &amp; Forma</div>
   <div class="splash-title">Zona Tracker</div>
   <div class="splash-loader"><div class="splash-loader-bar"></div></div>
 </div>
@@ -72,7 +71,6 @@
         <svg width="44" height="44" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
         <div class="m1-welcome-logo-text">
           <span class="m1-welcome-logo-name">Zona Tracker</span>
-          <span class="m1-welcome-logo-sub">Benessere &amp; Forma</span>
         </div>
       </div>
       <h1 class="m1-welcome-title">Nutrizione, allenamento e progressi.<br><span class="m1-welcome-title-accent">Tutto in un percorso.</span></h1>
@@ -89,7 +87,7 @@
       <button class="m1-back-btn" onclick="m1ShowAuth('welcome')" aria-label="Indietro">←</button>
       <div class="m1-auth-logo-mini">
         <svg width="28" height="28" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
-        <span class="m1-auth-logo-mini-text">Zona Tracker · Benessere &amp; Forma</span>
+        <span class="m1-auth-logo-mini-text">Zona Tracker</span>
       </div>
       <h1 class="m1-auth-title">Entra</h1>
       <p class="m1-auth-sub">Con la tua email e la tua password.</p>
@@ -110,7 +108,7 @@
       <button class="m1-back-btn" onclick="backToEmail()" aria-label="Indietro">←</button>
       <div class="m1-auth-logo-mini">
         <svg width="28" height="28" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
-        <span class="m1-auth-logo-mini-text">Zona Tracker · Benessere &amp; Forma</span>
+        <span class="m1-auth-logo-mini-text">Zona Tracker</span>
       </div>
       <div class="m1-auth-email-pill"><span id="m1-otp-email">—</span><button type="button" onclick="backToEmail()" aria-label="Cambia email">✕</button></div>
       <p id="auth-otp-hint" class="m1-auth-sub" style="margin-top:0;">Controlla la tua casella email e inserisci il codice.</p>
@@ -1045,7 +1043,7 @@
   <div id="header">
     <div class="h-inner">
       <div class="h-left">
-        <div class="h-brand">Benessere &amp; Forma</div>
+        <div class="h-brand">Zona Tracker</div>
         <div class="h-user-row">
           <span class="h-greeting" id="h-greeting">Ciao!</span>
           <span class="h-streak" id="h-streak" style="display:none;">🔥 0</span>
@@ -2716,7 +2714,7 @@ function controllaAggiornamenti() {
 setInterval(controllaAggiornamenti, 3 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') controllaAggiornamenti(); });
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/benessere-forma/sw.js', { scope: '/benessere-forma/' })
+  navigator.serviceWorker.register('sw.js')
     .then(reg => {
       if(reg.waiting && navigator.serviceWorker.controller) segnalaVersioneNuova();
       reg.addEventListener('updatefound', () => {

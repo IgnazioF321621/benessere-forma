@@ -48,7 +48,7 @@ var ZTRotazione = (function(){
   var TZ = 'Europe/Rome';
   var PREFISSO = '[Workout] ';               // davanti al nome della seduta nel Calendario
   var ORARIO_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-  var URL_TRAINING = 'https://ignaziof321621.github.io/benessere-forma/zona-tracker.html?apri=training';
+  var URL_TRAINING = 'https://ignaziof321621.github.io/zona-tracker/zona-tracker.html?apri=training';
   var DESCRIZIONE_MAX = 1000;                // ottetti della DESCRIPTION di un evento, oltre si tronca con «…»
   // I tempi della seduta, in secondi (Training 541). Erano nel generatore (_TRAIN_GEN_TIME_BUDGET) e nel flusso del
   // riscaldamento (WARMUP_*): adesso stanno qui, una volta, e il generatore, il riscaldamento e il calendario li leggono.

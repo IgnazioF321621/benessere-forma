@@ -15,7 +15,7 @@ function bootVivo(file){
   vc.on('jsdomError', e => logs.push(['jsdomError', e.message]));
   ['error','warn'].forEach(l => vc.on(l, (...a)=>logs.push([l, a.map(String).join(' ')])));
   const real = createClient(URL_SB, vars.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession:false, autoRefreshToken:false } });
-  const dom = new JSDOM(html, { runScripts:'dangerously', url:'https://ignaziof321621.github.io/benessere-forma/zona-tracker.html?test=0', virtualConsole: vc, pretendToBeVisual:true,
+  const dom = new JSDOM(html, { runScripts:'dangerously', url:'https://ignaziof321621.github.io/zona-tracker/zona-tracker.html?test=0', virtualConsole: vc, pretendToBeVisual:true,
     beforeParse(win){
       win.supabase = { createClient: () => real };
       win.matchMedia = ()=>({matches:false, addListener(){}, removeListener(){}, addEventListener(){}, removeEventListener(){}});

@@ -26,7 +26,7 @@ const atteso = (nome, ok, dettaglio) => { if(!ok) ko++; console.log((ok ? '  OK 
 
 const radice = fs.mkdtempSync(path.join(os.tmpdir(), 'zt-browser-'));
 function prepara(nome, html){
-  const d = path.join(radice, nome, 'benessere-forma');
+  const d = path.join(radice, nome, 'zona-tracker');
   fs.mkdirSync(d, { recursive: true });
   for(const c of ['app', 'shared']) fs.cpSync(path.join(REPO, c), path.join(d, c), { recursive: true });
   fs.writeFileSync(path.join(d, 'zona-tracker.html'), html.replace('<head>', '<head>' + SPIA));
@@ -51,10 +51,10 @@ server.listen(0, '127.0.0.1', async () => {
   const chrome = (args) => new Promise((ok) => execFile(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=390,844', '--virtual-time-budget=15000', ...args],
     { maxBuffer: 64 * 1024 * 1024, timeout: 60000 }, (err, out) => ok(String(out || ''))));
   const leggi = async (nome, q) => {
-    const m = (await chrome(['--dump-dom', `${base}/${nome}/benessere-forma/zona-tracker.html${q}`])).match(/data-zt="([^"]*)"/);
+    const m = (await chrome(['--dump-dom', `${base}/${nome}/zona-tracker/zona-tracker.html${q}`])).match(/data-zt="([^"]*)"/);
     return m ? JSON.parse(decodeURIComponent(m[1])) : null;
   };
-  const foto = async (nome, q) => { const f = path.join(radice, nome + (q ? '_test' : '') + '.png'); await chrome(['--screenshot=' + f, `${base}/${nome}/benessere-forma/zona-tracker.html${q}`]); return fs.existsSync(f) ? fs.readFileSync(f) : null; };
+  const foto = async (nome, q) => { const f = path.join(radice, nome + (q ? '_test' : '') + '.png'); await chrome(['--screenshot=' + f, `${base}/${nome}/zona-tracker/zona-tracker.html${q}`]); return fs.existsSync(f) ? fs.readFileSync(f) : null; };
   try {
     const r = await leggi('rotta', '');
     atteso('controprova: la pagina rotta apposta risulta rotta', !!(r && r.errori.length), r ? `(${r.errori.length} errori, senza ${tolto})` : '(nessuna risposta)');

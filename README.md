@@ -1,7 +1,7 @@
 # Zona Tracker
 
-App per il telefono (PWA) di benessere e forma: nutrizione, allenamento, misure del corpo e un coach, Pirsi. Un solo utente attivo oggi, altri tester su Nutrition e Body. È pubblicata su GitHub Pages:
-https://ignaziof321621.github.io/benessere-forma/zona-tracker.html
+App per il telefono (PWA): nutrizione, allenamento, misure del corpo e un coach, Pirsi. Un solo utente attivo oggi, altri tester su Nutrition e Body. È pubblicata su GitHub Pages:
+https://ignaziof321621.github.io/zona-tracker/zona-tracker.html
 
 Le regole di lavoro, lo stato e le lezioni stanno in [`CLAUDE.md`](CLAUDE.md) e in `docs/`. Questo file dice solo dove sono le cose e come si provano.
 
