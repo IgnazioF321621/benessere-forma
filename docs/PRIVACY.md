@@ -12,7 +12,7 @@
 >
 > **Le foto dei check.** Le foto restano nel tuo spazio privato. Vanno a Gemini (un servizio esterno) solo se tocchi tu «Fai leggere le foto», e prima ti viene chiesto il consenso ogni volta che serve.
 >
-> **Gli avvisi sul telefono.** Se accendi i promemoria dei pasti, l'indirizzo di consegna del tuo telefono va al servizio di notifiche del telefono (Apple, Google o Mozilla), e alle ore scelte parte un avviso se un pasto manca. Il testo dell'avviso è cifrato: lo legge solo il tuo telefono. Partono spenti e li spegni quando vuoi.
+> **Gli avvisi sul telefono.** Se accendi i promemoria, l'indirizzo di consegna del tuo telefono va al servizio di notifiche del telefono (Apple, Google o Mozilla), e alle ore scelte parte un avviso se manca un pasto, un integratore o la pesata. Il testo dell'avviso è cifrato: lo legge solo il tuo telefono. Partono spenti e li spegni quando vuoi.
 
 *Aggiunta il 1 novembre 2026 (Notifiche 170). **Spenta per decisione di Ignazio**: finché l'app ha un utente solo `PRIVACY_VERSIONE` resta `'2026-10-03'` e nessuno la rilegge; si alza quando si riapre ai tester (Metodo 110), e allora si approva tutto il testo in una volta.*
 >
@@ -31,6 +31,7 @@ Deciso da Ignazio il 3 ottobre 2026: i gestori restano citati per nome (Supabase
 | Email di accesso | Supabase Auth (`auth.users`) | `signInWithOtp`, `verifyOtp` (`app/onboarding.js`) | Supabase | Accesso con codice via email |
 | Profilo: nome, cognome, sesso, età, altezza, peso, obiettivo, regime, intolleranze, note di salute, data inizio allenamento | `profiles` | `saveOnboarding`, `saveSettings` | Supabase | È il profilo |
 | Iscrizione alle notifiche: indirizzo di consegna del telefono e le due chiavi del browser; gli avvisi mandati (giorno e pasto) | `push_iscrizioni`, `promemoria_inviati` | `pushIscrivi` (`app/notifiche.js`); il Worker (`promemoria-cron.js`) | Supabase; il testo cifrato dell'avviso al servizio push del telefono (Apple, Google o Mozilla) | Promemoria del pasto non registrato (Notifiche 170), solo se acceso |
+| Pesata automatica: un codice casuale nel profilo; il peso di oggi lo manda il comando sull'iPhone | `profiles.pesata_token`, `weight_logs` | `attivaPesataAuto` (`app/conferma.js`); il Worker (`pesata.js`), senza conservare altro |  |  |
 | Pasti e ingredienti, digiuni | `meals`, `meal_items`, `fasting_days` | `dbAddMeal`, `smartSavePasto`, `dbToggleFasting` (`app/nutrition.js`) | Supabase | Diario |
 | Integratori: libreria, presi, extra, pacchetti | `supplements`, `supplements_log`, `supplement_packages`, `supplement_package_items` | `dbToggleSuppTaken`, `dbInsertExtraLog`, editor pacchetti | Supabase | Diario |
 | Serie, note, allenamenti, schede | `training_logs`, `training_notes`, `workouts`, `schede_utente` | `saveTrainingSet`, `saveTrainingNote`, `saveWorkoutRecord`, generatore | Supabase | Training |

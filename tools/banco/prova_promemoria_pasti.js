@@ -43,6 +43,25 @@ const slots = (xs) => xs.map(p => p.slot);
   atteso('ora di Roma · 2 nov 09:00 UTC = 10 (CET), 1 lug 08:00 UTC = 10 (CEST), mezzanotte UTC = giorno dopo', [P.oraRoma('2026-11-02T09:00:00Z'), P.oraRoma('2026-07-01T08:00:00Z').ora, P.oraRoma('2026-11-02T23:30:00Z').giorno], [{ ora: 10, giorno: G }, 10, '2026-11-03']);
 }
 
+// Notifiche 180: pesata e integratori, solo quando mancano; un avviso solo che mette insieme quello che manca
+{
+  const S = (id, name, slot) => ({ id, name, slot, active: true });
+  const supps = [S('a', 'Omega 3', '08:00'), S('b', 'Magnesio', '13:00'), S('c', 'Melatonina', '22:00')];
+  const nomi = (xs) => xs.map(x => x.name);
+  atteso('180 · integratori: ogni ora chiede solo i suoi', [10, 15, 22].map(o => nomi(P.integratoriMancanti(supps, [], o))), [['Omega 3'], ['Magnesio'], ['Melatonina']]);
+  atteso('180 · integratori: quello preso non si chiede (per id o per nome)', [P.integratoriMancanti(supps, [{ supplement_id: 'a' }], 10), P.integratoriMancanti(supps, [{ supplement_name: 'Omega 3' }], 10)], [[], []]);
+  const w = (d) => [{ date: d, weight_kg: 72 }];
+  atteso('180 · pesata ogni 3 giorni: ieri no, 3 giorni fa sì, mai pesati sì', [P.pesataDovuta(w('2026-11-01'), G, { weight_tracking_mode: 'every3' }), P.pesataDovuta(w('2026-10-30'), G, { weight_tracking_mode: 'every3' }), P.pesataDovuta([], G, { weight_tracking_mode: 'every3' })], [null, 3, -1]);
+  const prof2 = { promemoria_pasti: ['colazione'], promemoria_altri: ['pesata', 'integratori'], weight_tracking_mode: 'every3' };
+  const ctx = { pasti: [], giorno: G, ora: 10, profile: prof2, supps, presi: [], pesate: [] };
+  const v = P.vociAvviso(ctx);
+  atteso('180 · alle 10: colazione e integratori insieme, un avviso che apre «conferma»', [v.map(x => x.tipo), P.testoVoci(v, 'Pirsi').apri], [['pasto', 'integratori'], 'conferma']);
+  const v7 = P.vociAvviso({ ...ctx, ora: 7 });
+  atteso('180 · alle 7: solo la pesata, apre «pesata»', [v7.map(x => x.tipo), P.testoVoci(v7, 'Pirsi').apri], [['pesata'], 'pesata']);
+  atteso('180 · spenti → niente, alle 7 come alle 10', [7, 10].map(o => P.vociAvviso({ ...ctx, ora: o, profile: {} }).length), [0, 0]);
+  atteso('180 · già mandati → niente', P.vociAvviso({ ...ctx, inviati: v.map(x => x.chiave) }), []);
+}
+
 // ── Parte 2: l'app ──
 const U = 'u1';
 const CHIAVE = 'B' + 'A'.repeat(86);   // 87 caratteri base64url: 65 byte, come una chiave VAPID vera
@@ -84,7 +103,7 @@ async function pronta(b, tables){ await b.avviato; const ST = b.win.eval('ST'); 
     const b = boot(tables, NOW);
     const { win, supa } = b; await pronta(b, tables);
     win.openSettingsModal();
-    atteso('app · tre interruttori, tutti spenti', interruttori(win), ['colazione:false', 'pranzo:false', 'cena:false']);
+    atteso('app · cinque interruttori, tutti spenti', interruttori(win), ['colazione:false', 'pranzo:false', 'cena:false', 'pesata:false', 'integratori:false']);
     atteso('app · la nota: partono spenti, niente «errore»', [/Partono spenti/.test(nota(win)), /errore/i.test(nota(win))], [true, false]);
 
     // 2b. accendere la colazione: permesso chiesto, telefono iscritto, profilo scritto subito
@@ -109,7 +128,7 @@ async function pronta(b, tables){ await b.avviato; const ST = b.win.eval('ST'); 
     await win.togglePromemoria('cena');
     const del = scritture(supa, 'push_iscrizioni', 'delete');
     atteso('spegni l\'ultimo · profilo nullo, riga tolta per persona ed endpoint, browser disiscritto, marcatore via', [promUpdates(supa).pop().payload.promemoria_pasti, del.length, del[0].filters, tel.unsubscribed, win.localStorage.getItem('zt_push_' + U)], [null, 1, [['eq', 'user_id', U], ['eq', 'endpoint', 'https://web.push.apple.com/ep1']], 1, null]);
-    atteso('spegni l\'ultimo · tutti spenti a schermo', interruttori(win), ['colazione:false', 'pranzo:false', 'cena:false']);
+    atteso('spegni l\'ultimo · tutti spenti a schermo', interruttori(win), ['colazione:false', 'pranzo:false', 'cena:false', 'pesata:false', 'integratori:false']);
 
     // 2f. il profilo che non si scrive: l'interruttore resta com'era, l'iscrizione no
     tables.__rifiuta = { profiles: { code: '42501', message: 'permission denied' } };
@@ -209,7 +228,7 @@ async function pronta(b, tables){ await b.avviato; const ST = b.win.eval('ST'); 
     const tables = fixture(null); const b = boot(tables, NOW);
     const { win } = b; await pronta(b, tables);
     win.openSettingsModal();
-    atteso('etichette · le ore sono quelle di ZTPromemoria.PASTI', [...win.document.querySelectorAll('#set-promemoria [role=switch]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), ['Colazione · ENTRO LE 10', 'Pranzo · ENTRO LE 15', 'Cena · ENTRO LE 22']);
+    atteso('etichette · le ore sono quelle di ZTPromemoria.PASTI', [...win.document.querySelectorAll('#set-promemoria [role=switch]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), ['Colazione · ENTRO LE 10', 'Pranzo · ENTRO LE 15', 'Cena · ENTRO LE 22', 'Pesata · ALLE 7', 'Integratori · INSIEME AI PASTI']);
   }
 
   // 2n. «Scarica i miei dati» include le due tabelle nuove

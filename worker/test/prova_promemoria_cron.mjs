@@ -5,7 +5,7 @@
 // conta, il pasto registrato, il digiuno, la pausa cibo, l'avviso già mandato, nessun telefono, l'indirizzo
 // morto che si cancella, la riga in promemoria_inviati, la prova senza scritture, il giro pieno, il testo.
 import { createECDH } from 'node:crypto';
-import { runPromemoria, handlePromemoria, MAX_AVVISI_GIRO, PULIZIA_GIORNI } from '../src/promemoria-cron.js';
+import { runPromemoria, handlePromemoria, MAX_AVVISI_GIRO, PULIZIA_GIORNI, TOPIC } from '../src/promemoria-cron.js';
 import { b64url } from '../src/webpush.js';
 import { giroPer } from '../src/index.js';
 import { handleScheduled } from '../src/coach-cron.js';
@@ -194,7 +194,28 @@ const esitoDi = (e, u) => (e.utenti.find((x) => x.user === u.slice(0, 8)) || {})
 {
   const m = mondo();
   await runPromemoria(ENV, { nowTs: ORE10 });
-  atteso('Topic = pasto, TTL 4 ore', [m.push[0].headers.Topic, m.push[0].headers.TTL], ['pasto', '14400']);
+  atteso('Topic = zt-pasti, TTL 4 ore', [m.push[0].headers.Topic, m.push[0].headers.TTL], ['zt-pasti', '14400']);
+  // Apple decodifica il Topic come base64url: resto 1 nella divisione per 4 = 400 BadWebPushTopic, avviso mai consegnato
+  atteso('ogni Topic è base64url valido per Apple, al massimo 32 caratteri', Object.values(TOPIC).map((t) => /^[A-Za-z0-9_-]{1,32}$/.test(t) && t.length % 4 !== 1), [true, true]);
+}
+
+// 10. pesata e integratori (Notifiche 180)
+{
+  const tabelle = () => ({
+    profiles: [{ id: U1, promemoria_pasti: ['colazione'], promemoria_altri: ['pesata', 'integratori'], weight_tracking_mode: 'every3' }, { id: U2, promemoria_pasti: null, promemoria_altri: ['pesata'], weight_tracking_mode: 'every3' }],
+    supplements: [{ id: 's1', user_id: U1, name: 'Omega 3', slot: '08:00', active: true }], supplements_log: [],
+    weight_logs: [{ user_id: U1, date: '2026-10-29', weight_kg: 72 }, { user_id: U2, date: '2026-11-01', weight_kg: 60 }], body_logs: [],
+  });
+  const ORE7 = Date.parse('2026-11-02T06:00:00Z');
+  const m = mondo({ tabelle: tabelle() });
+  const e = await runPromemoria(ENV, { nowTs: ORE7 });
+  atteso('alle 7: U1 (4 giorni) riceve la pesata, U2 (ieri) no', [e.utenti[0].pasto, esitoDi(e, U1), esitoDi(e, U2)], ['pesata', 'mandato a 1', 'niente da dire']);
+  atteso('alle 7 non si leggono pasti né integratori', m.letture.filter((l) => /^(meals|fasting_days|supplements)/.test(l)).length, 0);
+  atteso('Topic della pesata', m.push[0].headers.Topic, 'zt-peso1');
+  const m2 = mondo({ tabelle: tabelle() });
+  const e2 = await runPromemoria(ENV, { nowTs: ORE10 });
+  atteso('alle 10: colazione e integratori in UN avviso, due righe in inviati', [e2.avvisi, m2.push.length, m2.scritture[0].body.map((r) => r.slot)], [1, 2, e2.utenti[0].pasto.split('+')]);
+  atteso('giro ripetuto → già mandato', [esitoDi(await runPromemoria(ENV, { nowTs: ORE10 }), U1), m2.push.length], ['già mandato', 2]);
 }
 
 console.log(ko ? `\n${ko} controlli KO` : '\ntutto OK');

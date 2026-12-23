@@ -39,7 +39,13 @@ export const PULIZIA_GIORNI = 30;
 // legge la pagina, quindi qui c'è la seconda e ultima copia fuori dai prompt (docs/COACH.md → La costante).
 export const COACH_NAME = 'Pirsi';
 // Relativo alla cartella dell'app: lo completa il service worker del telefono, così vale a qualunque indirizzo.
-const URL_APERTURA = 'zona-tracker.html?apri=oggi';
+// ?apri=conferma apre il foglio coi pasti e gli integratori da confermare, ?apri=pesata quello della pesata (Notifiche 180)
+const URL_APERTURA = 'zona-tracker.html?apri=';
+const GIORNI_PESATE = 15;   // quanto indietro si leggono le pesate: un giorno più della soglia più lunga
+// L'argomento (header Topic): uno nuovo sostituisce quello non ancora consegnato. Apple lo decodifica come base64url
+// e, se la lunghezza diviso 4 dà resto 1, risponde 400 BadWebPushTopic: «pasto», 5 caratteri, ha fatto rifiutare
+// tutti gli avvisi fino al 23 dicembre 2026. Si resta su 8 caratteri; lo controlla prova_promemoria_cron.mjs.
+export const TOPIC = { conferma: 'zt-pasti', pesata: 'zt-peso1' };
 
 const svc = (env) => ({ apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` });
 const breve = (id) => String(id).slice(0, 8);
@@ -69,17 +75,26 @@ export async function runPromemoria(env, { nowTs, dry } = {}) {
   if (!ZTPromemoria.ORE.includes(ora) && env.PROMEMORIA_FORCE !== '1') { esito.saltato = 'ora'; return esito; }
   if (!String(env.VAPID_PUBLIC_KEY || '').trim() || !String(env.VAPID_PRIVATE_KEY || '').trim()) { esito.saltato = 'chiavi'; return esito; }
 
-  const profili = (await leggiTutto(env, 'profiles?select=id,promemoria_pasti,pausa_inizio,pausa_fine,pausa_motivo,pausa_moduli,pause&promemoria_pasti=not.is.null'))
-    .filter((p) => ZTPromemoria.accesi(p).length);
+  const profili = (await leggiTutto(env, 'profiles?select=id,promemoria_pasti,promemoria_altri,weight_tracking_mode,pausa_inizio,pausa_fine,pausa_motivo,pausa_moduli,pause&or=(promemoria_pasti.not.is.null,promemoria_altri.not.is.null)'))
+    .filter((p) => ZTPromemoria.accesi(p).length || ZTPromemoria.altriAccesi(p).length);
   if (!profili.length) return esito;
-  const [pasti, digiuni, iscrizioni, inviati] = await Promise.all([
-    leggiTutto(env, `meals?select=user_id,date,slot&date=eq.${giorno}`),
-    leggiTutto(env, `fasting_days?select=user_id&date=eq.${giorno}`),
+  // Alle 7 servono solo le pesate, alle ore dei pasti solo pasti e integratori: le altre letture non partono
+  const oraPesata = ora === ZTPromemoria.ORA_PESATA;
+  const vuole = (cosa) => profili.some((p) => ZTPromemoria.altriAccesi(p).includes(cosa));
+  const dal = new Date(Date.parse(giorno + 'T00:00:00Z') - GIORNI_PESATE * 86400000).toISOString().slice(0, 10);
+  const se = (cond, path) => (cond ? leggiTutto(env, path) : Promise.resolve([]));
+  const [pasti, digiuni, supps, presi, pesateRapide, pesateMisure, iscrizioni, inviati] = await Promise.all([
+    se(!oraPesata, `meals?select=user_id,date,slot&date=eq.${giorno}`),
+    se(!oraPesata, `fasting_days?select=user_id&date=eq.${giorno}`),
+    se(!oraPesata && vuole('integratori'), 'supplements?select=id,user_id,name,slot,active&active=eq.true'),
+    se(!oraPesata && vuole('integratori'), `supplements_log?select=user_id,supplement_id,supplement_name,is_extra&date=eq.${giorno}`),
+    se(oraPesata && vuole('pesata'), `weight_logs?select=user_id,date,weight_kg&date=gte.${dal}`),
+    se(oraPesata && vuole('pesata'), `body_logs?select=user_id,date,weight_kg&date=gte.${dal}`),
     leggiTutto(env, `push_iscrizioni?select=id,user_id,endpoint,p256dh,auth`),
     leggiTutto(env, `promemoria_inviati?select=user_id,slot&date=eq.${giorno}`),
   ]);
   const digiunoDi = new Set(digiuni.map((d) => d.user_id));
-  const giaMandati = new Set(inviati.map((i) => i.user_id + '|' + i.slot));
+  const pesate = pesateRapide.concat(pesateMisure);
 
   const daScrivere = [], morti = [], esitiPer = {};   // esitiPer['mandato'] = [id…], esitiPer['servizio push 500'] = [id…]
   const jwts = new Map();
@@ -87,26 +102,29 @@ export async function runPromemoria(env, { nowTs, dry } = {}) {
     const riga = { user: breve(p.id), pasto: null, esito: 'niente da dire' };
     esito.utenti.push(riga);
     try {
-      const pasto = ZTPromemoria.pastoMancante({ pasti: pasti.filter((m) => m.user_id === p.id), giorno, ora, profile: p, digiuno: digiunoDi.has(p.id) });
-      if (!pasto) continue;
-      riga.pasto = pasto.slot;
-      if (giaMandati.has(p.id + '|' + pasto.slot)) { riga.esito = 'già mandato'; continue; }
+      const sue = (righe) => righe.filter((r) => r.user_id === p.id);
+      const ctx = { pasti: sue(pasti), giorno, ora, profile: p, digiuno: digiunoDi.has(p.id), supps: sue(supps), presi: sue(presi), pesate: sue(pesate) };
+      const tutte = ZTPromemoria.vociAvviso(ctx);
+      if (!tutte.length) continue;
+      riga.pasto = tutte.map((v) => v.chiave).join('+');
+      const voci = ZTPromemoria.vociAvviso({ ...ctx, inviati: sue(inviati).map((i) => i.slot) });
+      if (!voci.length) { riga.esito = 'già mandato'; continue; }
       const telefoni = iscrizioni.filter((i) => i.user_id === p.id);
       if (!telefoni.length) { riga.esito = 'nessun telefono'; continue; }
       if (esito.telefoni + telefoni.length > MAX_AVVISI_GIRO) { riga.esito = 'rimandato: giro pieno'; esito.rimandati++; continue; }
-      const t = ZTPromemoria.testoAvviso(pasto, COACH_NAME);
-      const payload = { titolo: t.titolo, corpo: t.corpo, slot: pasto.slot, tag: 'pasto-' + pasto.slot, url: URL_APERTURA };
+      const t = ZTPromemoria.testoVoci(voci, COACH_NAME);
+      const payload = { titolo: t.titolo, corpo: t.corpo, slot: voci[0].slot || null, tag: t.tag, url: URL_APERTURA + t.apri };
       let ok = 0;
       for (const tel of telefoni) {
         esito.telefoni++;
         if (dry) { ok++; continue; }
         let r;
-        try { r = await inviaPush(tel, payload, env, { jwts }); } catch (e) { r = { status: 0, viva: true, motivo: e.message }; }
+        try { r = await inviaPush(tel, payload, env, { jwts, topic: TOPIC[t.apri] }); } catch (e) { r = { status: 0, viva: true, motivo: e.message }; }
         if (!r.viva) morti.push(tel.id);
         else if (r.status >= 200 && r.status < 300) { ok++; (esitiPer.mandato = esitiPer.mandato || []).push(tel.id); }
         else { riga.esito = `servizio push ${r.status}`; (esitiPer[riga.esito] = esitiPer[riga.esito] || []).push(tel.id); }
       }
-      if (ok) { esito.avvisi++; riga.esito = `mandato a ${ok}`; daScrivere.push({ user_id: p.id, date: giorno, slot: pasto.slot, telefoni: ok }); }
+      if (ok) { esito.avvisi++; riga.esito = `mandato a ${ok}`; voci.forEach((v) => daScrivere.push({ user_id: p.id, date: giorno, slot: v.chiave, telefoni: ok })); }
     } catch (e) {
       esito.errori++;
       riga.esito = 'fallito: ' + e.message;
@@ -137,7 +155,7 @@ export async function handlePromemoria(event, env) {
   const t0 = Date.now();
   try {
     const esito = await runPromemoria(env, { nowTs: event.scheduledTime, dry: env.PROMEMORIA_DRY === '1' });
-    if (esito.saltato === 'ora') return;    // 21 giri su 24 finiscono qui, in silenzio
+    if (esito.saltato === 'ora') return;    // 20 giri su 24 finiscono qui, in silenzio
     if (esito.saltato === 'chiavi') { console.log('[promemoria] chiavi VAPID assenti: niente avvisi'); return; }
     esito.utenti.filter((u) => u.pasto).forEach((u) => console.log(`[promemoria] ${esito.giorno} ${esito.ora}:00 utente ${u.user}: ${u.pasto} · ${u.esito}`));
     console.log(`[promemoria] ${esito.giorno} ${esito.ora}:00 fine${env.PROMEMORIA_DRY === '1' ? ' (prova, niente mandato)' : ''}: ${esito.utenti.length} utenti, ${esito.avvisi} avvisi a ${esito.telefoni} telefoni, ${esito.morti} indirizzi tolti, ${esito.rimandati} rimandati, ${esito.errori} errori, ${Date.now() - t0} ms` + (esito.scrittura ? ` · scrittura: ${esito.scrittura}` : ''));

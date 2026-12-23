@@ -132,6 +132,7 @@ function _setPopola() {
   _setAttrezziDisegna();
   // Promemoria dei pasti (Notifiche 170): gli interruttori leggono il profilo e scrivono subito, non al «Salva»
   if(typeof _setPromemoriaStato === 'function') _setPromemoriaStato();
+  if(typeof _setPesataAuto === 'function') _setPesataAuto();
   // Intolleranze
   SET_INTOL = [...(p.intolleranze || [])];
   ['lattosio','glutine','uova','frutta_a_guscio','soia','nichel','pesce'].forEach(k => {

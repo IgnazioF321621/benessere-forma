@@ -32,6 +32,7 @@ async function _swRegistrazione() {
 function _pushChiave() { return 'zt_push_' + ((ST.user && ST.user.id) || 'anon'); }
 function _eIphone() { try { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch(e) { return false; } }
 function promemoriaAccesi() { return ZTPromemoria.accesi(ST.profile || {}); }
+function promemoriaAltriAccesi() { return ZTPromemoria.altriAccesi(ST.profile || {}); }   // pesata e integratori (Notifiche 180)
 
 // Il telefono può ricevere le notifiche? { ok, motivo }: 'installa' (iPhone senza l'app sulla schermata Home),
 // 'browser' (niente Web Push qui), 'bloccate' (permesso negato una volta: si riaccende dalle impostazioni del telefono)
@@ -108,7 +109,7 @@ async function pushDisiscrivi() {
 
 // A ogni apertura: promemoria accesi e permesso dato → l'iscrizione c'è ed è a nome di chi è dentro
 async function pushRiallinea() {
-  if(!ST.user || !promemoriaAccesi().length || !notifichePossibili().ok || Notification.permission !== 'granted') return;
+  if(!ST.user || !(promemoriaAccesi().length + promemoriaAltriAccesi().length) || !notifichePossibili().ok || Notification.permission !== 'granted') return;
   try {
     const reg = await _swRegistrazione();
     if(!reg || !reg.pushManager) return;
@@ -123,10 +124,12 @@ async function pushRiallinea() {
 // anche l'iscrizione). Scrive subito, non al «Salva».
 let _promemoriaInCorso = false;
 async function togglePromemoria(slot) {
-  if(_promemoriaInCorso || !ST.user || !ST.profile || !ZTPromemoria.pastoPer(slot)) return;
+  const altro = ZTPromemoria.ALTRI.includes(slot);   // pesata o integratori: stessa strada, colonna promemoria_altri
+  if(_promemoriaInCorso || !ST.user || !ST.profile || !(altro || ZTPromemoria.pastoPer(slot))) return;
+  const colonna = altro ? 'promemoria_altri' : 'promemoria_pasti', ordine = altro ? ZTPromemoria.ALTRI : ZTPromemoria.SLOT;
   _promemoriaInCorso = true;
   try {
-    const accesi = promemoriaAccesi();
+    const accesi = altro ? promemoriaAltriAccesi() : promemoriaAccesi();
     const on = accesi.includes(slot);
     let nuovi;
     if(!on) {
@@ -138,16 +141,16 @@ async function togglePromemoria(slot) {
       let iscritto = null;
       try { iscritto = await pushIscrivi(); } catch(e) { iscritto = null; }
       if(!iscritto) { _setPromemoriaStato('non-iscritto'); return; }
-      nuovi = ZTPromemoria.SLOT.filter(s => s === slot || accesi.includes(s));
+      nuovi = ordine.filter(s => s === slot || accesi.includes(s));
     } else {
       nuovi = accesi.filter(s => s !== slot);
     }
     const valore = nuovi.length ? nuovi : null;
-    const r = await dbq(on ? 'spegnere il promemoria' : 'accendere il promemoria', supa.from('profiles').update({ promemoria_pasti: valore }).eq('id', ST.user.id));
+    const r = await dbq(on ? 'spegnere il promemoria' : 'accendere il promemoria', supa.from('profiles').update({ [colonna]: valore }).eq('id', ST.user.id));
     if(r.error) { _setPromemoriaStato(); return; }
-    ST.profile.promemoria_pasti = valore;
+    ST.profile[colonna] = valore;
     if(typeof saveCache === 'function') saveCache();
-    if(!nuovi.length) { try { await pushDisiscrivi(); } catch(e) {} }
+    if(!promemoriaAccesi().length && !promemoriaAltriAccesi().length) { try { await pushDisiscrivi(); } catch(e) {} }
     _setPromemoriaStato();
   } finally {
     _promemoriaInCorso = false;
@@ -157,9 +160,12 @@ async function togglePromemoria(slot) {
 // Le tre righe con l'interruttore disegnato (le caselle native sono invisibili nell'app): lo stesso disegno del
 // foglio della pausa (Metodo 210)
 function _promemoriaRigheHTML() {
-  const accesi = promemoriaAccesi();
-  return ZTPromemoria.SLOT.map(slot => {
-    const p = ZTPromemoria.pastoPer(slot), on = accesi.includes(slot), nome = p.breve, entro = 'entro le ' + p.entro;   // l'ora viene dalla regola, una sola
+  const accesi = promemoriaAccesi().concat(promemoriaAltriAccesi());
+  return ZTPromemoria.SLOT.concat(ZTPromemoria.ALTRI).map(slot => {
+    // l'ora viene dalla regola, una sola
+    const p = ZTPromemoria.pastoPer(slot), on = accesi.includes(slot);
+    const nome = p ? p.breve : slot === 'pesata' ? 'Pesata' : 'Integratori';
+    const entro = p ? 'entro le ' + p.entro : slot === 'pesata' ? 'alle ' + ZTPromemoria.ORA_PESATA : 'insieme ai pasti';
     return `<button type="button" class="prom-riga" data-slot="${slot}" role="switch" aria-checked="${on}" onclick="togglePromemoria('${slot}')" style="width:100%;display:flex;align-items:center;gap:12px;padding:10px 0;border:none;border-bottom:1px solid var(--s2);background:none;text-align:left;cursor:pointer;">
       <span style="flex:1;min-width:0;">
         <span style="display:block;font-family:var(--font-sans);font-size:15px;font-weight:700;color:var(--t1);">${nome} <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.04em;color:${on ? 'var(--acc)' : 'var(--t3)'};">· ${entro.toUpperCase()}</span></span>
@@ -177,9 +183,9 @@ function _promemoriaNota(motivo) {
   if(motivo === 'browser') return 'Questo browser non riceve gli avvisi: apri l\'app dal telefono, aggiunta alla schermata Home.';
   if(motivo === 'bloccate') return 'Gli avvisi sono bloccati per questa app: riaccendili nelle impostazioni del telefono (Notifiche › Zona Tracker) e riprova.';
   if(motivo === 'non-iscritto') return 'Non riesco a iscrivere questo telefono adesso: riprova fra un po\', con la rete.';
-  const n = promemoriaAccesi().length;
-  if(!n) return 'Partono spenti. Accendi quelli che vuoi: ti arriva un avviso solo se a quell\'ora il pasto non è registrato. Niente avvisi nei giorni detox e con la pausa cibo.';
-  return 'Accesi. L\'avviso arriva solo se a quell\'ora il pasto manca; se lo registri prima, niente. Niente avvisi nei giorni detox e con la pausa cibo. Su un altro telefono spegni e riaccendi un pasto: così si iscrive anche lui.';
+  const n = promemoriaAccesi().length + promemoriaAltriAccesi().length;
+  if(!n) return 'Partono spenti. Accendi quelli che vuoi: ti arriva un avviso solo se a quell\'ora manca qualcosa. Niente avvisi nei giorni detox e con la pausa cibo.';
+  return 'Accesi. L\'avviso arriva solo se a quell\'ora manca qualcosa; se lo registri prima, niente. Niente avvisi nei giorni detox e con la pausa cibo. Su un altro telefono spegni e riaccendi un pasto: così si iscrive anche lui.';
 }
 function _setPromemoriaStato(motivo) {
   const box = document.getElementById('set-promemoria'), nota = document.getElementById('set-prom-nota');
@@ -188,18 +194,26 @@ function _setPromemoriaStato(motivo) {
 }
 
 // Il tocco sull'avviso: sw.js manda {apri:'oggi'} alla pagina aperta, o apre la pagina con ?apri=oggi
+const APRI_VALIDI = ['oggi', 'conferma', 'pesata'];
 let _apriRichiesto = null;
+// Dove porta il tocco: 'conferma' = Nutrition col foglio «Da confermare», 'pesata' = il foglio della pesata (Notifiche 180)
+function _apriPosto(t) {
+  if(typeof showPage !== 'function') return;
+  if(t === 'pesata') { showPage('home'); if(typeof openWeighInSheet === 'function') openWeighInSheet(); return; }
+  showPage('oggi');
+  if(t === 'conferma' && typeof apriConferma === 'function') apriConferma();
+}
 try {
   const q = new URLSearchParams(location.search).get('apri');
-  if(q === 'oggi') { _apriRichiesto = 'oggi'; const u = new URL(location.href); u.searchParams.delete('apri'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+  if(APRI_VALIDI.includes(q)) { _apriRichiesto = q; const u = new URL(location.href); u.searchParams.delete('apri'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
 } catch(e) {}
 function apriDaNotifica() {
   if(!_apriRichiesto) return;
   const t = _apriRichiesto; _apriRichiesto = null;
-  setTimeout(() => { if(typeof showPage === 'function') showPage(t); }, 0);
+  setTimeout(() => _apriPosto(t), 0);
 }
 try {
   if(typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
-    navigator.serviceWorker.addEventListener('message', (e) => { if(e.data && e.data.apri === 'oggi' && ST.user && typeof showPage === 'function') showPage('oggi'); });
+    navigator.serviceWorker.addEventListener('message', (e) => { if(e.data && APRI_VALIDI.includes(e.data.apri) && ST.user) _apriPosto(e.data.apri); });
   }
 } catch(e) {}

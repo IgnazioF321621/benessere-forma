@@ -33,6 +33,7 @@ const APP_FILES = [
   'app/impostazioni.js',
   'app/segnala.js',
   'app/notifiche.js',
+  'app/conferma.js',
   'app/analisi.js',
 ];
 
@@ -138,7 +139,7 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification(titolo, opzioni));
 });
 
-// Il tocco sull'avviso: la pagina aperta riceve {apri:'oggi'} (app/notifiche.js la porta sul tab Nutrition);
+// Il tocco sull'avviso: la pagina aperta riceve {apri:'oggi'|'conferma'|'pesata'} (app/notifiche.js apre il posto giusto);
 // senza pagina aperta se ne apre una con ?apri=oggi.
 self.addEventListener('notificationclick', event => {
   event.notification.close();
@@ -150,7 +151,9 @@ self.addEventListener('notificationclick', event => {
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(finestre => {
     const nostra = finestre.find(w => w.url && w.url.indexOf(BASE + 'zona-tracker.html') !== -1);
     if (nostra) {
-      try { nostra.postMessage({ apri: 'oggi' }); } catch (e) {}
+      let apri = 'oggi';
+      try { apri = new URLSearchParams(coda).get('apri') || 'oggi'; } catch (e) {}
+      try { nostra.postMessage({ apri }); } catch (e) {}
       return nostra.focus ? nostra.focus() : null;
     }
     return self.clients.openWindow ? self.clients.openWindow(url) : null;

@@ -334,6 +334,7 @@ function prossimaAzioneVai(azione, arg){
   if(azione === 'misure'){ ST.bodyTab = 'misure'; showPage('body'); return; }
   if(azione === 'integratori'){ showPage('oggi'); if(typeof openSuppSheet === 'function') openSuppSheet(); return; }
   if(azione === 'pasto'){
+    if(typeof confermaHaProposta === 'function' && confermaHaProposta(arg)){ apriConferma(); return; }   // il pasto è già pronto: si conferma
     showPage('oggi');
     if(typeof openMealLogForm === 'function'){ openMealLogForm(); ST.logSlot = arg; renderOggi(); }
   }
@@ -1171,7 +1172,8 @@ function _nutrPianoDiOggi(slot){
   const dow = ((new Date(oggi + 'T12:00:00').getDay() + 6) % 7) + 1;   // 1=lunedì … 7=domenica
   const m = ((voce.mealsByDay && voce.mealsByDay[dow]) || []).find(x => x.slot === slot);
   if(!m) return null;
-  return { piatto: m.name || '', ingredienti: Array.isArray(m.ingredients) ? m.ingredients.join(', ') : '' };
+  return { piatto: m.name || '', ingredienti: Array.isArray(m.ingredients) ? m.ingredients.join(', ') : '',
+    kcal: Number(m.kcal) || 0, protein: Number(m.protein) || 0, carbs: Number(m.carbs) || 0, fat: Number(m.fat) || 0, ora: m.time || '' };
 }
 function _nutrOreDallUltimo(){
   const now = new Date(), h = now.getHours();

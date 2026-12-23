@@ -140,6 +140,19 @@ Migrazione `supabase/migrations/20261101_170_promemoria_pasti.sql` (fotografia p
 
 **Verifica**: `node tools/banco/prova_promemoria_pasti.js` (regola e app, 45 controlli) · `TZ=UTC node worker/test/prova_webpush.mjs` (28: cifratura e firma decifrate e verificate con `node:crypto`, indipendente dalla WebCrypto, più il vettore della RFC 8291) · `TZ=UTC node worker/test/prova_promemoria_cron.mjs` (37: il giro delle ore con fetch finto, lo smistamento dei cron, la cintura del lunedì). Revisione indipendente del 1 novembre 2026: 16 rilievi, tutti applicati.
 
+### Pesata, integratori, conferma con un tocco (Notifiche 180, 24 dicembre 2026)
+
+Ignazio: «che non sia io a dovermi ricordare di inserire le cose».
+
+- **Perché gli avvisi non arrivavano.** Apple rispondeva 400 a ogni invio (`push_iscrizioni.ultimo_esito`), `promemoria_inviati` era vuota. Il `Topic` era «pasto»: 5 caratteri, e Apple lo decodifica come base64url, dove una lunghezza con resto 1 nella divisione per 4 non è valida (`BadWebPushTopic`). Ora il Topic lo sceglie `TOPIC` in `promemoria-cron.js` (8 caratteri) e la prova controlla la lunghezza. La causa si conferma al primo avviso arrivato dopo il rilascio
+- **Due interruttori in più** (`profiles.promemoria_altri`): **pesata** alle 7, solo se dovuta secondo la frequenza scelta (`ZTPromemoria.SOGLIE_PESATA`, la stessa di «Pesati ora»); **integratori** alle 10, 15 e 22, solo quelli con l'orario già passato e non presi. Quello che manca alla stessa ora parte in **un avviso solo** (`vociAvviso`, `testoVoci`), con una riga in `promemoria_inviati` per voce
+- **«Da confermare»** (`app/conferma.js`), dal tocco sull'avviso (`?apri=conferma`) e da «Registra» in Home: colazione e spuntini = il solito (almeno 3 volte in 30 giorni, `pastiSoliti`); pranzo e cena = il piatto del piano, altrimenti il solito; integratori per orario. **Niente si registra da solo**, e «Confermo i soliti» non prende mai il piatto del piano. Si salva con `smartSavePasto` e `dbToggleSuppTaken`
+- **Pesata automatica** (Impostazioni › Salute): Fitdays → Apple Salute → automazione di Comandi rapidi alla chiusura di Fitdays → `POST /pesata?t=<pesata_token>` (`worker/src/pesata.js`). Una pesata al giorno, resta la prima; un peso lontano più del 10% dall'ultima non si salva; il token sa solo aggiungere la pesata di oggi. Comandi rapidi legge Salute solo a iPhone sbloccato: per questo parte alla chiusura di Fitdays e non a un'ora fissa
+
+**Rilascio, nell'ordine**: copia di sicurezza e migrazione `20261224_180_avvisi_e_pesata.sql` · unione in `main` e versione · `wrangler deploy` dal Mac · dal telefono accendere Pesata e Integratori e preparare il comando.
+
+**Verifica**: `node tools/banco/prova_conferma.js` · `node tools/banco/prova_promemoria_pasti.js` · `TZ=UTC node worker/test/prova_promemoria_cron.mjs` · `TZ=UTC node worker/test/prova_pesata.mjs`.
+
 ## Le analisi del sangue
 
 **Body 160, 2 novembre 2026 (decisioni di Ignazio del 14 ottobre e del 2 novembre).** «Voglio caricare il PDF delle analisi, anche quelle vecchie, per avere uno storico e dare i dati al coach», e poi uno spazio tutto suo: la scheda **«Analisi» nel Body**, la quinta accanto a Misure · Tendenza · Check · Energia, con **tutte** le analisi, comprese quelle di ogni **donazione di sangue**. Letteratura, in una riga: a un coach di nutrizione e allenamento servono glicemia e HbA1c, lipidi, ferritina ed emoglobina, vitamina D, TSH, creatinina e ALT, PCR (consenso IOC sul REDs 2018 e 2023, position stand ISSN); chi dona sangue perde circa 200-250 mg di ferro a sacca e **va seguito su ferritina ed emoglobina**, con almeno 90 giorni fra due donazioni (AVIS; Kiss et al., JAMA 2015). **Le fasce sono riferimenti, non diagnosi**: l'app segna basso/alto e dice «Valori da rivedere con il tuo medico»; Pirsi descrive e non cura.

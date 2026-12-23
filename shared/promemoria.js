@@ -40,7 +40,13 @@ var ZTPromemoria = (function(){
     { slot:'cena',      entro:22, nome:'la cena',      breve:'Cena' },
   ];
   var SLOT = PASTI.map(function(p){ return p.slot; });
-  var ORE = PASTI.map(function(p){ return p.entro; });
+  // Notifiche 180 (24 dicembre 2026, Ignazio: «che non sia io a dovermi ricordare di inserire le cose»): oltre ai
+  // pasti, la pesata alle 7 (prima di colazione) e gli integratori insieme al pasto di quell'ora, mai un avviso in più.
+  var ALTRI = ['pesata', 'integratori'];
+  var ORA_PESATA = 7;
+  // Ogni quanti giorni pesarsi, per profiles.weight_tracking_mode: la stessa soglia della striscia nell'app (app/body.js)
+  var SOGLIE_PESATA = { daily:1, every3:3, weekly:7, flexible:14 };
+  var ORE = [ORA_PESATA].concat(PASTI.map(function(p){ return p.entro; }));
 
   function pastoPer(slot){ for(var i = 0; i < PASTI.length; i++) if(PASTI[i].slot === slot) return PASTI[i]; return null; }
 
@@ -97,6 +103,72 @@ var ZTPromemoria = (function(){
     };
   }
 
+  // ── Notifiche 180: un avviso solo per ora, con tutto quello che manca ──
+  // profiles.promemoria_altri: text[] fra pesata e integratori. Nulla o vuoto = spenti.
+  function altriAccesi(profile){
+    var v = profile && profile.promemoria_altri;
+    return Array.isArray(v) ? ALTRI.filter(function(s){ return v.indexOf(s) >= 0; }) : [];
+  }
+
+  // Gli integratori attivi non segnati, fra quelli con l'orario nella finestra di questo giro: ognuno si
+  // ricorda una volta sola (alle 10 quelli fino alle 10, alle 15 quelli dopo le 10, alle 22 tutto il resto della giornata).
+  //   supps  le righe di supplements { id, name, slot 'HH:MM', active } · presi  le righe di supplements_log del giorno
+  function integratoriMancanti(supps, presi, ora){
+    var i = PASTI.map(function(p){ return p.entro; }).indexOf(Number(ora));
+    if(i < 0) return [];
+    var hh = function(n){ return (n < 10 ? '0' : '') + n + ':00'; };
+    var da = i === 0 ? '' : hh(PASTI[i - 1].entro), a = i === PASTI.length - 1 ? '99:99' : hh(PASTI[i].entro);
+    return (supps || []).filter(function(s){
+      if(!s || !s.active || !/^\d\d:\d\d$/.test(s.slot || '') || s.slot <= da || s.slot > a) return false;
+      return !(presi || []).some(function(l){ return !l.is_extra && ((l.supplement_id && l.supplement_id === s.id) || l.supplement_name === s.name); });
+    });
+  }
+
+  // Giorni dall'ultima pesata se è ora di pesarsi, altrimenti null. Mai pesato (o niente nella finestra letta) = -1.
+  function pesataDovuta(pesate, giorno, profile){
+    var soglia = SOGLIE_PESATA[profile && profile.weight_tracking_mode] || SOGLIE_PESATA.flexible;
+    var ultima = (pesate || []).reduce(function(m, r){ return r && r.weight_kg != null && r.date <= giorno && r.date > m ? r.date : m; }, '');
+    if(!ultima) return -1;
+    var n = Math.round((Date.parse(giorno + 'T12:00:00Z') - Date.parse(ultima + 'T12:00:00Z')) / 86400000);
+    return n >= soglia ? n : null;
+  }
+
+  // Le voci dell'avviso di quest'ora: [{ chiave, tipo, … }]. `chiave` è quella di promemoria_inviati (una volta al giorno).
+  //   ctx = { pasti, giorno, ora, profile, digiuno, supps, presi, pesate, inviati: [chiavi già mandate oggi] }
+  function vociAvviso(ctx){
+    ctx = ctx || {};
+    var ora = Number(ctx.ora), altri = altriAccesi(ctx.profile), voci = [];
+    var pausa = function(m){ return !!(ctx.profile && Q.pausaAttivaIl(ctx.profile, ctx.giorno, m)); };
+    if(ora === ORA_PESATA && altri.indexOf('pesata') >= 0 && !pausa('pesate')){
+      var g = pesataDovuta(ctx.pesate, ctx.giorno, ctx.profile);
+      if(g != null) voci.push({ chiave:'pesata', tipo:'pesata', giorni:g });
+    }
+    var p = pastoMancante(ctx);
+    if(p) voci.push({ chiave:p.slot, tipo:'pasto', slot:p.slot });
+    if(altri.indexOf('integratori') >= 0 && !ctx.digiuno && !pausa('cibo')){
+      var n = integratoriMancanti(ctx.supps, ctx.presi, ora).length;
+      if(n) voci.push({ chiave:'integratori_' + ora, tipo:'integratori', n:n });
+    }
+    return voci.filter(function(v){ return (ctx.inviati || []).indexOf(v.chiave) < 0; });
+  }
+
+  // Un avviso solo per tutte le voci: { titolo, corpo, tag, apri }. `apri` è cosa apre il tocco (?apri=…).
+  function testoVoci(voci, coachName){
+    if(!voci || !voci.length) return null;
+    var chi = coachName || 'Il coach';
+    var pes = voci.filter(function(v){ return v.tipo === 'pesata'; })[0];
+    if(pes) return { titolo: chi + ' · Pesata', tag:'pesata', apri:'pesata',
+      corpo: (pes.giorni < 0 ? 'Non vedo pesate recenti.' : pes.giorni === 1 ? 'L’ultima pesata è di ieri.' : 'Sono passati ' + pes.giorni + ' giorni dall’ultima pesata.') + ' Sali sulla bilancia prima di colazione.' };
+    var pasto = voci.filter(function(v){ return v.tipo === 'pasto'; })[0], integ = voci.filter(function(v){ return v.tipo === 'integratori'; })[0];
+    var quanti = integ ? (integ.n === 1 ? '1 integratore' : integ.n + ' integratori') : '';
+    if(pasto){
+      var p = pastoPer(pasto.slot), la = p.slot === 'pranzo' ? 'lo' : 'la';
+      return { titolo: chi + ' · ' + p.breve + (integ ? ' e integratori' : ''), tag:'pasto-' + p.slot, apri:'conferma',
+        corpo: 'Non vedo ancora ' + p.nome + ' di oggi' + (integ ? ' e ' + quanti + '. Tocca qui e li confermi.' : '. Tocca qui e ' + la + ' confermi.') };
+    }
+    return { titolo: chi + ' · Integratori', tag:'integratori', apri:'conferma', corpo: (integ.n === 1 ? 'Manca ' : 'Mancano ') + quanti + ' da segnare. Tocca qui e confermi.' };
+  }
+
   // L'ora e il giorno di Roma per un istante (il cron ragiona in UTC)
   function oraRoma(ts){
     var d = new Date(ts == null ? Date.now() : ts);
@@ -106,6 +178,8 @@ var ZTPromemoria = (function(){
   }
 
   return { TZ: TZ, PASTI: PASTI, SLOT: SLOT, ORE: ORE, pastoPer: pastoPer, accesi: accesi, registrati: registrati,
-    pastiMancanti: pastiMancanti, pastoMancante: pastoMancante, testoAvviso: testoAvviso, oraRoma: oraRoma };
+    pastiMancanti: pastiMancanti, pastoMancante: pastoMancante, testoAvviso: testoAvviso, oraRoma: oraRoma,
+    ALTRI: ALTRI, ORA_PESATA: ORA_PESATA, SOGLIE_PESATA: SOGLIE_PESATA, altriAccesi: altriAccesi, integratoriMancanti: integratoriMancanti,
+    pesataDovuta: pesataDovuta, vociAvviso: vociAvviso, testoVoci: testoVoci };
 })();
 if(typeof module === 'object' && module && module.exports) module.exports = ZTPromemoria;

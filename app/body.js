@@ -2505,7 +2505,7 @@ function renderWeighInSheet() {
 // Mappa silenzio anti-nag (ms) per dismiss_count:
 //   1 → 48h · 2 → 7gg · 3+ → 28gg
 
-const WEIGHT_FREQ_THRESHOLDS = { daily:1, every3:3, weekly:7, flexible:14 };
+const WEIGHT_FREQ_THRESHOLDS = ZTPromemoria.SOGLIE_PESATA;   // una fonte sola con l'avviso della pesata (Notifiche 180)
 const WEIGHT_FREQ_LABELS = {
   daily:    { name:'Ogni giorno',   desc:'Reminder se passa 1 giorno',  short:'ogni giorno' },
   every3:   { name:'Ogni 3 giorni', desc:'Reminder se passano 3 giorni',short:'ogni 3 giorni' },
