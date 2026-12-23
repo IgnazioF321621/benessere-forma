@@ -142,7 +142,11 @@ self.addEventListener('push', event => {
 // senza pagina aperta se ne apre una con ?apri=oggi.
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || (BASE + 'zona-tracker.html?apri=oggi');
+  // Dell'indirizzo mandato dal Worker conta solo la coda (?apri=…): la cartella è sempre quella di questa app,
+  // così un Worker non ancora aggiornato non porta a un indirizzo vecchio.
+  let coda = '';
+  try { coda = new URL((event.notification.data && event.notification.data.url) || '', self.location.href).search; } catch (e) {}
+  const url = BASE + 'zona-tracker.html' + (coda || '?apri=oggi');
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(finestre => {
     const nostra = finestre.find(w => w.url && w.url.indexOf(BASE + 'zona-tracker.html') !== -1);
     if (nostra) {
