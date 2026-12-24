@@ -47,7 +47,7 @@ from pianifica import ponte_480  # noqa: E402
 
 BASE = Path(__file__).parent
 GIF_ROOT = Path(os.environ.get('BIBLIOTECA_ROOT',
-                              '/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi'))
+                              '/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi'))
 LAVORO = BASE / 'lavoro'
 SUPA_URL = 'https://qxiyeiahpoiliwpqslpr.supabase.co/rest/v1/'
 SUPA_KEY = 'sb_publishable_cuyDYC3WzaNGqGRs_J-JnQ_7kZ2B4to'

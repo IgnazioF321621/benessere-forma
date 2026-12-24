@@ -57,7 +57,7 @@ from nomenclatura import percorso_ascii, slug  # noqa: E402
 
 BASE = Path(__file__).parent
 GIF_ROOT = Path(os.environ.get('BIBLIOTECA_ROOT',
-                               '/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi'))
+                               '/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi'))
 
 # Il vocabolario delle operazioni vive qui, dove viene scritto, e i lettori lo
 # importano invece di ripetere la stringa. Una stringa ripetuta in cinque punti

@@ -52,7 +52,7 @@ sys.path.insert(0, str(BASE))
 import impronte as I                                    # noqa: E402
 from nomenclatura import slug as fai_slug               # noqa: E402
 
-BIB = Path('/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi/Polpacci')
+BIB = Path('/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi/Polpacci')
 PIANO = BASE / 'lavoro' / '_polpacci_l3.json'
 BACKUP = BASE / 'backup'
 

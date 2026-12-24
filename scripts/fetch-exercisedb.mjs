@@ -1,7 +1,7 @@
 import fs from 'fs';
 
 const BASE = 'https://oss.exercisedb.dev/api/v1/exercises';
-const OUT = '/Users/ignaziofiorito/benessere-forma/scripts/exercisedb-catalog.json';
+const OUT = '/Users/ignaziofiorito/Progetto Zona Tracker/scripts/exercisedb-catalog.json';
 const DELAY_MS = 500;
 const MAX_RETRIES = 6;
 

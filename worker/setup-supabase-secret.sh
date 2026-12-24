@@ -6,7 +6,7 @@
 #   - scrittura .dev.vars chmod 600
 #   - push a Cloudflare via stdin (no argv leak)
 # Da lanciare manualmente:
-#   bash ~/benessere-forma/worker/setup-supabase-secret.sh
+#   bash "$HOME/Progetto Zona Tracker/worker/setup-supabase-secret.sh"
 
 set -euo pipefail
 

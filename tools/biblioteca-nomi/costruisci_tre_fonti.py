@@ -45,7 +45,7 @@ CASI = ['EX021', 'EX042', 'EX184', 'EX013', 'EX250', 'EX563',
 # ma nel resto del catalogo compare 23 volte e distingue davvero. Una regola
 # globale sarebbe sbagliata; una regola dichiarata sul caso e' giusta.
 VIETATI = {'calf-raise-elastico-maniglie-in-piedi': ['in piedi']}
-BIB = Path('/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi')
+BIB = Path('/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi')
 DEST = BASE / 'lavoro' / '_tre_fonti.json'
 
 

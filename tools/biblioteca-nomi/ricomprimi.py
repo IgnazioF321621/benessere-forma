@@ -82,7 +82,7 @@ import impronte as I                                    # noqa: E402
 
 REPO = BASE.parent.parent
 GIFSICLE = REPO / 'tools' / 'bin' / 'gifsicle'
-GIF_ROOT = Path('/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi')
+GIF_ROOT = Path('/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi')
 # Sotto la biblioteca: e' gia' fuori da git, e impronte.py fa rglob sulla radice,
 # quindi i file ricompressi entrano nell'indice delle impronte da soli.
 DEST_ROOT = GIF_ROOT / '_480'

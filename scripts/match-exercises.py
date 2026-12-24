@@ -23,7 +23,7 @@ my_exercises = [
     {"id": 20, "it": "Calf raise con elastico", "keywords": ["calf raise", "band calf raise"]}
 ]
 
-with open('/Users/ignaziofiorito/benessere-forma/scripts/exercisedb-catalog.json') as f:
+with open('/Users/ignaziofiorito/Progetto Zona Tracker/scripts/exercisedb-catalog.json') as f:
     catalog_raw = json.load(f)
 
 if isinstance(catalog_raw, list):
@@ -86,6 +86,6 @@ for ex in my_exercises:
     unique = [m for m in matches if not (m['name'] in seen or seen.add(m['name']))]
     results.append({**ex, 'matches': unique[:5]})
 
-with open('/Users/ignaziofiorito/benessere-forma/scripts/match-results.json', 'w') as f:
+with open('/Users/ignaziofiorito/Progetto Zona Tracker/scripts/match-results.json', 'w') as f:
     json.dump(results, f, indent=2)
 print(f"\nRisultati completi salvati in: scripts/match-results.json")
