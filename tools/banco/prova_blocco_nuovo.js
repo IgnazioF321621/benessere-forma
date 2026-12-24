@@ -31,8 +31,10 @@ const catalogo = [
   { ...row('EX033','Trazioni sbarra presa neutra','tirata verticale'), attrezzo:'sbarra' },
   row('EX040','Squat elastico','dominante ginocchia'), row('EX041','Affondi','dominante ginocchia'), row('EX042','Squat bulgaro','dominante ginocchia'), row('EX043','Step-up','dominante ginocchia'),
   row('EX050','Stacco rumeno elastico','dominante anca'), row('EX051','Hip thrust','dominante anca'),
-  // quattro deltoidi posteriori: dal 14 ottobre 2026 (Training 110) il volume ne prende uno in più, e «Cambia ›» deve avere ancora un mai fatto
+  // sei deltoidi posteriori: dal 23 novembre 2026 (Training 420) la scheda ne usa tre (due in Upper A, uno nella Pump),
+  // e «Cambia ›» deve avere ancora dei mai fatti da proporre
   row('EX060','Alzate posteriori','isolamento','deltoidi posteriori'), row('EX061','Face pull elastico','isolamento','deltoidi posteriori'), row('EX068','Reverse fly elastico','isolamento','deltoidi posteriori'), row('EX069','Band pull-apart','isolamento','deltoidi posteriori'),
+  row('EX090','Alzate posteriori un braccio','isolamento','deltoidi posteriori'), row('EX091','Rear delt row elastico','isolamento','deltoidi posteriori'),
   row('EX062','Alzate laterali','isolamento','deltoidi laterali'), row('EX063','Curl elastico','isolamento','bicipiti'), row('EX064','Push down elastico','isolamento','tricipiti'),
   row('EX065','Ponte glutei','isolamento','glutei'), row('EX066','Leg curl elastico','isolamento','ischiocrurali'), row('EX067','Calf raise','isolamento','polpacci'),
   row('EX070','Pallof press','core','core anti-rotazione'), row('EX071','Russian twist','core','core rotazione'),
@@ -43,6 +45,7 @@ const catalogo = [
   row('EX074','Pallof press in ginocchio','core','core anti-rotazione'), row('EX075','Woodchop elastico','core','core rotazione'),
   row('EX076','Hollow hold','core','core anti-estensione'), row('EX077','Sit-up','core','core flessione'),
 ];
+const POSTERIORI = catalogo.filter(c => c.gruppo_target === 'deltoidi posteriori').map(c => c.codice);
 const ex = (codice, extra) => ({ codice, name: catalogo.find(c => c.codice === codice).nome, sets:4, reps:'6-10', ...(extra || {}) });
 // Scheda del blocco 2 (attiva): i cardini attesi sono il primo esercizio di spinta e di tirata (Upper),
 // ginocchia e anca (Lower). EX060/EX062 sono complementari: devono ruotare.
@@ -105,7 +108,7 @@ async function nuovo(opts){
     atteso('con cardini · Upper B tiene i suoi (non quelli di Upper A)', a.cardini(con, 'upperB'), ['EX002', 'EX021']);
     atteso('con cardini · Lower A tiene ginocchia e anca', a.cardini(con, 'lowerA'), ['EX040', 'EX050']);
     atteso('con cardini · Lower B tiene ginocchia e anca', a.cardini(con, 'lowerB'), ['EX041', 'EX051']);
-    atteso('mai piu\' di due cardini per seduta', con.sessioni.map(s => a.cardini(con, s.id).length), [2, 2, 2, 2]);
+    atteso('due cardini per seduta, nessuno nella Upper Pump facoltativa (Training 420)', con.sessioni.map(s => [s.id, a.cardini(con, s.id).length]), [['upperA', 2], ['lowerA', 2], ['upperB', 2], ['lowerB', 2], ['pump', 0]]);
     atteso('i cardini stanno fra i multiarticolari in testa alla seduta', a.codici(con, 'upperA').slice(0, 4).filter(c => ['EX001', 'EX020'].includes(c)), ['EX001', 'EX020']);
     atteso('i complementari ruotano: il deltoide posteriore di Upper A non e\' piu\' EX060', a.codici(con, 'upperA').includes('EX060'), false);
     atteso('nessun cardine di una seduta finisce in un\'altra', a.codici(con, 'upperB').includes('EX001') || a.codici(con, 'lowerB').includes('EX040'), false);
@@ -118,11 +121,11 @@ async function nuovo(opts){
     const migrati = con.sessioni.flatMap(s => s.exercises.filter(e => !e.cardine).map(e => e.codice))
       .filter(c => sedutaDi(schedaPrima, c).length && !sedutaDi(schedaPrima, c).includes(sedutaDi(con, c)[0]));
     atteso('nessun complementare cambia seduta rispetto al blocco prima', migrati, []);
-    atteso('dove c\'e\' un\'alternativa mai fatta, entra quella (deltoidi posteriori: non EX060)', ['EX061', 'EX068', 'EX069'].includes(a.codici(con, 'upperA').find(c => ['EX060', 'EX061', 'EX068', 'EX069'].includes(c))), true);
+    atteso('dove c\'e\' un\'alternativa mai fatta, entra quella (deltoidi posteriori: non EX060)', POSTERIORI.filter(c => c !== 'EX060').includes(a.codici(con, 'upperA').find(c => POSTERIORI.includes(c))), true);
     atteso('dove non c\'e\' alternativa, resta dov\'era (deltoidi laterali EX062 in Upper B)', [a.codici(con, 'upperB').includes('EX062'), a.codici(con, 'upperA').includes('EX062')], [true, false]);
-    atteso('core: ogni seduta nuova ne ha due, uno per natura, senza doppioni fra sedute', con.sessioni.map(s => s.exercises.filter(e => /^EX07/.test(e.codice)).length), [2, 2, 2, 2]);
-    // EX070/EX071 stavano in TUTTE E DUE le Upper: la prima seduta prende i due mai fatti, la seconda tiene i vecchi (niente migra, niente doppio)
-    atteso('core: Upper A prende i due mai fatti, Upper B tiene i suoi di prima', [a.codici(con, 'upperA').filter(c => /^EX07/.test(c)).sort(), a.codici(con, 'upperB').filter(c => /^EX07/.test(c)).sort()], [['EX074', 'EX075'], ['EX070', 'EX071']]);
+    atteso('core: uno per seduta, nessuno nella Pump (Training 420)', con.sessioni.map(s => s.exercises.filter(e => /^EX07/.test(e.codice)).length), [1, 1, 1, 1, 0]);
+    // EX070/EX071 stavano in TUTTE E DUE le Upper: la prima seduta ne prende uno mai fatto, la seconda ne tiene uno dei vecchi (niente migra, niente doppio)
+    atteso('core: Upper A ne prende uno mai fatto, Upper B ne tiene uno dei suoi', [a.codici(con, 'upperA').filter(c => /^EX07/.test(c)).sort(), a.codici(con, 'upperB').filter(c => /^EX07/.test(c)).sort()], [['EX074'], ['EX070']]);
     atteso('senza cardiniDa niente preferenza: Upper A e Upper B ripetono EX070 come prima', [a.codici(senza, 'upperA').includes('EX070'), a.codici(senza, 'upperB').includes('EX070')], [true, true]);
     // Il nativo prima del surrogato, e il surrogato vale come il gesto base della sua famiglia
     atteso('gravitron (surrogato di «Trazioni» gia\' in scheda) non entra in nessuna seduta', tutti.includes('EX032'), false);
@@ -165,9 +168,9 @@ async function nuovo(opts){
     const bn = await a.win.preparaBloccoNuovo();
     atteso('cambia · il dry-run porta il pool e gli attrezzi', [Array.isArray(bn.scheda._pools.poolPrincipali), bn.scheda._pools.attrezzatura.includes('sbarra'), !!bn.scheda.sessioni[0]._sp], [true, true, true]);
     const uA = bn.scheda.sessioni.find(s => s.id === 'upperA');
-    const post = uA.exercises.find(e => ['EX060', 'EX061', 'EX068', 'EX069'].includes(e.codice));
+    const post = uA.exercises.find(e => POSTERIORI.includes(e.codice));
     const cands = a.win.candidatiBloccoNuovo('upperA', post.codice);
-    // (Training 110: il volume ha gia' preso uno dei mai fatti; resta almeno un mai fatto, poi EX060 che era nel blocco prima)
+    // (il volume ha gia' preso tre dei mai fatti; ne resta almeno uno, poi EX060 che era nel blocco prima)
     const inSchedaCod = new Set(a.ST.bloccoNuovo.scheda.sessioni.flatMap(s => s.exercises.map(e => e.codice)));
     atteso('cambia · alternative del posto: stesso gruppo, fuori chi e\' in scheda, prima i mai fatti poi EX060 fatto prima', [cands.length >= 2, cands.slice(0, -1).every(k => !k.fattoPrima && !inSchedaCod.has(k.codice)), cands[cands.length - 1].codice + '*'], [true, true, 'EX060*']);
     const candTraz = a.win.candidatiBloccoNuovo('upperA', 'EX033');
@@ -179,7 +182,7 @@ async function nuovo(opts){
     const scelto = cands[0].codice;
     const nuovoEx = a.win.cambiaEsercizioBloccoNuovo('upperA', post.codice, scelto);
     const pos = uA.exercises.findIndex(e => e.codice === scelto);
-    atteso('cambia · sostituito nello stesso posto, con i parametri da isolamento della seduta', [pos, uA.exercises.includes(post), nuovoEx.sets, nuovoEx.reps.startsWith('12-15'), nuovoEx.sceltoDaTe], [uA.exercises.indexOf(nuovoEx), false, 3, true, true]);
+    atteso('cambia · sostituito nello stesso posto, con le ripetizioni da isolamento e le serie di quel posto (Training 420)', [pos, uA.exercises.includes(post), nuovoEx.sets === post.sets, nuovoEx.reps.startsWith('12-15'), nuovoEx.sceltoDaTe], [uA.exercises.indexOf(nuovoEx), false, true, true, true]);
     atteso('cambia · il confronto si aggiorna e lo dice: «scelto da te»', [bn.diff.find(d => d.id === 'upperA').nuovi.find(n => n.codice === scelto).sceltoDaTe, /scelto da te/.test(sheet())], [true, true]);
     atteso('cambia · chi e\' appena entrato non e\' piu\' un\'alternativa altrove', a.win.candidatiBloccoNuovo('upperB', 'EX062').some(k => k.codice === scelto), false);
     atteso('cambia · ancora nessuna scrittura', a.chiamate('schede_utente', 'insert').length + a.chiamate('schede_utente', 'update').length, 0);
@@ -193,7 +196,7 @@ async function nuovo(opts){
     a.ST.page = 'training'; a.ST.trainTab = 'piano';
     const bn = await a.win.preparaBloccoNuovo();
     const uA = bn.scheda.sessioni.find(s => s.id === 'upperA');
-    const post = uA.exercises.find(e => ['EX060', 'EX061', 'EX068', 'EX069'].includes(e.codice));
+    const post = uA.exercises.find(e => POSTERIORI.includes(e.codice));
     a.win.apriCambioBloccoNuovo('upperA', post.codice);
     const overlay = a.win.document.getElementById('blocco-nuovo-sheet');
     overlay.dispatchEvent(new a.win.MouseEvent('click', { bubbles:true }));

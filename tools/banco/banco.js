@@ -240,7 +240,8 @@ function boot(tables, opts={}){
       Object.entries(opts.locale || {}).forEach(([k, v]) => win.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)));
       // Gli intervalli della pagina (il controllo degli aggiornamenti ogni 3 minuti, Fondamenta 140) non devono
       // tenere in vita il processo: una prova senza process.exit finirebbe solo dopo 3 minuti. Timer di Node, unref.
-      win.setInterval = (fn, ms, ...a) => { const t = setInterval(() => fn(...a), ms); if(t.unref) t.unref(); return t; };
+      // Come in un browser, una finestra chiusa (win.close) non fa più girare i suoi intervalli.
+      win.setInterval = (fn, ms, ...a) => { const t = setInterval(() => { if(!win.document) return clearInterval(t); fn(...a); }, ms); if(t.unref) t.unref(); return t; };
       win.clearInterval = (t) => clearInterval(t);
       win.matchMedia = win.matchMedia || (()=>({matches:false, addListener(){}, removeListener(){}, addEventListener(){}, removeEventListener(){}}));
       win.scrollTo = ()=>{};
