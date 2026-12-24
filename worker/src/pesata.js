@@ -2,7 +2,7 @@
 //
 // Ignazio: «che non sia io a dovermi ricordare di inserire le cose». La bilancia Fitdays scrive il peso in Apple
 // Salute; una pagina web non può leggere Salute, ma un'automazione di Comandi rapidi sì: quando si chiude Fitdays
-// prende il peso di OGGI e lo manda qui. Il corpo è { "peso": 72.4 } (va bene anche "72,4 kg").
+// prende il peso di OGGI e lo manda qui. Il corpo è { "peso": 72.4 } (vanno bene anche "72,4 kg" e il campione di Salute intero: leggiPeso).
 //
 // Regole:
 //   - il giorno è oggi a Roma: il comando cerca solo i campioni di oggi, così non serve mandare una data
@@ -18,16 +18,21 @@ import { entroIlLimite } from './porta.js';
 const SUPABASE_URL = 'https://qxiyeiahpoiliwpqslpr.supabase.co';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RICHIESTE_AL_MINUTO = 10;
-const MAX_CORPO = 2000;
+const MAX_CORPO = 20000;
 const PESO_MIN = 30, PESO_MAX = 250;
 export const SCARTO_MAX = 0.10;
 
 const risposta = (status, esito, messaggio) => new Response(JSON.stringify({ esito, messaggio }), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-// Il primo numero del testo, con la virgola o col punto; null se non c'è
+// Il peso dentro quello che manda Comandi rapidi (Notifiche 190): il numero (72.4, "72,4 kg") o il campione di Salute intero,
+// come testo o come oggetto, con date e ore intorno. Nell'ordine: il numero seguito da kg; il campo «valore» di un campione;
+// un testo con un numero solo. Con più numeri e nessun «kg» non si indovina: NaN, e la pesata non si scrive. null = nessun numero.
 export function leggiPeso(v) {
-  const m = String(v == null ? '' : v).replace(',', '.').match(/\d+(?:\.\d+)?/);
-  return m ? Math.round(Number(m[0]) * 100) / 100 : null;
+  const t = (v && typeof v === 'object' ? JSON.stringify(v) : String(v == null ? '' : v)).replace(/(\d),(\d)/g, '$1.$2');
+  const numeri = t.match(/\d+(?:\.\d+)?/g);
+  if (!numeri) return null;
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(?:kg|chil)/i) || t.match(/"(?:value|valore|quantity|quantità|peso)"\s*:\s*"?(\d+(?:\.\d+)?)"?\s*[,}]/i) || (numeri.length === 1 ? [null, numeri[0]] : null);
+  return m ? Math.round(Number(m[1]) * 100) / 100 : NaN;
 }
 
 async function rest(env, path, init) {
@@ -48,13 +53,15 @@ export async function handlePesata(request, env, { nowTs } = {}) {
   const grezzo = await request.text();
   if (grezzo.length > MAX_CORPO) return risposta(413, 'corpo', 'Richiesta troppo grande');
   let corpo;
-  try { corpo = grezzo ? JSON.parse(grezzo) : {}; } catch (_) { return risposta(400, 'corpo', 'Corpo della richiesta non leggibile'); }
-  const peso = leggiPeso(corpo && corpo.peso);
+  try { corpo = grezzo ? JSON.parse(grezzo) : {}; } catch (_) { corpo = grezzo; }   // non è JSON: si cerca il peso nel testo
+  const peso = leggiPeso(corpo && typeof corpo === 'object' && corpo.peso != null ? corpo.peso : corpo);
+  if (typeof corpo === 'string' && peso == null) return risposta(400, 'corpo', 'Corpo della richiesta non leggibile');
 
   try {
     const p = (await rest(env, `profiles?select=id&pesata_token=eq.${token}&limit=1`))[0];
     if (!p) return risposta(404, 'collegamento', 'Collegamento non trovato: copialo di nuovo dall\'app');
     if (peso == null) return risposta(200, 'niente', 'Nessuna pesata di oggi in Salute');
+    if (Number.isNaN(peso)) return risposta(422, 'formato', 'Ci sono più numeri e non capisco qual è il peso: non l\'ho salvato');
     if (peso < PESO_MIN || peso > PESO_MAX) return risposta(422, 'peso', 'Peso fuori misura: non l\'ho salvato');
     const ultima = (await rest(env, `weight_logs?select=weight_kg&user_id=eq.${p.id}&order=date.desc&limit=1`))[0];
     if (ultima && Number(ultima.weight_kg) > 0 && Math.abs(peso - ultima.weight_kg) / ultima.weight_kg > SCARTO_MAX) {
