@@ -5974,7 +5974,7 @@ function renderPianoV4() {
   }
   if(weightRaw == null && profile && profile.weight_kg != null) weightRaw = profile.weight_kg;
   const weightNum = (weightRaw != null) ? Number(weightRaw) : null;
-  const weightStr = (weightNum != null && !isNaN(weightNum)) ? weightNum.toFixed(1) : '—.—';
+  const weightStr = (weightNum != null && !isNaN(weightNum)) ? kgEsatto(weightNum, '.') : '—.—';
   const trackingMode = (profile && profile.weight_tracking_mode) || 'flexible';
   const MODE_LABELS = { daily: 'OGNI GIORNO', every3: 'OGNI 3 GIORNI', weekly: 'OGNI SETTIMANA', flexible: 'LIBERO' };
   const modeLabel = MODE_LABELS[trackingMode] || 'LIBERO';

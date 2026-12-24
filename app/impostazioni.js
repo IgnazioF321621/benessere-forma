@@ -151,7 +151,7 @@ function _setPesoRiga(pesate, p) {
   if(!pesate) pesate = (typeof getWeighIns === 'function') ? getWeighIns() : [];
   if(!p) p = ST.profile || {};
   const kg = (pesate[0] && pesate[0].weight_kg != null) ? pesate[0].weight_kg : p.weight_kg;
-  el.textContent = (kg != null && kg !== '') ? `${String(Number(kg).toFixed(1)).replace('.', ',')} kg` : '—';
+  el.textContent = (kg != null && kg !== '') ? `${kgEsatto(kg)} kg` : '—';
 }
 function _notaImpostazioni(dopo, id, testo) {
   let n = document.getElementById(id);

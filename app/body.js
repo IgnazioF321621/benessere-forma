@@ -1635,7 +1635,7 @@ function renderBodyTrend(){
         const diff = lastW - firstW;
         const nDays = Math.max(1, Math.round((fw[fw.length-1]._ts - fw[0]._ts) / 86400000));
         let txt;
-        if(Math.abs(diff) < 0.05){
+        if(Math.abs(diff) < 0.005){
           txt = `Stabile a ${fmtMeasure(lastW)} kg negli ultimi ${nDays} giorni`;
         } else if(isGainObj){
           txt = diff > 0
@@ -2045,7 +2045,7 @@ function renderBody(){
 
     let wTrend = '';
     if(w && wPrev){
-      const diff = (w - wPrev).toFixed(1);
+      const diff = kgEsatto(w - wPrev, '.');
       const col  = coloreDirezione(direzioneBuona('peso', w - wPrev, ST.profile, w));   // Body 070
       wTrend = `<span style="font-size:12px;font-family:var(--font-mono);font-weight:700;color:${col};margin-left:6px;">${diff > 0 ? '+' : ''}${diff}</span>`;
     }
@@ -2059,7 +2059,7 @@ function renderBody(){
         <div style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span style="font-size:11px;color:var(--t3);font-family:var(--font-mono);">Obiettivo ${dir} ${goalW} kg</span>
-            <span style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:#854F0B;">${Math.abs(w - goalW).toFixed(1)} kg al target</span>
+            <span style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:#854F0B;">${kgEsatto(Math.abs(w - goalW), '.')} kg al target</span>
           </div>
           <div style="height:7px;background:var(--s2);border-radius:var(--r-pill);overflow:hidden;">
             <div style="height:100%;width:${done}%;background:#854F0B;border-radius:var(--r-pill);"></div>
@@ -2164,7 +2164,7 @@ function renderBody(){
         <div style="display:grid;grid-template-columns:${v5 ? '1fr' : '1fr 1fr'};gap:10px;margin-bottom:10px;">
           ${v5 ? `<input id="bl-weight" type="hidden" value="${fitdaysLettura ? fv(todayLog.weight_kg) : ''}">` : `<div>
             <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px;">Peso (kg)</label>
-            <input id="bl-weight" type="number" step="0.1" min="40" max="200" value="${fv(todayLog.weight_kg)}" placeholder="es. 72.5"
+            <input id="bl-weight" type="number" step="0.01" min="40" max="200" value="${fv(todayLog.weight_kg)}" placeholder="es. 72.5"
               style="width:100%;padding:8px 10px;border:1px solid var(--b1);border-radius:var(--r);font-size:14px;font-family:var(--font-mono);background:var(--s2);color:var(--t1);box-sizing:border-box;outline:none;">
           </div>`}
           <div>
@@ -2357,7 +2357,7 @@ async function openWeighInSheet() {
   }
   const def = _weighInDefaultValue();
   ST.weighInSheet = {
-    value: Math.round(def * 10) / 10,
+    value: Math.round(def * 100) / 100,   // Body 210: il peso esatto, così «Conferma» non lo arrotonda
     saving: false,
   };
   renderWeighInSheet();
@@ -2383,9 +2383,9 @@ function weighInAdjust(delta) {
   if(!ST.weighInSheet) return;
   let v = Number(ST.weighInSheet.value) + delta;
   if(isNaN(v)) v = 70.0;
-  v = Math.max(20, Math.min(300, Math.round(v * 10) / 10));
+  v = Math.max(20, Math.min(300, Math.round(v * 100) / 100));
   ST.weighInSheet.value = v;
-  const vStr = v.toFixed(1);
+  const vStr = kgEsatto(v, '.');
   const numEl = document.getElementById('weighin-value-display');
   if(numEl) numEl.textContent = vStr;
   const inpEl = document.getElementById('weighin-hidden-input');
@@ -2397,10 +2397,10 @@ function weighInOnInput(rawVal) {
   if(!ST.weighInSheet) return;
   let v = parseFloat(String(rawVal).replace(',', '.'));
   if(isNaN(v)) return;
-  v = Math.max(20, Math.min(300, Math.round(v * 10) / 10));
+  v = Math.max(20, Math.min(300, Math.round(v * 100) / 100));
   ST.weighInSheet.value = v;
   const numEl = document.getElementById('weighin-value-display');
-  if(numEl) numEl.textContent = v.toFixed(1);
+  if(numEl) numEl.textContent = kgEsatto(v, '.');
 }
 
 // Tap sul wrap numero → apre keyboard iOS sull'input nascosto
@@ -2411,7 +2411,7 @@ function weighInFocusInput() {
 
 async function confirmWeighIn() {
   if(!ST.weighInSheet || ST.weighInSheet.saving) return;
-  const v = Math.max(20, Math.min(300, Math.round(Number(ST.weighInSheet.value) * 10) / 10));
+  const v = Math.max(20, Math.min(300, Math.round(Number(ST.weighInSheet.value) * 100) / 100));
   if(isNaN(v)) { showToast('Inserisci un peso valido', '⚠️'); return; }
   ST.weighInSheet.saving = true;
   // Riflette stato saving anche sul bottone (disabilitato durante upsert)
@@ -2444,7 +2444,7 @@ async function confirmWeighIn() {
   // riparte da 0 (al primo dismiss futuro silenzio 48h, non 7gg/28gg).
   if(typeof _weightReminderResetDismiss === 'function') _weightReminderResetDismiss();
   closeWeighInSheet();
-  showToast('Pesata salvata · ' + v.toFixed(1) + ' kg', '⚖️');
+  showToast('Pesata salvata · ' + kgEsatto(v) + ' kg', '⚖️');
   updateHeaderWeight();                                   // la pillola in alto legge anche weight_logs
   if(typeof _setPesoRiga === 'function') _setPesoRiga();   // la riga «Peso di oggi» delle Impostazioni, se sono aperte (giro 2)
   if(ST.page === 'piano') renderPianoV4();
@@ -2456,7 +2456,7 @@ async function confirmWeighIn() {
 function renderWeighInSheet() {
   if(!ST.weighInSheet) return;
   const v = Number(ST.weighInSheet.value);
-  const vStr = (isNaN(v) ? 70.0 : v).toFixed(1);
+  const vStr = kgEsatto(isNaN(v) ? 70.0 : v, '.');
   const html = `<div id="pianov4-weighin-sheet" class="pianov4-weighin-overlay" onclick="if(event.target===this)closeWeighInSheet()">
     <div class="pianov4-weighin-screen">
       <div class="pianov4-weighin-band"></div>
@@ -2474,7 +2474,7 @@ function renderWeighInSheet() {
             <span class="pianov4-weighin-unit">kg</span>
             <input id="weighin-hidden-input"
                    class="pianov4-weighin-hidden-input"
-                   type="number" inputmode="decimal" step="0.1" min="20" max="300"
+                   type="number" inputmode="decimal" step="0.01" min="20" max="300"
                    value="${vStr}"
                    oninput="weighInOnInput(this.value)"
                    aria-label="Inserisci peso in kg" />

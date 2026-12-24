@@ -363,7 +363,6 @@ function prossimaAzioneVai(azione, arg){
 const WP_VERSION = ZTQuadro.WP_VERSION;
 
 function wpMonday(d){ return ZTQuadro.mondayOf(dayKey(d)); }
-function _wpR1(x){ if(x == null || !isFinite(x)) return null; const r = Math.round(x * 10) / 10; return r === 0 ? 0 : r; }   // arrotondamento della vista
 function wpAddDays(key, n){ return ZTQuadro.addDays(key, n); }
 
 // Pesate: una al giorno, weight_logs > body_logs > misure del check (L47).
@@ -604,13 +603,13 @@ function _wpWeightView(pic, today){
   else media = `Media settimana ${_wpNum(w.weight_avg, 1)} kg` + (w.weight_delta_prev != null ? ` · ${_wpSigned(w.weight_delta_prev, 1)} kg rispetto alla scorsa` : '');
   let goal = null;
   if(w.weight_target != null){
-    goal = `Obiettivo ${_wpNum(w.weight_target, w.weight_target % 1 ? 1 : 0)} kg`;
+    goal = `Obiettivo ${(w.weight_target % 1 ? kgEsatto(w.weight_target) : _wpNum(w.weight_target, 0))} kg`;
     if(fresh){
-      const diff = _wpR1(w.weight_last - w.weight_target);
-      goal += diff === 0 ? ' · raggiunto' : ` · mancano ${_wpNum(Math.abs(diff), 1)} kg ${diff > 0 ? 'da perdere' : 'da prendere'}`;
+      const diff = Math.round((w.weight_last - w.weight_target) * 100) / 100;
+      goal += diff === 0 ? ' · raggiunto' : ` · mancano ${kgEsatto(Math.abs(diff))} kg ${diff > 0 ? 'da perdere' : 'da prendere'}`;
     }
   }
-  return { fresh, value: fresh ? _wpNum(w.weight_last, 1) : null, when: fresh ? _wpWhen(w.weight_last_date, today) : null, media, goal };
+  return { fresh, value: fresh ? kgEsatto(w.weight_last) : null, when: fresh ? _wpWhen(w.weight_last_date, today) : null, media, goal };
 }
 function _wpWeightHeroHTML(pic, opts){
   const o = opts || {};
@@ -1210,7 +1209,7 @@ function apriPastoDalPiano(slot){
 }
 
 // Card Body (Home 050): il peso con la virgola come nel quadro, e la variazione detta rispetto a quando.
-function _kgVirgola(n){ return (Math.round(Number(n) * 10) / 10).toFixed(1).replace('.', ','); }
+function _kgVirgola(n){ return kgEsatto(n); }   // Body 210: esatto, mai arrotondato al decimo
 function _daQuando(data){
   const oggi = new Date(todayKey() + 'T12:00:00'), d = new Date(data + 'T12:00:00');
   const giorni = Math.round((oggi - d) / 86400000);
@@ -1507,12 +1506,12 @@ function _renderHomeCards(){
       // lontano = errore; mantenimento, obiettivo assente o variazione nulla = neutro.
       const goal = Number(profile.goal_weight_kg);
       let color = 'var(--t3)';
-      if(absD >= 0.05 && isFinite(goal) && Math.abs(goal - w) > 1){
+      if(absD >= 0.005 && isFinite(goal) && Math.abs(goal - w) > 1){
         const versoObiettivo = goal < w ? diff < 0 : diff > 0;
         color = versoObiettivo ? 'var(--acc)' : 'var(--err)';
       }
-      const arrow = absD < 0.05 ? '' : (diff > 0 ? '↑ ' : '↓ ');
-      const sign  = absD < 0.05 ? '' : (diff > 0 ? '+' : '−');
+      const arrow = absD < 0.005 ? '' : (diff > 0 ? '↑ ' : '↓ ');
+      const sign  = absD < 0.005 ? '' : (diff > 0 ? '+' : '−');
       deltaHTML = `<span class="home-v2-body-delta" style="color:${color};">${arrow}${sign}${_kgVirgola(absD)} kg ${_daQuando(prec.date)}</span>`;
     }
     const pesataOggi = !!(ultima && ultima.date === today);

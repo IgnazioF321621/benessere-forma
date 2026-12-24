@@ -19,7 +19,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232A7A6F'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='46' fill='white'%3EZT%3C/text%3E%3C/svg%3E"/>
 <link rel="apple-touch-icon" href="assets/icone/icona-180.png"/>
 
-<link rel="stylesheet" href="app/stile.css?v=20261224-1613"/>
+<link rel="stylesheet" href="app/stile.css?v=20261224-1628"/>
 <!-- La veste nuova, Giro 1 (Passo 0, Ignazio 29/10/2026): html.v5 la accende. Dal 29/10/2026 sera è accesa per tutti (Ignazio): la spegne solo
      zt_v5 = '0' sul telefono, messo da ?v5=0 o dall'interruttore in Impostazioni › Crediti; ?v5=1 la riaccende; letto, ?v5 esce dall'indirizzo (gli altri parametri, ?code= e #access_token compresi, restano), così una ricarica non la riaccende. Qui, prima del disegno, così la pagina non cambia veste sotto gli occhi -->
 <script>(function(){try{var q=new URLSearchParams(location.search).get('v5');if(q==='1')localStorage.removeItem('zt_v5');if(q==='0')localStorage.setItem('zt_v5','0');if(q!==null){var u=new URL(location.href);u.searchParams.delete('v5');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}if(localStorage.getItem('zt_v5')!=='0')document.documentElement.classList.add('v5');}catch(e){}})();</script>
@@ -201,14 +201,14 @@
           <div class="m1-field">
             <span class="m1-field-label">Attuale</span>
             <div class="m1-field-row">
-              <input id="m1-peso-att" type="number" inputmode="decimal" step="0.1" placeholder="74,5" oninput="ST.m1Data.peso_attuale=parseFloat(this.value)||null;"/>
+              <input id="m1-peso-att" type="number" inputmode="decimal" step="0.01" placeholder="74,5" oninput="ST.m1Data.peso_attuale=parseFloat(this.value)||null;"/>
               <span class="m1-field-unit">KG</span>
             </div>
           </div>
           <div class="m1-field">
             <span class="m1-field-label">Obiettivo</span>
             <div class="m1-field-row">
-              <input id="m1-peso-goal" type="number" inputmode="decimal" step="0.1" placeholder="70" oninput="ST.m1Data.peso_obiettivo=parseFloat(this.value)||null;"/>
+              <input id="m1-peso-goal" type="number" inputmode="decimal" step="0.01" placeholder="70" oninput="ST.m1Data.peso_obiettivo=parseFloat(this.value)||null;"/>
               <span class="m1-field-unit">KG</span>
             </div>
           </div>
@@ -742,7 +742,7 @@
         <div class="onb-field">
           <label>Peso<span class="m2-required-asterisk">*</span><button class="m2-info-icon" type="button" aria-label="Info sul campo Peso" data-field="Peso" data-tip="Al mattino, a digiuno, dopo il bagno." onclick="m2OpenInfo(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M7 6V10M7 4V4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></label>
           <div class="m2-meas-row">
-            <input id="m2-peso" class="inp inp-sm" type="number" step="0.1" placeholder="74,5" oninput="m2OnMeasInput()"/>
+            <input id="m2-peso" class="inp inp-sm" type="number" step="0.01" placeholder="74,5" oninput="m2OnMeasInput()"/>
             <div class="m2-meas-unit" id="m2-peso-unit">KG</div>
           </div>
         </div>
@@ -1243,10 +1243,10 @@
 
     <div class="set-pagina" data-pagina="obiettivo" hidden>
       <div class="onb-grid" style="margin-bottom:14px;">
-        <div class="onb-field" id="set-weight-campo"><label>Peso di oggi (kg)</label><input id="set-weight" class="inp inp-sm" type="number" step="0.1" placeholder="es. 75"/></div>
+        <div class="onb-field" id="set-weight-campo"><label>Peso di oggi (kg)</label><input id="set-weight" class="inp inp-sm" type="number" step="0.01" placeholder="es. 75"/></div>
         <!-- Giro 2 (30 ottobre 2026): a veste accesa il peso è una riga che dice il valore e apre «Pesati ora»; il campo spento sopra resta per la veste di prima -->
         <button type="button" class="set-peso-riga" hidden onclick="openWeighInSheet()"><span class="set-peso-testo">Peso di oggi<small>Si cambia da «Pesati ora»</small></span><span class="set-peso-val" id="set-peso-val">—</span><span class="set-voce-freccia" aria-hidden="true">›</span></button>
-        <div class="onb-field"><label>Peso obiettivo (kg)</label><input id="set-goal-weight" class="inp inp-sm" type="number" step="0.1" placeholder="es. 70"/></div>
+        <div class="onb-field"><label>Peso obiettivo (kg)</label><input id="set-goal-weight" class="inp inp-sm" type="number" step="0.01" placeholder="es. 70"/></div>
       </div><div style="margin-bottom:20px;">
       
       <div style="margin-bottom:10px;">
@@ -1448,14 +1448,14 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Moduli condivisi con il Worker: una fonte sola, shared/. Vanno prima del codice dell'app. -->
-<script src="shared/nutrizione.js?v=20261224-1613"></script>
-<script src="shared/coach_rules.js?v=20261224-1613"></script>
-<script src="shared/quadro.js?v=20261224-1613"></script>
-<script src="shared/rotazione.js?v=20261224-1613"></script>
-<script src="shared/esami.js?v=20261224-1613"></script>
-<script src="shared/ritratto.js?v=20261224-1613"></script>
-<script src="shared/fitdays.js?v=20261224-1613"></script>
-<script src="shared/promemoria.js?v=20261224-1613"></script>
+<script src="shared/nutrizione.js?v=20261224-1628"></script>
+<script src="shared/coach_rules.js?v=20261224-1628"></script>
+<script src="shared/quadro.js?v=20261224-1628"></script>
+<script src="shared/rotazione.js?v=20261224-1628"></script>
+<script src="shared/esami.js?v=20261224-1628"></script>
+<script src="shared/ritratto.js?v=20261224-1628"></script>
+<script src="shared/fitdays.js?v=20261224-1628"></script>
+<script src="shared/promemoria.js?v=20261224-1628"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // CONFIG
@@ -1562,7 +1562,7 @@ const DEFAULT_SLOT_TIP = 'Segui le indicazioni del prodotto';
 // ═══════════════════════════════════════════════════════════
 // VERSION (sostituita automaticamente da .git/hooks/pre-commit)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '2026.12.24 · 16:13';
+const APP_VERSION = '2026.12.24 · 16:28';
 
 // ═══════════════════════════════════════════════════════════
 // NOME DEL COACH — provvisorio, in prova.
@@ -1594,19 +1594,19 @@ function showClosedScreen() {
 }
 
 </script>
-<script src="app/comune.js?v=20261224-1613"></script>
-<script src="app/body.js?v=20261224-1613"></script>
-<script src="app/nutrition.js?v=20261224-1613"></script>
-<script src="app/home.js?v=20261224-1613"></script>
-<script src="app/training_generatore.js?v=20261224-1613"></script>
-<script src="app/training.js?v=20261224-1613"></script>
-<script src="app/pirsi.js?v=20261224-1613"></script>
-<script src="app/onboarding.js?v=20261224-1613"></script>
-<script src="app/impostazioni.js?v=20261224-1613"></script>
-<script src="app/segnala.js?v=20261224-1613"></script>
-<script src="app/notifiche.js?v=20261224-1613"></script>
-<script src="app/analisi.js?v=20261224-1613"></script>
-<script src="app/conferma.js?v=20261224-1613"></script>
+<script src="app/comune.js?v=20261224-1628"></script>
+<script src="app/body.js?v=20261224-1628"></script>
+<script src="app/nutrition.js?v=20261224-1628"></script>
+<script src="app/home.js?v=20261224-1628"></script>
+<script src="app/training_generatore.js?v=20261224-1628"></script>
+<script src="app/training.js?v=20261224-1628"></script>
+<script src="app/pirsi.js?v=20261224-1628"></script>
+<script src="app/onboarding.js?v=20261224-1628"></script>
+<script src="app/impostazioni.js?v=20261224-1628"></script>
+<script src="app/segnala.js?v=20261224-1628"></script>
+<script src="app/notifiche.js?v=20261224-1628"></script>
+<script src="app/analisi.js?v=20261224-1628"></script>
+<script src="app/conferma.js?v=20261224-1628"></script>
 <script>
 // Onboarding: calcolo del fabbisogno (TDEE) con la soglia minima di calorie, M1 (benvenuto, accesso, 7 passi): spostato in app/onboarding.js (Fondamenta 035, tappa 9).
 
@@ -1882,7 +1882,7 @@ function applyProfile(profile) {
   if(profile.goal_weight_kg && profile.weight_kg) {
     const diff = Math.abs(profile.weight_kg - profile.goal_weight_kg);
     const dir  = profile.weight_kg > profile.goal_weight_kg ? '▼' : '▲';
-    document.getElementById('h-goal').textContent = `Obiettivo: ${profile.goal_weight_kg}kg · ${dir} ${diff.toFixed(1)}kg al target`;
+    document.getElementById('h-goal').textContent = `Obiettivo: ${profile.goal_weight_kg}kg · ${dir} ${kgEsatto(diff, '.')}kg al target`;
   }
   mostraStreak();
   updateTrainingNav();

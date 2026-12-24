@@ -301,9 +301,9 @@ var ZTCoachRules = (function(){
         aggiungi({
           kind: 'protein',
           title: 'Proteine a ' + num(nuovo) + ' g al giorno',
-          reason: 'Da due settimane mangi in media ' + num(n.protein_avg) + ' g di proteine (una settimana fa ' + num(prima) + '), sotto 1,6 g per kg: con ' + num(pesoAttuale, 1) + ' kg il target giusto è 1,8 g per kg.',
+          reason: 'Da due settimane mangi in media ' + num(n.protein_avg) + ' g di proteine (una settimana fa ' + num(prima) + '), sotto 1,6 g per kg: con ' + num(pesoAttuale, Math.round(pesoAttuale * 100) % 10 ? 2 : 1) + ' kg il target giusto è 1,8 g per kg.',
           evidence: { numeri: [ { label: 'Proteine medie', value: num(n.protein_avg) + ' g · sett. prima ' + num(prima) + ' g' },
-                                { label: 'Soglia 1,6 g/kg', value: num(soglia) + ' g' }, { label: 'Peso', value: num(pesoAttuale, 1) + ' kg' } ],
+                                { label: 'Soglia 1,6 g/kg', value: num(soglia) + ' g' }, { label: 'Peso', value: num(pesoAttuale, Math.round(pesoAttuale * 100) % 10 ? 2 : 1) + ' kg' } ],
             protein_avg: n.protein_avg, protein_avg_prec: prima, peso: pesoAttuale, g_per_kg: 1.8 },
           change: { target_protein: { from: attuale, to: nuovo } },
         });
