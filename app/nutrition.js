@@ -2174,6 +2174,7 @@ function renderOggi(){
   } else {
     // ── OGGI V3 (15 maggio 2026): hero nuovo + CTA pair + timeline mista + coach card ──
     html += heroCard(cons);
+    if(isToday && typeof confermaRiquadroHTML === 'function') html += confermaRiquadroHTML();
 
     // Badge Giorno Perfetto (invariato)
     if(showPerfetto) {

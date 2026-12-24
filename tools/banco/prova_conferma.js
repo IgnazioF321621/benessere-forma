@@ -64,6 +64,19 @@ const tocca = async (d, cosa, id) => { [...foglio(d).querySelectorAll('[data-con
     atteso('«Altro» apre il form sul pranzo di oggi', [ST.page, ST.logOpen, ST.logSlot, ST.activeDay, !!foglio(d)], ['oggi', true, 'pranzo', OGGI, false]);
   }
   {
+    const { win, ST, d } = await app('14:00');
+    win.renderHomeV2(); const h = () => d.querySelector('#page-home .conf-riquadro');
+    atteso('Home · il riquadro dice quante cose e quali', [h().querySelector('.conf-riquadro-n').textContent, h().querySelector('.conf-riquadro-testo span').textContent], ['3', 'Colazione, integratori delle 08:00, pranzo']);
+    atteso('Home · le stesse cose non si ripetono in «Anche da fare oggi»', /da segnare|non registrat/.test(d.getElementById('page-home').textContent), false);
+    ST.page = 'oggi'; win.renderOggi();
+    const n = () => d.querySelector('#page-oggi .conf-riquadro');
+    atteso('Nutrition · il riquadro c\'è oggi, non nei giorni passati', [!!n(), (ST.activeDay = giorno(1), win.renderOggi(), !!n())], [true, false]);
+    ST.activeDay = OGGI; win.renderOggi(); n().click(); atteso('un tocco apre il foglio', !!foglio(d), true);
+    await tocca(d, 'tutti'); await tocca(d, 'chiudi');
+    atteso('dopo la conferma il riquadro cala a una voce', n().querySelector('.conf-riquadro-n').textContent, '1');
+  }
+  { const { win, d } = await app('05:30'); win.renderHomeV2(); atteso('niente da confermare → niente riquadro', !!d.querySelector('.conf-riquadro'), false); }
+  {
     const { win, ST } = await app('14:00');
     win.getDay(OGGI).fasting = true; atteso('digiuno → niente', vociDi(win), []);
     win.getDay(OGGI).fasting = false; ST.profile.pause = [{ id:'x', inizio:OGGI, fine:null, motivo:'Vacanza', moduli:['cibo'] }];
