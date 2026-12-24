@@ -14,7 +14,7 @@ BASE_DIR = Path(__file__).parent
 def load_env():
     env_path = BASE_DIR / ".env"
     if not env_path.exists():
-        env_path = Path("/Users/ignaziofiorito/benessere-forma/.env")
+        env_path = Path("/Users/ignaziofiorito/Progetto Zona Tracker/.env")
     if env_path.exists():
         for line in env_path.read_text().splitlines():
             line = line.strip()

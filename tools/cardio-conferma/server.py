@@ -20,7 +20,7 @@ from pathlib import Path
 
 PORT = 8766
 BASE = Path(__file__).parent
-GIF_ROOT = Path('/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi')
+GIF_ROOT = Path('/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi')
 DECISIONI = BASE / 'decisioni.json'
 
 MIME = {'.gif': 'image/gif', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json'}

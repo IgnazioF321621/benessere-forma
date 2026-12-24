@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-OUT=/Users/ignaziofiorito/benessere-forma/scripts/exercisedb-catalog.json
+OUT="/Users/ignaziofiorito/Progetto Zona Tracker/scripts/exercisedb-catalog.json"
 TMP=$(mktemp -d)
 BASE="https://oss.exercisedb.dev/api/v1/exercises"
 

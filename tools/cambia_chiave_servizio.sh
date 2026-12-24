@@ -4,7 +4,7 @@
 # La chiave si legge dagli appunti: non si incolla, non finisce nella cronologia né in chat.
 # Prima di scrivere controlla che la chiave apra davvero il database; se no non tocca niente.
 # Tocca SOLO la riga SUPABASE_SERVICE_ROLE_KEY=, le altre righe dei file restano come sono.
-#   bash ~/benessere-forma/tools/cambia_chiave_servizio.sh
+#   bash "$HOME/Progetto Zona Tracker/tools/cambia_chiave_servizio.sh"
 set -euo pipefail
 cd "$(dirname "$0")/.."
 URL='https://qxiyeiahpoiliwpqslpr.supabase.co'

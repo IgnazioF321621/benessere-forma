@@ -38,7 +38,7 @@ from nomenclatura import nfc, slug  # noqa: E402
 PORT = 8767
 BASE = Path(__file__).parent
 GIF_ROOT = Path(os.environ.get('BIBLIOTECA_ROOT',
-                              '/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi'))
+                              '/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi'))
 LAVORO = BASE / 'lavoro'
 ESITI = BASE / 'esiti'
 BACKUP = BASE / 'backup'

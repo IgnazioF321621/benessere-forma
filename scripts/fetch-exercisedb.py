@@ -4,7 +4,7 @@ import urllib.request
 import urllib.parse
 
 BASE = "https://oss.exercisedb.dev/api/v1/exercises"
-OUT = "/Users/ignaziofiorito/benessere-forma/scripts/exercisedb-catalog.json"
+OUT = "/Users/ignaziofiorito/Progetto Zona Tracker/scripts/exercisedb-catalog.json"
 
 all_exercises = []
 cursor = None

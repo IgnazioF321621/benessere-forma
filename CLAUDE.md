@@ -15,7 +15,7 @@ PWA wellness single-file HTML, hostata su GitHub Pages. *(aggiornato: 13 settemb
 - **Admin**: `dashboardzona.html` (email-gated `ignazio.f@me.com`, read-only)
 - **URL pubblico**: https://ignaziof321621.github.io/benessere-forma/zona-tracker.html
 - **Repo**: https://github.com/IgnazioF321621/benessere-forma · branch `main`
-- **Il nome è uno solo, «Zona Tracker»** *(23 dicembre 2026; repo e indirizzo si chiamano ancora `benessere-forma`: si cambiano quando si può pubblicare il Worker)*: la pagina, `manifest.webmanifest` e `sw.js` ricavano la cartella dal proprio indirizzo, quindi il nome del repo non si scrive mai nel codice dell'app. L'unico indirizzo per esteso è `URL_TRAINING` in `shared/rotazione.js` (lo legge il Worker per il Calendario): va cambiato insieme al repo. La cartella sul Mac resta `~/benessere-forma`: ci puntano gli strumenti in `tools/` e `scripts/`
+- **Il nome è uno solo, «Zona Tracker»** *(23 dicembre 2026; repo e indirizzo si chiamano ancora `benessere-forma`: si cambiano quando si può pubblicare il Worker)*: la pagina, `manifest.webmanifest` e `sw.js` ricavano la cartella dal proprio indirizzo, quindi il nome del repo non si scrive mai nel codice dell'app. L'unico indirizzo per esteso è `URL_TRAINING` in `shared/rotazione.js` (lo legge il Worker per il Calendario): va cambiato insieme al repo. La cartella sul Mac dal 24 dicembre 2026 è `~/Progetto Zona Tracker` (ha spazi: nei comandi va tra virgolette); al vecchio posto `~/benessere-forma` resta un collegamento nascosto, da non togliere: lo usano il backup settimanale e l'app Claude
 - **Strumenti cantiere GIF**: `tools/biblioteca-nomi/` (nel repo; i materiali di lavoro pesanti restano solo sul Mac)
 
 ## Servizi

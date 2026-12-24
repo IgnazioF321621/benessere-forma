@@ -60,7 +60,7 @@ from pianifica import sha_mac_a_bucket  # noqa: E402
 
 BASE = Path(__file__).parent
 GIF_ROOT = Path(os.environ.get('BIBLIOTECA_ROOT',
-                               '/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi'))
+                               '/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi'))
 TSV = BASE / 'cantiere_96_pendente.tsv'
 BACKUP = BASE / 'backup'
 

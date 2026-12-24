@@ -27,7 +27,7 @@ PORT = 8769
 BASE = Path(__file__).parent
 ZONA = 'Mobilita e Stretching'
 GIF_DIR = Path(os.environ.get('BIBLIOTECA_ROOT',
-                              '/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi')) / ZONA
+                              '/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi')) / ZONA
 PROPOSTA = BASE / 'mobilita_abbinamenti_proposta.json'
 ESITO = BASE / 'esiti' / 'mobilita_abbinamenti.tsv'
 COL = ['quando', 'codice', 'scelta', 'file', 'sha256']

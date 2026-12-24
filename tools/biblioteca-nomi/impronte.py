@@ -66,7 +66,7 @@ CACHE_IMPRONTE = DIR_IMPRONTE / '_per_impronta.json'
 # biblioteca sul Mac; la seconda le copie di oggetti che sul Mac non esistono,
 # scaricate una volta sola nei cantieri passati.
 RADICI_LOCALI = [
-    Path('/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi'),
+    Path('/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi'),
     LAVORO / '_bucket',
 ]
 

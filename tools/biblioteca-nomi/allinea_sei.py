@@ -61,7 +61,7 @@ sys.path.insert(0, str(BASE))
 import impronte as I                                    # noqa: E402
 from nomenclatura import DEFAULT_OMESSI, slug           # noqa: E402
 
-BIB = Path('/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi')
+BIB = Path('/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi')
 BACKUP = BASE / 'backup'
 PIANI = BASE / 'lavoro' / '_piani'
 LOG_TAB = ('training_logs', 'workout_sets')

@@ -49,7 +49,7 @@ ZONA = 'Polpacci'
 # disco una cosa che stiamo togliendo dappertutto: passa dal pannello, e la
 # stessa scelta chiude anche il lavoro 3 della zona.
 FUORI_LOTTO = {'calf-raise-elastico-maniglie-in-piedi': 'va al pannello: nome non ancora deciso'}
-BIB = Path('/Users/ignaziofiorito/benessere-forma/Biblioteca di esercizi') / ZONA
+BIB = Path('/Users/ignaziofiorito/Progetto Zona Tracker/Biblioteca di esercizi') / ZONA
 PIANO = BASE / 'lavoro' / '_rinomina_polpacci.json'
 BACKUP = BASE / 'backup'
 
