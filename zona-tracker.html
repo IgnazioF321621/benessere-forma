@@ -2159,9 +2159,10 @@ function _rinfrescoFinale(profRes) {
     if (profileIsComplete(profile)) applyProfile(profile);
   }
   // Pesata automatica accesa: il peso può essere arrivato mentre l'app era chiusa
-  if(ST.profile && ST.profile.pesata_token && ST.weightLogs) loadWeightLogs().then(() => renderPage(ST.page)).catch(() => {});
+  if(ST.profile && ST.profile.pesata_token && ST.weightLogs) loadWeightLogs().then(() => { renderPage(ST.page); chiudiAvvisiRisolti(); }).catch(() => {});
   renderPage(ST.page);
   if(typeof confermaAggiorna === 'function') confermaAggiorna();
+  chiudiAvvisiRisolti();
   saveCache();
   ST.lastRefreshAt = Date.now();
 }

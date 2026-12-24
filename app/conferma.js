@@ -221,6 +221,7 @@ async function _confermaTocco(cosa, id, arg) {
   try { await fai(); }
   finally {
     c.inCorso = false;
+    chiudiAvvisiRisolti();
     if(_conferma === c) confermaDisegna();
   }
   if(/salta|rimetti/.test(cosa)) { if(ST.page === 'oggi') renderOggi(); return; }   // il foglio resta: si può rimettere
