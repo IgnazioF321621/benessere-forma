@@ -201,14 +201,14 @@
           <div class="m1-field">
             <span class="m1-field-label">Attuale</span>
             <div class="m1-field-row">
-              <input id="m1-peso-att" type="number" inputmode="decimal" step="0.1" placeholder="74,5" oninput="ST.m1Data.peso_attuale=parseFloat(this.value)||null;"/>
+              <input id="m1-peso-att" type="number" inputmode="decimal" step="0.01" placeholder="74,5" oninput="ST.m1Data.peso_attuale=parseFloat(this.value)||null;"/>
               <span class="m1-field-unit">KG</span>
             </div>
           </div>
           <div class="m1-field">
             <span class="m1-field-label">Obiettivo</span>
             <div class="m1-field-row">
-              <input id="m1-peso-goal" type="number" inputmode="decimal" step="0.1" placeholder="70" oninput="ST.m1Data.peso_obiettivo=parseFloat(this.value)||null;"/>
+              <input id="m1-peso-goal" type="number" inputmode="decimal" step="0.01" placeholder="70" oninput="ST.m1Data.peso_obiettivo=parseFloat(this.value)||null;"/>
               <span class="m1-field-unit">KG</span>
             </div>
           </div>
@@ -742,7 +742,7 @@
         <div class="onb-field">
           <label>Peso<span class="m2-required-asterisk">*</span><button class="m2-info-icon" type="button" aria-label="Info sul campo Peso" data-field="Peso" data-tip="Al mattino, a digiuno, dopo il bagno." onclick="m2OpenInfo(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M7 6V10M7 4V4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></label>
           <div class="m2-meas-row">
-            <input id="m2-peso" class="inp inp-sm" type="number" step="0.1" placeholder="74,5" oninput="m2OnMeasInput()"/>
+            <input id="m2-peso" class="inp inp-sm" type="number" step="0.01" placeholder="74,5" oninput="m2OnMeasInput()"/>
             <div class="m2-meas-unit" id="m2-peso-unit">KG</div>
           </div>
         </div>
@@ -1243,10 +1243,10 @@
 
     <div class="set-pagina" data-pagina="obiettivo" hidden>
       <div class="onb-grid" style="margin-bottom:14px;">
-        <div class="onb-field" id="set-weight-campo"><label>Peso di oggi (kg)</label><input id="set-weight" class="inp inp-sm" type="number" step="0.1" placeholder="es. 75"/></div>
+        <div class="onb-field" id="set-weight-campo"><label>Peso di oggi (kg)</label><input id="set-weight" class="inp inp-sm" type="number" step="0.01" placeholder="es. 75"/></div>
         <!-- Giro 2 (30 ottobre 2026): a veste accesa il peso è una riga che dice il valore e apre «Pesati ora»; il campo spento sopra resta per la veste di prima -->
         <button type="button" class="set-peso-riga" hidden onclick="openWeighInSheet()"><span class="set-peso-testo">Peso di oggi<small>Si cambia da «Pesati ora»</small></span><span class="set-peso-val" id="set-peso-val">—</span><span class="set-voce-freccia" aria-hidden="true">›</span></button>
-        <div class="onb-field"><label>Peso obiettivo (kg)</label><input id="set-goal-weight" class="inp inp-sm" type="number" step="0.1" placeholder="es. 70"/></div>
+        <div class="onb-field"><label>Peso obiettivo (kg)</label><input id="set-goal-weight" class="inp inp-sm" type="number" step="0.01" placeholder="es. 70"/></div>
       </div><div style="margin-bottom:20px;">
       
       <div style="margin-bottom:10px;">
@@ -1882,7 +1882,7 @@ function applyProfile(profile) {
   if(profile.goal_weight_kg && profile.weight_kg) {
     const diff = Math.abs(profile.weight_kg - profile.goal_weight_kg);
     const dir  = profile.weight_kg > profile.goal_weight_kg ? '▼' : '▲';
-    document.getElementById('h-goal').textContent = `Obiettivo: ${profile.goal_weight_kg}kg · ${dir} ${diff.toFixed(1)}kg al target`;
+    document.getElementById('h-goal').textContent = `Obiettivo: ${profile.goal_weight_kg}kg · ${dir} ${kgEsatto(diff, '.')}kg al target`;
   }
   mostraStreak();
   updateTrainingNav();

@@ -331,6 +331,8 @@ function fmtDate(k){return new Date(k+'T12:00:00').toLocaleDateString('it-IT',{w
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 // Logica residua kcal/macro — formatter deterministico (separatore migliaia italiano, indipendente da ICU browser)
 function fmtNum(n){const v=Math.round(Number(n)||0);const sign=v<0?'-':'';return sign+String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+// Body 210: un peso si scrive com'è sulla bilancia (72,65), mai arrotondato al decimo; sempre almeno un decimale (72,0)
+function kgEsatto(n, separatore){ return Number(n).toFixed(2).replace(/0$/, '').replace('.', separatore || ','); }
 function kcalRimaste(consumate,target){return Math.round((Number(target)||0)-(Number(consumate)||0));}
 function macroRimasti(consumati,target){return Math.round((Number(target)||0)-(Number(consumati)||0));}
 function isOverTarget(consumati,target){return (Number(consumati)||0)>(Number(target)||0);}

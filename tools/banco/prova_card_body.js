@@ -24,11 +24,11 @@ async function home(o){
   ST.profile = { id:U, first_name:'Ignazio', m2_skipped:true, goal_weight_kg: o.obiettivo != null ? o.obiettivo : 68, weight_kg: 80 };
   ST.weightLogs = o.pesate || []; ST.bodyLogs = o.bodyLogs || []; ST.bodyMeasurements = []; ST.bodyChecks = [];
   if(o.check) W.getNextCheckpointInfo = () => o.check;
-  let pesati = 0; W.openWeighInSheet = () => { pesati++; };
+  const apriFoglio = W.openWeighInSheet; let pesati = 0; W.openWeighInSheet = () => { pesati++; };
   ST.page = 'home'; W.renderHomeV2();
   const card = [...W.document.querySelectorAll('#page-home .home-v2-card')].find(c => testo(c.querySelector('.home-v2-card-title')) === 'Body');
   const q = (sel) => card && card.querySelector(sel);
-  return { W, ST, card, q, pesati: () => pesati,
+  return { W, ST, apriFoglio, card, q, pesati: () => pesati,
     vista: () => [testo(q('.home-v2-body-weight')), testo(q('.home-v2-body-delta')), !!q('.home-v2-body-pesata'), testo(q('.home-v2-body-sub'))] };
 }
 
@@ -36,6 +36,14 @@ async function home(o){
   let h = await home({ pesate:[{ date:OGGI, weight_kg:72.1 }, { date:'2026-10-11', weight_kg:72.5 }] });
   atteso('peso con la virgola, «da domenica», pesata di oggi già fatta', h.vista().slice(0, 3), ['72,1', '↓ −0,4 kg da domenica', false]);
   atteso('verso l\'obiettivo (68): colore per nome, accento', h.q('.home-v2-body-delta') && h.q('.home-v2-body-delta').getAttribute('style'), 'color:var(--acc);');
+  // Body 210: il peso è quello della bilancia, 72,65 e non 72,7, in Home e nel foglio «Pesati ora»
+  h = await home({ pesate:[{ date:OGGI, weight_kg:72.65 }, { date:'2026-10-11', weight_kg:72.7 }] });
+  atteso('peso esatto con due decimali, variazione di 0,05 detta', h.vista().slice(0, 2), ['72,65', '↓ −0,05 kg da domenica']);
+  atteso('kgEsatto: 72,65 · 72,7 · 72,0', [72.65, 72.7, 72].map(n => h.W.kgEsatto(n)), ['72,65', '72,7', '72,0']);
+  await h.apriFoglio();
+  atteso('«Pesati ora» propone 72.65', h.W.document.getElementById('weighin-value-display').textContent, '72.65');
+  h.W.weighInOnInput('72,85');
+  atteso('«Pesati ora»: il valore scritto resta 72.85', h.W.document.getElementById('weighin-value-display').textContent, '72.85');
   h = await home({ pesate:[{ date:'2026-10-12', weight_kg:72.1 }, { date:'2026-10-11', weight_kg:71.8 }] });
   atteso('lontano dall\'obiettivo: colore errore, manca la pesata di oggi', [h.vista()[1], h.q('.home-v2-body-delta').getAttribute('style'), h.vista()[2]], ['↑ +0,3 kg da domenica', 'color:var(--err);', true]);
   h = await home({ pesate:[{ date:OGGI, weight_kg:72.0 }, { date:'2026-10-12', weight_kg:72.2 }] });
