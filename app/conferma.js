@@ -50,6 +50,20 @@ function confermaVoci() {
   return voci.sort((a, b) => a.quando < b.quando ? -1 : a.quando > b.quando ? 1 : 0);
 }
 
+// Il riquadro in Home e in Nutrition: c'è solo se manca qualcosa, dice cosa, e un tocco apre il foglio (24 dicembre 2026:
+// prima ci si arrivava solo dall'avviso o da «Registra», e Ignazio non lo trovava)
+function confermaRiquadroHTML() {
+  let voci = [];
+  try { voci = confermaVoci(); } catch(e) { return ''; }
+  if(!voci.length) return '';
+  const cosa = voci.map((v, i) => i ? v.titolo.charAt(0).toLowerCase() + v.titolo.slice(1) : v.titolo).join(', ');
+  return `<button type="button" class="conf-riquadro" onclick="apriConferma()">
+      <span class="conf-riquadro-n">${voci.length}</span>
+      <span class="conf-riquadro-testo"><b>Da confermare</b><span>${esc(cosa)}</span></span>
+      <span class="conf-riquadro-freccia">›</span>
+    </button>`;
+}
+
 let _conferma = null;   // il foglio aperto: { box, chiudi, fatte:{id:titolo}, inCorso }
 function apriConferma() {
   if(_conferma) return;

@@ -1552,7 +1552,9 @@ function _renderHomeCards(){
           <span class="home-v2-action-next-eb">${esc(azione.nextHint.eyebrow)}</span>
           <span class="home-v2-action-next-chip">${esc(azione.nextHint.chip)}</span>
         </div>` : '';
-  const daFare = getDaFareOggi(azione);
+  // «Da confermare» (Notifiche 180): pasti e integratori mancanti stanno nel riquadro, non si ripetono fra le altre cose da fare
+  const riquadroConferma = typeof confermaRiquadroHTML === 'function' ? confermaRiquadroHTML() : '';
+  const daFare = getDaFareOggi(azione).filter(v => !riquadroConferma || (v.azione !== 'pasto' && v.azione !== 'integratori'));
   // giro 2 (30 ottobre 2026, veste accesa): il check fisico è una cosa da fare, non un dato del corpo. Entra qui, col puntino del Body,
   // solo quando c'è da farlo (primo check · in ritardo · oggi); «prossimo check tra N giorni» non si scrive più. Stessa getNextCheckpointInfo.
   if(document.documentElement.classList.contains('v5') && !daFare.some(v => v.azione === 'check') && azione.azione !== 'check'){
@@ -1595,6 +1597,7 @@ function _renderHomeCards(){
     document.getElementById('page-home').innerHTML = `
     <div class="home-v2-wrap">
       ${testaHome}
+      ${riquadroConferma}
       ${sez('Oggi')}
       ${_anelliV5(cons, target, anelloSerie)}
       ${sez('La tua settimana', _wpRange(wpMonday()))}
@@ -1616,6 +1619,7 @@ function _renderHomeCards(){
   document.getElementById('page-home').innerHTML = `
     <div class="home-v2-wrap">
       ${testaHome}
+      ${riquadroConferma}
       ${_comeStaiHTML()}
       ${_wpHomeCardHTML()}
       ${_cpHomeCardHTML()}

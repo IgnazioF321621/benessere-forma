@@ -59,16 +59,11 @@ async function stato(ora, o){
   // 5) a schermo e il tocco
   s = await stato('14:00', { supps: integratori, presi: ['s2'] });
   s.ST.page = 'home'; s.W.renderHomeV2();
-  const righe = [...s.W.document.querySelectorAll('#page-home .home-v2-dafare-voce')];
-  atteso('a schermo: titolo e due voci toccabili', [s.W.document.querySelector('#page-home .home-v2-dafare-eb') && s.W.document.querySelector('#page-home .home-v2-dafare-eb').textContent, righe.map(r => r.getAttribute('onclick'))],
-    ['Anche da fare oggi', ["prossimaAzioneVai('integratori', '08:00')", "prossimaAzioneVai('pasto', 'colazione')"]]);
-  let foglio = 0; s.W.openSuppSheet = () => { foglio++; };
-  if(righe[0]) righe[0].click(); await attendi(20);
-  atteso('integratori: apre Nutrition e il foglio degli integratori', [s.ST.page, foglio], ['oggi', 1]);
-  s.ST.page = 'home'; s.W.renderHomeV2();
-  const col = s.W.document.querySelectorAll('#page-home .home-v2-dafare-voce')[1];
-  if(col) col.click(); await attendi(20);
-  atteso('colazione: apre il form del pasto sulla colazione', [s.ST.page, s.ST.logOpen, s.ST.logSlot], ['oggi', true, 'colazione']);
+  // Dal 24 dicembre 2026 pasti e integratori mancanti stanno nel riquadro «Da confermare», non più in questa lista
+  const riquadro = s.W.document.querySelector('#page-home .conf-riquadro');
+  atteso('a schermo: integratori e pasti nel riquadro «Da confermare», non ripetuti nella lista', [/Integratori delle 08:00/i.test(riquadro.textContent), /colazione/i.test(riquadro.textContent), s.W.document.querySelectorAll('#page-home .home-v2-dafare-voce').length], [true, true, 0]);
+  riquadro.click(); await attendi(20);
+  atteso('un tocco apre «Da confermare»', !!s.W.document.querySelector('.conf-foglio'), true);
   s = await stato('14:00', { supps: integratori, presi: ['s1', 's2'], pasti:[{ id:'m', slot:'colazione' }] });
   s.ST.page = 'home'; s.W.renderHomeV2();
   atteso('lista vuota: niente riquadro «Anche da fare oggi»', !!s.W.document.querySelector('#page-home .home-v2-dafare'), false);
