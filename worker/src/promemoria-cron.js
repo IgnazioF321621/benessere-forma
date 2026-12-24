@@ -75,7 +75,7 @@ export async function runPromemoria(env, { nowTs, dry } = {}) {
   if (!ZTPromemoria.ORE.includes(ora) && env.PROMEMORIA_FORCE !== '1') { esito.saltato = 'ora'; return esito; }
   if (!String(env.VAPID_PUBLIC_KEY || '').trim() || !String(env.VAPID_PRIVATE_KEY || '').trim()) { esito.saltato = 'chiavi'; return esito; }
 
-  const profili = (await leggiTutto(env, 'profiles?select=id,promemoria_pasti,promemoria_altri,weight_tracking_mode,pausa_inizio,pausa_fine,pausa_motivo,pausa_moduli,pause&or=(promemoria_pasti.not.is.null,promemoria_altri.not.is.null)'))
+  const profili = (await leggiTutto(env, 'profiles?select=id,promemoria_pasti,promemoria_altri,saltati_oggi,weight_tracking_mode,pausa_inizio,pausa_fine,pausa_motivo,pausa_moduli,pause&or=(promemoria_pasti.not.is.null,promemoria_altri.not.is.null)'))
     .filter((p) => ZTPromemoria.accesi(p).length || ZTPromemoria.altriAccesi(p).length);
   if (!profili.length) return esito;
   // Alle 7 servono solo le pesate, alle ore dei pasti solo pasti e integratori: le altre letture non partono

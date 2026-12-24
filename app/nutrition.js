@@ -6144,7 +6144,7 @@ async function toggleSuppTaken(localId, name){
 // prodotti con la spunta. La spunta registra subito (toggleSuppTaken → scriviConCoda: senza rete va in coda), senza
 // «Conferma»; toccata di nuovo toglie. «Prendi tutto» segna i mancanti del pacchetto e diventa «Togli tutto» quando sono
 // tutti presi; un pacchetto tutto preso si ripiega in una riga «N/N ✓» che si riapre con un tocco. Il «⋯» di ogni riga:
-// «Non oggi» (saltato solo oggi, sul telefono: day.suppsSaltati, nella copia locale), «Sostituisci con…» (solo per oggi:
+// «Non oggi» (saltato solo oggi: rsImpostaSaltato), «Sostituisci con…» (solo per oggi:
 // si registra l'altro prodotto e questo si salta; il pacchetto non cambia, per quello c'è l'editor dei pacchetti) e
 // «Sospendi» (via dalla giornata finché non si riattiva: la riga RESTA nel suo pacchetto, in grigio, con «Riattiva» sulla
 // stessa riga, e un avviso con «Annulla» rimedia a un tocco sbagliato sul posto — difetto di Ignazio del 12 ottobre 2026;
@@ -6175,8 +6175,17 @@ function rsGruppi() {
   return gruppi;
 }
 const rsGruppo = (id) => rsGruppi().find(g => g.id === String(id));
-// I prodotti saltati «solo oggi»: stanno nel giorno, quindi nella copia locale del telefono (non nel database)
-const rsSaltati = (day) => { if (!Array.isArray(day.suppsSaltati)) day.suppsSaltati = []; return day.suppsSaltati; };
+// I prodotti saltati «solo per quel giorno». Per oggi stanno nel profilo (saltati_oggi, Notifiche 190), così lo sanno anche
+// l'avviso e l'altro telefono; per un giorno passato restano nella copia locale. Si leggono da qui, si cambiano con rsImpostaSaltato
+const rsSaltati = (day) => {
+  if (day.key === todayKey()) day.suppsSaltati = saltatiOggi().filter(k => k.startsWith('int:')).map(k => k.slice(4));
+  return Array.isArray(day.suppsSaltati) ? day.suppsSaltati : (day.suppsSaltati = []);
+};
+function rsImpostaSaltato(day, id, si) {
+  if (rsSaltati(day).includes(id) === si) return;
+  if (day.key === todayKey()) { saltaOggi(['int:' + id], si); return; }
+  day.suppsSaltati = si ? day.suppsSaltati.concat(id) : day.suppsSaltati.filter(x => x !== id);
+}
 function renderSuppSheet() {
   const ss = ST.suppSheet, day = getDay(ST.activeDay), presi = day.suppsTaken || [], saltati = rsSaltati(day);
   const gruppi = rsGruppi();
@@ -6246,8 +6255,7 @@ function renderSuppSheet() {
 async function rsSpunta(id) {
   const s = (ST.supps || []).find(x => x.local_id === id);
   if (!s) return;
-  const saltati = rsSaltati(getDay(ST.activeDay));
-  const i = saltati.indexOf(id); if (i >= 0) saltati.splice(i, 1);
+  rsImpostaSaltato(getDay(ST.activeDay), id, false);
   const p = toggleSuppTaken(id, s.name);
   renderSuppSheet();
   await p;
@@ -6281,8 +6289,8 @@ async function rsTogliTutto(gid) {
 function rsApri(gid) { ST.suppSheet.aperti[gid] = !ST.suppSheet.aperti[gid]; renderSuppSheet(); }
 function rsMenu(id) { const ss = ST.suppSheet; ss.menu = ss.menu === id ? null : id; ss.sostituisci = null; renderSuppSheet(); }
 function rsNonOggi(id) {
-  const saltati = rsSaltati(getDay(ST.activeDay));
-  const i = saltati.indexOf(id); if (i >= 0) saltati.splice(i, 1); else saltati.push(id);
+  const day = getDay(ST.activeDay);
+  rsImpostaSaltato(day, id, !rsSaltati(day).includes(id));
   ST.suppSheet.menu = null; saveCache(); renderSuppSheet();
 }
 function rsSostituisci(id) { const ss = ST.suppSheet; ss.sostituisci = id; ss.menu = null; renderSuppSheet(); }
@@ -6290,8 +6298,8 @@ function rsSostituisci(id) { const ss = ST.suppSheet; ss.sostituisci = id; ss.me
 async function rsSostituisciCon(id, nuovoId) {
   const vecchio = (ST.supps || []).find(x => x.local_id === id), nuovo = (ST.supps || []).find(x => x.local_id === nuovoId);
   if (!vecchio || !nuovo) return;
-  const day = getDay(ST.activeDay), saltati = rsSaltati(day);
-  if (!saltati.includes(id)) saltati.push(id);
+  const day = getDay(ST.activeDay);
+  rsImpostaSaltato(day, id, true);
   ST.suppSheet.sostituisci = null;
   if (day.suppsTaken.includes(nuovoId)) { saveCache(); renderSuppSheet(); return; }
   const p = toggleSuppTaken(nuovoId, nuovo.name);
@@ -6301,8 +6309,7 @@ async function rsSostituisciCon(id, nuovoId) {
   showToast(`${nuovo.name} al posto di ${vecchio.name}, solo oggi`, '🔁');
 }
 function rsSostituisciDaCatalogo(id) {
-  const saltati = rsSaltati(getDay(ST.activeDay));
-  if (!saltati.includes(id)) saltati.push(id);
+  rsImpostaSaltato(getDay(ST.activeDay), id, true);
   ST.suppSheet.sostituisci = null; saveCache();
   openCatalogForRegisterExtra();   // chiude il foglio e apre il catalogo: il prodotto scelto si registra come extra
 }

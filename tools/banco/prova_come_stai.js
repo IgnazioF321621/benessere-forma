@@ -40,7 +40,10 @@ async function home(righe, opts){
     const b = await home();
     await b.disegna();
     const c = b.card();
-    atteso('card presente, prima delle altre card della Home', !!c && c === b.win.document.querySelector('#page-home .home-v2-header').nextElementSibling, true);
+    // sopra può starci solo il riquadro «Da confermare» (24 dicembre 2026)
+    let prima = b.win.document.querySelector('#page-home .home-v2-header').nextElementSibling;
+    if(prima && prima.classList.contains('conf-riquadro')) prima = prima.nextElementSibling;
+    atteso('card presente, prima delle altre card della Home', !!c && c === prima, true);
     atteso('titolo', testo(c && c.querySelector('.cs-titolo')), 'Come stai oggi');
     atteso('tre rotelline: sonno, energia, stress', c ? [...c.querySelectorAll('.cs-select')].map(s => s.getAttribute('aria-label')) : null, ['Sonno', 'Energia', 'Stress']);
     const sonno = b.select('sleep_hours');

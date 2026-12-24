@@ -259,7 +259,7 @@ function getProssimaAzioneSimple(){
   const fascia = pausaCibo ? null : PA_FASCE.find(f => h >= f.da && h < f.a);
   if(fascia){
     const pasti = (getDay(todayKey()).meals || []);
-    if(!pasti.some(m => m.slot === fascia.slot)){
+    if(!pasti.some(m => m.slot === fascia.slot) && !saltatiOggi().includes('pasto:' + fascia.slot)){
       return { titolo: `Registra ${fascia.nome}`, dettaglio: 'Così i macro di oggi restano giusti.',
         nextHint: null, azione: 'pasto', arg: fascia.slot, pulsante: 'Registra' };
     }
@@ -287,9 +287,9 @@ function getDaFareOggi(principale){
   const voci = [];
   const day = getDay(todayKey());
   // integratori: un gruppo per orario, solo gli attivi con l'orario già passato e non presi
-  const presi = (day && day.suppsTaken) || [];
+  const presi = (day && day.suppsTaken) || [], saltati = saltatiOggi();   // saltato oggi = non manca (Notifiche 190)
   const perOra = {};
-  (ST.supps || []).filter(x => x.active && x.slot && /^\d\d:\d\d$/.test(x.slot) && x.slot <= ora && !presi.includes(x.local_id))
+  (ST.supps || []).filter(x => x.active && x.slot && /^\d\d:\d\d$/.test(x.slot) && x.slot <= ora && !presi.includes(x.local_id) && !saltati.includes('int:' + x.local_id))
     .forEach(x => { perOra[x.slot] = (perOra[x.slot] || 0) + 1; });
   Object.keys(perOra).sort().forEach(t => voci.push({ etichetta: `Integratori delle ${t}: ${perOra[t]} da segnare`, azione: 'integratori', arg: t }));
   // la pausa (Metodo 210): niente pesata né pasti se quei moduli sono fermi
@@ -303,7 +303,7 @@ function getDaFareOggi(principale){
   if(pesata) voci.push({ etichetta: 'Pesata', azione: 'pesata' });
   // pasti delle fasce già passate
   const pasti = (day && day.meals) || [];
-  (inPausa('cibo') ? [] : PA_FASCE).filter(f => h >= f.a && !pasti.some(m => m.slot === f.slot))
+  (inPausa('cibo') ? [] : PA_FASCE).filter(f => h >= f.a && !pasti.some(m => m.slot === f.slot) && !saltati.includes('pasto:' + f.slot))
     .forEach(f => voci.push({ etichetta: `${f.nome.replace(/^(la|il) /, '').replace(/^./, c => c.toUpperCase())} non registrat${f.slot === 'pranzo' ? 'o' : 'a'}`, azione: 'pasto', arg: f.slot }));
   // check di fine blocco
   let rem = null, cp = null;
