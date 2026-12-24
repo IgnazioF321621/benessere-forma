@@ -34,6 +34,9 @@ const chiama = async (corpo, { t = T, metodo = 'POST', env = ENV } = {}) => {
 };
 
 atteso('leggiPeso: virgola, unità, numero, vuoto', [leggiPeso('72,4 kg'), leggiPeso(72.449), leggiPeso('71.9'), leggiPeso(''), leggiPeso(null)], [72.4, 72.45, 71.9, null, null]);
+atteso('leggiPeso: campione intero, come testo e come oggetto', [leggiPeso('Peso 72,65 kg 24/12/2026, 06:11'), leggiPeso('24 dic 2026, 06:11\n72,65\u00a0kg'), leggiPeso({ value: 72.65, unit: 'kg', startDate: '2026-12-24T06:11:00' }), leggiPeso(['72,65 kg'])], [72.65, 72.65, 72.65, 72.65]);
+atteso('leggiPeso: più numeri senza kg → non si indovina', Number.isNaN(leggiPeso('24/12/2026 06:55')), true);
+{ const m = mondo(); atteso('corpo non JSON col campione → salvata; ambiguo → 422', [await chiama({ peso: '24/12/2026 06:55' }), (await chiama('Peso: 72,65 kg, 24/12/2026 06:11'))[0], m.pesate.at(-1).weight_kg], [[422, 'formato'], 200, 72.65]); }
 {
   const m = mondo();
   const r = await chiama({ peso: '72,4 kg' });
@@ -49,7 +52,7 @@ atteso('leggiPeso: virgola, unità, numero, vuoto', [leggiPeso('72,4 kg'), leggi
   atteso('libbre al posto dei chili → 422', await chiama({ peso: 159 }), [422, 'lontano']);
   atteso('fuori misura → 422', await chiama({ peso: 5 }), [422, 'peso']);
   atteso('token sconosciuto 404, malformato 400', [await chiama({ peso: 72 }, { t: T.replace(/1/g, '3') }), await chiama({ peso: 72 }, { t: 'x' })], [[404, 'collegamento'], [400, 'collegamento']]);
-  atteso('corpo rotto 400, troppo grande 413, GET 405', [(await chiama('{no'))[0], (await chiama('x'.repeat(3000)))[0], (await chiama(null, { metodo: 'GET' }))[0]], [400, 413, 405]);
+  atteso('corpo rotto 400, troppo grande 413, GET 405', [(await chiama('{no'))[0], (await chiama('x'.repeat(30000)))[0], (await chiama(null, { metodo: 'GET' }))[0]], [400, 413, 405]);
   atteso('a raffica → 429', (await chiama({ peso: 72 }, { env: { ...ENV, LIMITE_COACH: { limit: async () => ({ success: false }) } } }))[0], 429);
   atteso('nessuno di questi ha scritto niente', m.scritture.length, 0);
 }

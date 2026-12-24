@@ -67,6 +67,13 @@ var ZTPromemoria = (function(){
     return SLOT.filter(function(s){ return visti[s]; });
   }
 
+  // Notifiche 190: quello che la persona ha detto di saltare quel giorno. profiles.saltati_oggi = { giorno, chiavi:
+  // ['pasto:pranzo', 'int:<id di supplements>'] }: vale solo per il suo giorno, il giorno dopo è come se non ci fosse.
+  function saltatiDi(profile, giorno){
+    var s = profile && profile.saltati_oggi;
+    return s && s.giorno === giorno && Array.isArray(s.chiavi) ? s.chiavi : [];
+  }
+
   // { pasti, giorno, ora, profile, digiuno } → i pasti accesi non registrati la cui ora è passata, in ordine.
   //   pasti    le righe di meals (almeno quelle del giorno: si guardano date e slot)
   //   giorno   'YYYY-MM-DD' di Roma
@@ -81,7 +88,8 @@ var ZTPromemoria = (function(){
     var fatti = registrati(ctx.pasti, ctx.giorno);
     var ora = Number(ctx.ora);
     if(isNaN(ora)) return [];
-    return PASTI.filter(function(p){ return on.indexOf(p.slot) >= 0 && fatti.indexOf(p.slot) < 0 && p.entro <= ora; });
+    var saltati = saltatiDi(ctx.profile, ctx.giorno);
+    return PASTI.filter(function(p){ return on.indexOf(p.slot) >= 0 && fatti.indexOf(p.slot) < 0 && saltati.indexOf('pasto:' + p.slot) < 0 && p.entro <= ora; });
   }
 
   // Il pasto da avvisare in questo giro: quello la cui ora è esattamente `ora` (il cron passa ogni ora,
@@ -146,7 +154,8 @@ var ZTPromemoria = (function(){
     var p = pastoMancante(ctx);
     if(p) voci.push({ chiave:p.slot, tipo:'pasto', slot:p.slot });
     if(altri.indexOf('integratori') >= 0 && !ctx.digiuno && !pausa('cibo')){
-      var n = integratoriMancanti(ctx.supps, ctx.presi, ora).length;
+      var saltati = saltatiDi(ctx.profile, ctx.giorno);
+      var n = integratoriMancanti(ctx.supps, ctx.presi, ora).filter(function(s){ return saltati.indexOf('int:' + s.id) < 0; }).length;
       if(n) voci.push({ chiave:'integratori_' + ora, tipo:'integratori', n:n });
     }
     return voci.filter(function(v){ return (ctx.inviati || []).indexOf(v.chiave) < 0; });
@@ -180,6 +189,6 @@ var ZTPromemoria = (function(){
   return { TZ: TZ, PASTI: PASTI, SLOT: SLOT, ORE: ORE, pastoPer: pastoPer, accesi: accesi, registrati: registrati,
     pastiMancanti: pastiMancanti, pastoMancante: pastoMancante, testoAvviso: testoAvviso, oraRoma: oraRoma,
     ALTRI: ALTRI, ORA_PESATA: ORA_PESATA, SOGLIE_PESATA: SOGLIE_PESATA, altriAccesi: altriAccesi, integratoriMancanti: integratoriMancanti,
-    pesataDovuta: pesataDovuta, vociAvviso: vociAvviso, testoVoci: testoVoci };
+    pesataDovuta: pesataDovuta, saltatiDi: saltatiDi, vociAvviso: vociAvviso, testoVoci: testoVoci };
 })();
 if(typeof module === 'object' && module && module.exports) module.exports = ZTPromemoria;

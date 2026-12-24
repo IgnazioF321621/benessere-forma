@@ -75,6 +75,46 @@ const tocca = async (d, cosa, id) => { [...foglio(d).querySelectorAll('[data-con
     await tocca(d, 'tutti'); await tocca(d, 'chiudi');
     atteso('dopo la conferma il riquadro cala a una voce', n().querySelector('.conf-riquadro-n').textContent, '1');
   }
+  // Notifiche 190: salta per oggi, uno a uno, cambia il pasto prima di confermarlo
+  {
+    const { win, ST, d, supa } = await app('14:00'); colPiano(win, ST);
+    const testo = () => foglio(d).textContent;
+    win.apriConferma(); supa._calls.length = 0;
+    await tocca(d, 'salta', 'colazione');
+    const scritto = supa._calls.filter(c => c.table === 'profiles' && c.op === 'update');
+    atteso('«Salta» la colazione: sparisce, nel profilo, nessun pasto scritto', [vociDi(win), scritto.map(c => c.payload), supa._calls.some(c => c.table === 'meals' && c.op !== 'select')],
+      [['int-08:00', 'pranzo'], [{ saltati_oggi:{ giorno:OGGI, chiavi:['pasto:colazione'] } }], false]);
+    atteso('la Home non dice più «Registra la colazione» né «non registrata»', [win.getDaFareOggi().some(v => v.arg === 'colazione'), /Colazione · saltato oggi/.test(testo())], [false, true]);
+    await tocca(d, 'rimetti', 'pasto:colazione');
+    atteso('«Rimetti» la riporta', vociDi(win), ['colazione', 'int-08:00', 'pranzo']);
+    await tocca(d, 'apri', 'int-08:00'); await tocca(d, 'salta1', 'int-08:00');
+    atteso('un integratore solo: saltato il primo, resta il secondo', [win.confermaVoci()[1].supps.map(s => s.name), win.getDay(OGGI).suppsSaltati], [['Vitamina D'], ['a1']]);
+    await tocca(d, 'si', 'int-08:00');
+    atteso('«Preso» prende solo quello rimasto', win.getDay(OGGI).suppsTaken, ['a2']);
+    await tocca(d, 'apri', 'pranzo');
+    atteso('«Cambia» sul piatto del piano offre gli ingredienti e di scriverlo', [/Cambia gli ingredienti/.test(testo()), /Scrivi cosa hai mangiato/.test(testo())], [true, true]);
+    await tocca(d, 'piu', 'pranzo'); await tocca(d, 'si', 'pranzo');
+    atteso('+ mezza porzione → 915 kcal registrate', win.getDay(OGGI).meals.map(m => [m.slot, m.kcal, m.items[0].quantity]), [['pranzo', 915, 1.5]]);
+    await tocca(d, 'salta', 'colazione');
+    atteso('saltata l\'ultima voce il foglio resta, per rimetterla', [vociDi(win), /tutto a posto/.test(testo())], [[], true]);
+    ST.profile.saltati_oggi = { giorno:giorno(1), chiavi:['pasto:colazione'] };
+    atteso('il salto di ieri oggi non vale', vociDi(win), ['colazione', 'int-08:00']);
+  }
+  {
+    const t = fixture(); t.meal_items.push({ ...ingr('i9', 'c3', 'Chia', 100), sort_order:1 }); t.meals.push(pasto('c9', 5, 'colazione', '08:00', 'Yogurt', 150)); t.meal_items.push(ingr('i8', 'c9', 'Yogurt', 150));
+    const { win, d } = await app('09:00', t);
+    win.apriConferma(); await tocca(d, 'apri', 'colazione');
+    atteso('gli alimenti hanno − + e ×; l\'altro solito è fra le scelte', [d.querySelectorAll('.conf-alimento').length, d.querySelectorAll('[data-conf="togli"]').length, [...d.querySelectorAll('[data-conf="prendi"]')].map(b => b.textContent)], [2, 2, ['Yogurt150 kcal']]);
+    [...d.querySelectorAll('[data-conf="togli"]')][1].click();
+    atteso('tolto un alimento: resta l\'altro e lo storico non cambia', [/Cambiato · 420/.test(foglio(d).textContent), d.querySelectorAll('.conf-alimento').length, win.getDay(giorno(1)).meals[0].items.length], [true, 1, 2]);
+    await tocca(d, 'prendi', 'colazione'); await tocca(d, 'si', 'colazione');
+    atteso('scelto un altro pasto → si registra quello', win.getDay(OGGI).meals.map(m => [m.description, m.kcal]), [['Yogurt', 150]]);
+  }
+  {
+    const t = fixture(); const { win, ST, d } = await app('09:00', t); win.apriConferma();
+    t.__rifiuta = { profiles:{ code:'42703', message:'column does not exist' } }; await tocca(d, 'salta', 'colazione');
+    atteso('scrittura rifiutata: la voce torna', vociDi(win)[0], 'colazione');
+  }
   { const { win, d } = await app('05:30'); win.renderHomeV2(); atteso('niente da confermare → niente riquadro', !!d.querySelector('.conf-riquadro'), false); }
   {
     const { win, ST } = await app('14:00');

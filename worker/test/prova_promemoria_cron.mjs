@@ -216,6 +216,12 @@ const esitoDi = (e, u) => (e.utenti.find((x) => x.user === u.slice(0, 8)) || {})
   const e2 = await runPromemoria(ENV, { nowTs: ORE10 });
   atteso('alle 10: colazione e integratori in UN avviso, due righe in inviati', [e2.avvisi, m2.push.length, m2.scritture[0].body.map((r) => r.slot)], [1, 2, e2.utenti[0].pasto.split('+')]);
   atteso('giro ripetuto → già mandato', [esitoDi(await runPromemoria(ENV, { nowTs: ORE10 }), U1), m2.push.length], ['già mandato', 2]);
+  // Notifiche 190: quello saltato oggi non si ricorda; il salto di ieri non vale
+  const conSalto = (giorno, chiavi) => { const x = tabelle(); x.profiles[0].saltati_oggi = { giorno, chiavi }; return x; };
+  const giro = async (x) => { mondo({ tabelle: x }); return (await runPromemoria(ENV, { nowTs: ORE10 })).utenti[0].pasto; };
+  atteso('saltata la colazione → solo integratori', await giro(conSalto('2026-11-02', ['pasto:colazione'])), 'integratori_10');
+  atteso('saltati tutti e due → niente avviso', await giro(conSalto('2026-11-02', ['pasto:colazione', 'int:s1'])), null);
+  atteso('salto di ieri → avviso come sempre', await giro(conSalto('2026-11-01', ['pasto:colazione', 'int:s1'])), 'colazione+integratori_10');
 }
 
 console.log(ko ? `\n${ko} controlli KO` : '\ntutto OK');

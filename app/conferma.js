@@ -9,16 +9,33 @@
 // Niente si registra da solo: un pasto non mangiato non deve finire nei numeri. «Confermo i soliti» prende solo quello
 // che è davvero abitudine (soliti e integratori), mai il piatto del piano. Si salva per la strada di sempre (smartSavePasto,
 // dbToggleSuppTaken): id scelto dal telefono e coda senza rete.
+// Dal 24 dicembre 2026 (Notifiche 190; Ignazio: «posso anche non fare o prendere per quel giorno quell'alimento, quell'integratore»)
+// ogni voce si può saltare per oggi, un integratore alla volta anche, e il pasto si cambia prima di confermarlo.
 const CONFERMA_VOLTE = 3, CONFERMA_GIORNI = 30;
 const CONFERMA_FASCE = [   // da che ora ha senso chiedere quel pasto
   { slot:'colazione', da:6 }, { slot:'snack_mattina', da:10 }, { slot:'pranzo', da:12 }, { slot:'snack_pomeriggio', da:16 }, { slot:'cena', da:19 },
 ];
 
+// ── Saltato oggi (Notifiche 190) ──
+// profiles.saltati_oggi = { giorno, chiavi: ['pasto:pranzo', 'int:<id>'] }: sta nel profilo perché lo legge anche l'avviso
+// (ZTPromemoria.saltatiDi, la regola è una). Vale solo oggi, e non registra niente: nei numeri un pasto saltato non c'è.
+function saltatiOggi() { return ZTPromemoria.saltatiDi(ST.profile, todayKey()); }
+async function saltaOggi(chiavi, si) {
+  if(!ST.profile) return false;
+  const prima = ST.profile.saltati_oggi || null, altre = saltatiOggi().filter(k => !chiavi.includes(k));
+  const dopo = { giorno:todayKey(), chiavi: si ? altre.concat(chiavi) : altre };
+  ST.profile.saltati_oggi = dopo;
+  const r = await scriviConCoda('segnare cosa salti oggi', { tabella:'profiles', tipo:'update', righe:{ saltati_oggi:dopo }, filtri:[['id', ST.user.id]] });
+  if(r.error && ST.profile.saltati_oggi === dopo) ST.profile.saltati_oggi = prima;
+  saveCache();
+  return !r.error;
+}
+
 // Il pasto pronto per quello slot, oggi: { tipo:'solito'|'piano', descrizione, kcal, ora, items } o null
 function confermaProposta(slot) {
   if(slot === 'pranzo' || slot === 'cena') {
     const p = _nutrPianoDiOggi(slot);
-    if(p && p.piatto && p.kcal > 0) return { tipo:'piano', descrizione:p.piatto, kcal:p.kcal, ora:p.ora,
+    if(p && p.piatto && p.kcal > 0) return { tipo:'piano', descrizione:p.piatto, kcal:p.kcal, ora:p.ora, ingredienti:p.ingredienti,
       items:[{ name:p.piatto, quantity:1, unit:'pz', kcal:p.kcal, protein:p.protein, carbs:p.carbs, fat:p.fat, source:'manual' }] };
   }
   const dal = _giornoAccanto(todayKey(), -CONFERMA_GIORNI), giorni = {};
@@ -35,8 +52,8 @@ function confermaVoci() {
   const day = getDay(todayKey()), now = new Date(), h = now.getHours();
   const ora = String(h).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   if(day.fasting || pausaAttivaPer('cibo')) return [];
-  const voci = [];
-  CONFERMA_FASCE.filter(f => h >= f.da && !(day.meals || []).some(m => m.slot === f.slot)).forEach(f => {
+  const voci = [], saltatiPasti = saltatiOggi();
+  CONFERMA_FASCE.filter(f => h >= f.da && !saltatiPasti.includes('pasto:' + f.slot) && !(day.meals || []).some(m => m.slot === f.slot)).forEach(f => {
     const info = MEAL_SLOTS.find(x => x.id === f.slot), p = confermaProposta(f.slot), spuntino = /^snack/.test(f.slot);
     if(!p && spuntino) return;   // uno spuntino che non è un'abitudine non è una cosa che manca
     let quando = (p && /^\d\d:\d\d$/.test(p.ora)) ? p.ora : info.time;
@@ -64,16 +81,16 @@ function confermaRiquadroHTML() {
     </button>`;
 }
 
-let _conferma = null;   // il foglio aperto: { box, chiudi, fatte:{id:titolo}, inCorso }
+let _conferma = null;   // il foglio aperto: { box, chiudi, fatte:[titoli], scelte:{slot:proposta cambiata}, aperta:id, inCorso }
 function apriConferma() {
   if(_conferma) return;
-  if(!confermaVoci().length) { showToast('Per ora è tutto registrato', '✅'); return; }
+  if(!confermaVoci().length && !_confermaSaltate().length) { showToast('Per ora è tutto registrato', '✅'); return; }
   _csaFoglio((box, chiudi) => {
     box.classList.add('conf-foglio');
-    _conferma = { box, chiudi, fatte:[], inCorso:false };
+    _conferma = { box, chiudi, fatte:[], scelte:{}, aperta:null, inCorso:false };
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-conf]');
-      if(b) _confermaTocco(b.dataset.conf, b.dataset.id);
+      if(b) _confermaTocco(b.dataset.conf, b.dataset.id, b.dataset.arg);
     });
     confermaDisegna();
   }).then(() => { _conferma = null; if(ST.page === 'home') renderHome(); });
@@ -84,55 +101,139 @@ function apriConferma() {
 // Dati freschi mentre il foglio è aperto (rinfresco al rientro): si ridisegna, mai a metà di un salvataggio
 function confermaAggiorna() { if(_conferma && !_conferma.inCorso) confermaDisegna(); }
 
+// Le voci del foglio: quelle di confermaVoci, col pasto che la persona ha cambiato qui dentro al posto di quello proposto
+function _confermaVociFoglio() {
+  return confermaVoci().map(v => {
+    const p = v.tipo === 'pasto' && _conferma && _conferma.scelte[v.slot];
+    return p ? { ...v, proposta:p, solita:p.tipo === 'solito' } : v;
+  });
+}
+// Gli altri pasti da mettere al posto di quello proposto: il piatto del piano, se non è già lì, e i soliti di quella fascia
+function confermaAlternative(slot, attuale) {
+  const giorni = {}, chiave = attuale ? _solitoChiave(attuale.chiave || attuale.descrizione) : '';
+  Object.keys((ST.db && ST.db.days) || {}).filter(k => k < todayKey()).forEach(k => { giorni[k] = ST.db.days[k]; });
+  const p = confermaProposta(slot);
+  return (p && p.tipo === 'piano' ? [p] : []).concat(pastiSoliti(giorni, slot).map(s => ({ tipo:'solito', descrizione:s.descrizione, kcal:s.kcal, items:s.items })))
+    .filter(x => _solitoChiave(x.descrizione) !== chiave);
+}
+// Quello che oggi è saltato e si può rimettere: [{ chiave, titolo }]
+function _confermaSaltate() {
+  const day = getDay(todayKey());
+  return saltatiOggi().map(k => {
+    const id = k.slice(k.indexOf(':') + 1);
+    if(k.startsWith('pasto:')) {
+      const info = MEAL_SLOTS.find(x => x.id === id);
+      return info && !(day.meals || []).some(m => m.slot === id) ? { chiave:k, titolo:info.label } : null;
+    }
+    const s = (ST.supps || []).find(x => x.local_id === id);
+    return s && s.active && !(day.suppsTaken || []).includes(id) ? { chiave:k, titolo:s.name } : null;
+  }).filter(Boolean);
+}
+
+function _confermaTasto(classe, cosa, id, testo, arg, nome) {
+  return `<button type="button" class="${classe}" data-conf="${cosa}" data-id="${esc(id)}"${arg != null ? ` data-arg="${esc(String(arg))}"` : ''}${nome ? ` aria-label="${esc(nome)}"` : ''}>${testo}</button>`;
+}
+// Il pannello «Cambia»: gli alimenti con quantità e ×, poi gli altri pasti fra cui scegliere
+function _confermaCambiaHTML(v) {
+  const p = v.proposta, altri = confermaAlternative(v.slot, p);
+  const alimenti = !p ? '' : p.items.map((it, i) => `<div class="conf-alimento conf-cibo">
+      <span class="conf-alimento-nome">${esc(it.name)}<span>${fmtNum(Math.round(it.kcal))} kcal</span></span>
+      ${_confermaTasto('conf-passo', 'meno', v.id, '−', i, 'Meno ' + it.name)}
+      <span class="conf-qta">${String(it.quantity).replace('.', ',')} ${esc(p.tipo === 'piano' ? 'porz.' : it.unit)}</span>
+      ${_confermaTasto('conf-passo', 'piu', v.id, '+', i, 'Più ' + it.name)}
+      ${p.items.length > 1 ? _confermaTasto('conf-togli', 'togli', v.id, '×', i, 'Togli ' + it.name) : ''}
+    </div>`).join('');
+  return `<div class="conf-cambia">${alimenti}
+    ${p && p.ingredienti ? _confermaTasto('conf-scelta', 'ingredienti', v.id, `Cambia gli ingredienti<span>${esc(p.ingredienti)}</span>`) : ''}
+    ${altri.length ? `<div class="conf-sotto">${p ? 'Oppure un altro pasto' : 'Uno dei tuoi pasti'}</div>` : ''}
+    ${altri.map((x, i) => _confermaTasto('conf-scelta', 'prendi', v.id, `${esc(x.descrizione)}<span>${x.tipo === 'piano' ? 'Dal piano · ' : ''}${fmtNum(Math.round(x.kcal))} kcal</span>`, i)).join('')}
+    ${_confermaTasto('conf-scelta', 'altro', v.id, 'Scrivi cosa hai mangiato')}
+  </div>`;
+}
+
 function confermaDisegna() {
   const c = _conferma; if(!c) return;
-  const voci = confermaVoci(), solite = voci.filter(v => v.solita);
+  const voci = _confermaVociFoglio(), solite = voci.filter(v => v.solita), saltate = _confermaSaltate();
   const riga = (v) => {
-    const p = v.proposta;
-    const cosa = v.tipo === 'integratori' ? v.supps.map(s => s.name).join(' · ') : p ? p.descrizione : 'Non ho un pasto pronto da proporti.';
-    const nota = v.tipo === 'integratori' ? '' : p ? `${p.tipo === 'piano' ? 'Dal piano' : 'Il solito'} · ${fmtNum(Math.round(p.kcal))} kcal` : '';
-    const tasti = v.tipo === 'integratori'
-      ? `<button type="button" class="conf-altro" data-conf="scegli" data-id="${esc(v.id)}">Scegli</button><button type="button" class="conf-si" data-conf="si" data-id="${esc(v.id)}">Presi</button>`
-      : p ? `<button type="button" class="conf-altro" data-conf="altro" data-id="${esc(v.id)}">Altro</button><button type="button" class="conf-si" data-conf="si" data-id="${esc(v.id)}">Confermo</button>`
-          : `<button type="button" class="conf-altro" data-conf="altro" data-id="${esc(v.id)}">Scrivi cosa hai mangiato</button>`;
+    const p = v.proposta, aperta = c.aperta === v.id, integ = v.tipo === 'integratori';
+    const cosa = integ ? v.supps.map(s => s.name).join(' · ') : p ? p.descrizione : 'Non ho un pasto pronto da proporti.';
+    const nota = integ || !p ? '' : `${p.cambiato ? 'Cambiato' : p.tipo === 'piano' ? 'Dal piano' : 'Il solito'} · ${fmtNum(Math.round(p.kcal))} kcal`;
+    const uno = integ && v.supps.length === 1;
+    const apri = aperta ? 'Chiudi' : integ ? 'Uno a uno' : p ? 'Cambia' : 'Scegli';
+    const tasti = _confermaTasto('conf-altro', 'salta', v.id, 'Salta')
+      + (uno ? '' : !integ && !p && !confermaAlternative(v.slot, null).length ? _confermaTasto('conf-altro', 'altro', v.id, 'Scrivi cosa hai mangiato') : _confermaTasto('conf-altro', 'apri', v.id, apri))
+      + (integ ? _confermaTasto('conf-si', 'si', v.id, uno ? 'Preso' : 'Presi') : p ? _confermaTasto('conf-si', 'si', v.id, 'Confermo') : '');
+    const dentro = !aperta ? '' : integ
+      ? `<div class="conf-cambia">${v.supps.map(s => `<div class="conf-alimento"><span class="conf-alimento-nome">${esc(s.name)}</span>
+          ${_confermaTasto('conf-mini', 'salta1', v.id, 'Salta', s.local_id, 'Salta ' + s.name)}${_confermaTasto('conf-mini si', 'preso1', v.id, 'Preso', s.local_id, 'Preso ' + s.name)}</div>`).join('')}</div>`
+      : _confermaCambiaHTML(v);
     return `<div class="conf-voce" data-voce="${esc(v.id)}">
       <div class="conf-testa"><span>${v.icona} ${esc(v.titolo)}</span>${nota ? `<span class="conf-nota">${esc(nota)}</span>` : ''}</div>
-      <div class="conf-cosa">${esc(cosa)}</div>
+      ${aperta && (integ || p) ? '' : `<div class="conf-cosa">${esc(cosa)}</div>`}
+      ${dentro}
       <div class="conf-tasti">${tasti}</div>
     </div>`;
   };
-  c.box.innerHTML = `<h3>${voci.length ? 'Da confermare' : 'Tutto registrato'}</h3>
+  const scorri = c.box.scrollTop;
+  c.box.innerHTML = `<h3>${voci.length ? 'Da confermare' : 'Per ora è tutto a posto'}</h3>
     ${c.fatte.map(t => `<div class="conf-fatta">✓ ${esc(t)}</div>`).join('')}
     ${voci.map(riga).join('')}
+    ${saltate.map(x => `<div class="conf-saltata"><span>${esc(x.titolo)} · saltato oggi</span>${_confermaTasto('conf-mini', 'rimetti', x.chiave, 'Rimetti', null, 'Rimetti ' + x.titolo)}</div>`).join('')}
     ${solite.length > 1 ? `<button type="button" class="btn btn-primary btn-full conf-tutti" data-conf="tutti">Confermo i soliti · ${solite.length}</button>` : ''}
     <button type="button" class="btn btn-ghost btn-full" data-conf="chiudi">${voci.length ? 'Non ora' : 'Chiudi'}</button>`;
+  c.box.scrollTop = scorri;
   if(c.inCorso) c.box.querySelectorAll('button').forEach(b => { b.disabled = true; });
 }
 
-async function _confermaTocco(cosa, id) {
+// Gli alimenti cambiati qui dentro: una copia, così i pasti dello storico non si toccano
+function _confermaRitocca(v, cosa, i) {
+  const items = v.proposta.items.map(it => ({ ...it })), it = items[i];
+  if(!it) return;
+  if(cosa === 'togli') { if(items.length > 1) items.splice(i, 1); }
+  else {
+    const passo = _smartPasso(it), q = _smartArrotonda((Number(it.quantity) || 0) + (cosa === 'piu' ? passo : -passo), it.unit);
+    if(q <= 0) return;
+    _smartScala(it, q);
+  }
+  _conferma.scelte[v.slot] = { ...v.proposta, items, cambiato:true, chiave:v.proposta.chiave || v.proposta.descrizione,
+    descrizione:items.map(x => x.name).join(' · '), kcal:items.reduce((t, x) => t + (Number(x.kcal) || 0), 0) };
+}
+
+async function _confermaTocco(cosa, id, arg) {
   const c = _conferma; if(!c || c.inCorso) return;
   if(cosa === 'chiudi') { c.chiudi(null); return; }
-  const voci = confermaVoci(), v = voci.find(x => x.id === id);
-  if(cosa === 'scegli') { c.chiudi(null); ST.activeDay = todayKey(); showPage('oggi'); openSuppSheet(); return; }
-  if(cosa === 'altro') { c.chiudi(null); if(v) _confermaAltro(v); return; }
-  const da = cosa === 'tutti' ? voci.filter(x => x.solita) : v ? [v] : [];
-  if(!da.length) { confermaDisegna(); return; }
+  const voci = _confermaVociFoglio(), v = voci.find(x => x.id === id);
+  if(cosa === 'altro' || cosa === 'ingredienti') { c.chiudi(null); if(v) _confermaAltro(v, cosa === 'ingredienti' ? `${v.proposta.descrizione}: ${v.proposta.ingredienti}` : ''); return; }
+  if(cosa === 'apri') c.aperta = c.aperta === id ? null : id;
+  if(v && (cosa === 'meno' || cosa === 'piu' || cosa === 'togli')) _confermaRitocca(v, cosa, Number(arg));
+  if(v && cosa === 'prendi') { const x = confermaAlternative(v.slot, v.proposta)[Number(arg)]; if(x) { c.scelte[v.slot] = x; c.aperta = null; } }
+  const unSupp = v && v.supps && v.supps.find(s => s.local_id === arg);
+  let fai = null;
+  if(cosa === 'rimetti') fai = () => saltaOggi([id], false);
+  else if(v && cosa === 'salta') fai = () => saltaOggi(v.tipo === 'pasto' ? ['pasto:' + v.slot] : v.supps.map(s => 'int:' + s.local_id), true);
+  else if(unSupp && cosa === 'salta1') fai = () => saltaOggi(['int:' + arg], true);
+  else {
+    const da = cosa === 'tutti' ? voci.filter(x => x.solita) : v && cosa === 'si' ? [v] : unSupp && cosa === 'preso1' ? [{ ...v, supps:[unSupp], titolo:unSupp.name }] : [];
+    if(da.length) fai = async () => { for(const x of da) if(await _confermaSalva(x)) c.fatte.push(x.titolo); };
+  }
+  if(!fai) { confermaDisegna(); return; }
   c.inCorso = true; confermaDisegna();
-  try {
-    for(const x of da) if(await _confermaSalva(x)) c.fatte.push(x.titolo);
-  } finally {
+  try { await fai(); }
+  finally {
     c.inCorso = false;
     if(_conferma === c) confermaDisegna();
   }
+  if(/salta|rimetti/.test(cosa)) { if(ST.page === 'oggi') renderOggi(); return; }   // il foglio resta: si può rimettere
   if(_conferma === c && !confermaVoci().length) c.chiudi(null);
 }
 
-// «Altro»: il form di sempre, sullo slot giusto (coi soliti in fila)
-function _confermaAltro(v) {
+// «Scrivi cosa hai mangiato»: il form di sempre, sullo slot giusto (coi soliti in fila); `testo` = già scritto, da correggere
+function _confermaAltro(v, testo) {
   ST.activeDay = todayKey();
   showPage('oggi');
   openMealLogForm();
   ST.logSlot = v.slot; ST.logTime = v.quando;
+  if(testo) ST.smartForm = { items:[], freeText:testo, notes:'', analyzing:false, editingMealId:null, editingSlot:null, editingTime:null, editingDescription:'' };
   renderOggi();
 }
 
@@ -150,7 +251,7 @@ async function _confermaSalva(v) {
   const prima = { smartForm:ST.smartForm, logSlot:ST.logSlot, logOpen:ST.logOpen, activeDay:ST.activeDay };
   const quanti = (getDay(oggi).meals || []).length;
   ST.activeDay = oggi; ST.logSlot = v.slot;
-  ST.smartForm = { items: v.proposta.items.map((it, i) => _smartNormalizza({ tempId:_newItemId(), ...it, expanded:false, calculating:false, sortOrder:i })),
+  ST.smartForm = { items: v.proposta.items.map((it, i) => _smartNormalizza({ ...it, tempId:_newItemId(), expanded:false, calculating:false, sortOrder:i })),
     freeText:'', notes:'', porzione:1, analyzing:false, editingMealId:null, editingSlot:null, editingTime:null, editingDescription:'', oraScelta:v.quando };
   try { await smartSavePasto(); }
   finally { Object.assign(ST, prima); if(ST.page === 'oggi') renderOggi(); }
