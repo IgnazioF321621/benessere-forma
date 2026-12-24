@@ -221,6 +221,7 @@ async function _confermaTocco(cosa, id, arg) {
   try { await fai(); }
   finally {
     c.inCorso = false;
+    chiudiAvvisiRisolti();
     if(_conferma === c) confermaDisegna();
   }
   if(/salta|rimetti/.test(cosa)) { if(ST.page === 'oggi') renderOggi(); return; }   // il foglio resta: si può rimettere
@@ -275,9 +276,10 @@ function _setPesataAuto() {
   box.innerHTML = `<p style="${testo}">Attiva. Prepara il comando sull'iPhone, una volta sola:</p>
     <ol style="${testo}padding-left:18px;">
       <li>In Fitdays accendi la sincronizzazione con Apple Salute.</li>
-      <li>In Comandi rapidi apri Automazione, tocca +, scegli App, poi Fitdays e «È chiusa». Scegli «Esegui immediatamente».</li>
-      <li>Aggiungi l'azione che trova i campioni di Salute: tipo Peso, data di inizio oggi, ordinati dal più recente, limite 1.</li>
-      <li>Aggiungi «Ottieni contenuti di URL»: incolla l'indirizzo, metodo POST, corpo JSON con un campo di testo chiamato <b>peso</b> e come valore il campione trovato.</li>
+      <li>In Comandi rapidi tocca +, poi Cerca, Automazioni, App. Imposta «Quando l'app Fitdays è Chiusa». Dalla freccetta accendi «Abilitato» e spegni «Avvisa».</li>
+      <li>Aggiungi «Trova campioni di dati sanitari» e consenti l'accesso. Tipo è Peso, Data di inizio è oggi, Unità kg. Ordina per Data di inizio, Più recenti prima, Limite 1.</li>
+      <li>Aggiungi «Ottieni contenuti dell'URL» e incolla l'indirizzo. Metodo POST, Corpo della richiesta JSON, nuovo campo Testo: chiave <b>peso</b>, valore «Campioni di dati sanitari», e nella variabile scegli «Valore». Sotto Intestazioni non deve restare nessuna riga, nemmeno vuota.</li>
+      <li>Prova con ▶ dopo esserti pesato. Se l'iPhone chiede di inviare i dati, tocca «Consenti sempre».</li>
     </ol>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
       <button type="button" class="btn btn-primary btn-sm" id="set-pesata-copia" onclick="copiaPesataAuto()">Copia l'indirizzo</button>

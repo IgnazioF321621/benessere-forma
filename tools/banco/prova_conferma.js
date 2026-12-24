@@ -133,7 +133,7 @@ const tocca = async (d, cosa, id) => { [...foglio(d).querySelectorAll('[data-con
     win.openSettingsModal(); const box = () => d.getElementById('set-pesata');
     atteso('pesata automatica: spenta, tasto «Attiva»', /Attiva$/.test(box().textContent.trim()), true);
     await win.attivaPesataAuto(); const tk = ST.profile.pesata_token;
-    atteso('attiva: token scritto nel profilo, passi a schermo', [/^[0-9a-f-]{36}$/.test(tk), supa._calls.some(c => c.table === 'profiles' && c.op === 'update' && c.payload.pesata_token === tk), box().querySelectorAll('li').length], [true, true, 4]);
+    atteso('attiva: token scritto nel profilo, passi a schermo', [/^[0-9a-f-]{36}$/.test(tk), supa._calls.some(c => c.table === 'profiles' && c.op === 'update' && c.payload.pesata_token === tk), box().querySelectorAll('li').length], [true, true, 5]);
     atteso('l\'indirizzo è quello del Worker', win.urlPesata(tk).endsWith('/pesata?t=' + tk), true);
     win.chiediConferma = async () => true; await win.spegniPesataAuto();
     atteso('spegni: token tolto', ST.profile.pesata_token, null);

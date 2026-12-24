@@ -217,3 +217,55 @@ try {
     navigator.serviceWorker.addEventListener('message', (e) => { if(e.data && APRI_VALIDI.includes(e.data.apri) && ST.user) _apriPosto(e.data.apri); });
   }
 } catch(e) {}
+
+// ── Confermo su un dispositivo, si aggiorna l'altro (Notifiche 200, 24 dicembre 2026) ──
+// Ignazio: «se do la risposta in un device, nell'altro in automatico deve scomparire». Apple non ammette push silenziose
+// (chi non mostra un avviso perde l'iscrizione): da lontano un avviso già mostrato non si toglie. Si fa quello che si può:
+//   - finché l'app è visibile e c'è qualcosa da confermare, ogni ALLINEA_OGNI_MS si guarda se un altro dispositivo ha già
+//     risposto (richieste minuscole, solo oggi); se sì parte il rinfresco di sempre, e il riquadro si aggiorna
+//   - a ogni rinfresco e dopo ogni conferma l'app chiude da sola i suoi avvisi ormai risolti su questo dispositivo
+const ALLINEA_OGNI_MS = 60000;
+function _avvisoRisolto(tag) {
+  if(tag === 'pesata') return Array.isArray(ST.weightLogs) && ST.weightLogs.some(w => w.date === todayKey());
+  const voci = confermaVoci(), integ = voci.some(v => v.tipo === 'integratori');
+  if(tag === 'integratori') return !integ;
+  if(/^pasto-/.test(tag)) return !integ && !voci.some(v => v.id === tag.slice(6));   // l'avviso del pasto può portare anche gli integratori
+  return false;
+}
+async function chiudiAvvisiRisolti() {
+  try {
+    const reg = await _swRegistrazione();
+    if(!reg || !reg.getNotifications) return;
+    (await reg.getNotifications()).forEach(n => { if(_avvisoRisolto(n.tag || '')) n.close(); });
+  } catch(e) {}
+}
+
+// Vero se una delle cose che qui aspettano ha già avuto risposta su un altro dispositivo
+async function _altroveCambiato() {
+  const oggi = todayKey(), uid = ST.user.id, voci = confermaVoci();
+  const pesata = (ST.profile || {}).pesata_token && Array.isArray(ST.weightLogs) && !ST.weightLogs.some(w => w.date === oggi);
+  const zitto = { silenzioso:true };
+  const [pasti, presi, prof, pesate] = await Promise.all([
+    dbq('guardare i pasti di oggi', supa.from('meals').select('slot').eq('user_id', uid).eq('date', oggi), zitto),
+    dbq('guardare gli integratori di oggi', supa.from('supplements_log').select('supplement_id,supplement_name,is_extra').eq('user_id', uid).eq('date', oggi), zitto),
+    dbq('guardare cosa salti oggi', supa.from('profiles').select('saltati_oggi').eq('id', uid).single(), zitto),
+    pesata ? dbq('guardare la pesata di oggi', supa.from('weight_logs').select('id').eq('user_id', uid).eq('date', oggi), zitto) : { data:[] },
+  ]);
+  if([pasti, presi, prof, pesate].some(r => r.error || !r.data)) return false;
+  const firma = (a) => a.slice().sort().join('|');
+  const preso = (s) => presi.data.some(l => !l.is_extra && ((l.supplement_id && l.supplement_id === s.local_id) || l.supplement_name === s.name));
+  return voci.some(v => v.tipo === 'pasto' ? pasti.data.some(m => m.slot === v.slot) : v.supps.some(preso))
+    || firma(ZTPromemoria.saltatiDi(prof.data, oggi)) !== firma(saltatiOggi())
+    || pesate.data.length > 0;
+}
+let _allineoInCorso = false;
+async function allineaDispositivi() {
+  if(_allineoInCorso || document.visibilityState === 'hidden' || !ST.user || !ST.profile || ST.trainSession || senzaRete() || codaInAttesa() > 0) return;
+  const el = document.activeElement;
+  if(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;   // non si ridisegna sotto le dita di chi scrive
+  if(!confermaVoci().length || (_conferma && _conferma.inCorso)) return;   // niente in attesa: niente da far sparire
+  _allineoInCorso = true;
+  try { if(await _altroveCambiato()) await refreshInBackground(); } catch(e) {} finally { _allineoInCorso = false; }
+}
+setInterval(allineaDispositivi, ALLINEA_OGNI_MS);
+window.addEventListener('focus', allineaDispositivi);
