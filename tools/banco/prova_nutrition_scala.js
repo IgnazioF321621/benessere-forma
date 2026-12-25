@@ -100,6 +100,7 @@ const pulito = (e) => /\bAI\b|NaN|undefined|null|Infinity/.test(e.textContent);
     for(const [nome, chiave] of [['Mese', 'MESE'], ['3 mesi', '3MESI'], ['6 mesi', '6MESI']]){ await tocca(nome); atteso(`${nome}: il periodo cambia, col calendario della zona`, [ST.analisiWindow || ST.analisi && ST.analisi.window, tt('.ns-cal').length > 0, pulito(q('.ns'))], [chiave, true, false]); }
     await vai('piano');
     atteso('Piano: sette giorni che si aprono, un giorno pronto', [fai('openPianoV4DayOverlay('), /1 su 7/.test(tt('.ns-cerchio')[0])], [7, true]);
+    atteso('ogni pasto del piano ha la sua ora, come prima', tt('.ns-pg em'), ['13:00', '20:00']);
     atteso('raggiungibili: settimane, rigenera, detox, gusti, pesati, obiettivo', ['nsSettimanaPiano(-1)', 'nsSettimanaPiano(1)', 'pianoV4RigeneraPiano(', 'toggleDetoxOggi()', 'nsGusti()', 'openWeighInSheet(', 'openSettingsModal('].map(f => fai(f) > 0), Array(7).fill(true));
     atteso('il peso com\'è sulla bilancia', /72,65 kg/.test(q('.ns').textContent), true);
     W.close();

@@ -3412,7 +3412,7 @@ html.v5 .ns-cal :is(.ns-z-in,.ns-z-quasi){color:var(--h-ink);} html.v5 .ns-cal .
 html.v5 .ns-freccia{flex:none;font-size:22px;font-weight:700;font-style:normal;color:var(--h-t2);}
 html.v5 .ns-giorni{margin-top:10px;}
 html.v5 .ns-pg{display:grid;grid-template-columns:62px minmax(0,1fr) 14px;align-items:center;gap:0 10px;width:100%;min-height:62px;padding:12px 0;border:0;border-bottom:1px solid var(--h-l);background:none;text-align:left;font-size:16px;line-height:1.4;cursor:pointer;}
-html.v5 .ns-pg b{font-weight:700;} html.v5 .ns-pg.ns-oggi{width:calc(100% + 16px);margin:0 -8px;padding:12px 8px;border:0;border-radius:14px;background:var(--h-s);} html.v5 .ns-pg.ns-oggi b{color:var(--h-ora-testo);}
+html.v5 .ns-pg b{font-weight:700;} html.v5 .ns-pg em{font-style:normal;font-size:14px;color:var(--h-t2);} html.v5 .ns-pg.ns-oggi{width:calc(100% + 16px);margin:0 -8px;padding:12px 8px;border:0;border-radius:14px;background:var(--h-s);} html.v5 .ns-pg.ns-oggi b{color:var(--h-ora-testo);}
 html.v5 .ns-altro{margin-top:14px;}
 html.v5 .ns-leva{position:relative;flex:none;width:54px;height:44px;padding:0;border:0;background:none;cursor:pointer;}
 html.v5 .ns-leva:before{content:"";position:absolute;left:0;right:0;top:6px;height:32px;box-sizing:border-box;border:2px solid var(--h-t2);border-radius:16px;background:var(--h-solco);}
