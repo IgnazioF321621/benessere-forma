@@ -29,30 +29,32 @@ function homeRinvia(chiave, tuttoIlGiorno){
   voci[chiave] = tuttoIlGiorno ? HS_FINE_GIORNO : Math.min(HS_FINE_GIORNO - 1, _hsMinutoOra() + HS_RINVIO_MIN);
   try { localStorage.setItem(_hsRinviiChiave(), JSON.stringify({ giorno: todayKey(), voci })); } catch(e){}
   showToast(tuttoIlGiorno ? 'Va bene, per oggi lo lascio stare' : 'Te lo ripropongo tra un\'ora', '👌');
-  renderHome();
+  _hsRidisegna();
 }
 
 // ── Conferma e salto con un tocco (le stesse scritture del foglio «Da confermare») ──
 let _hsInCorso = null;
+// Gli stessi tasti stanno nella scheda «Adesso» della Home e di Nutrition: si ridisegna la pagina da cui si è toccato
+function _hsRidisegna(){ if(ST.page === 'oggi') renderOggi(); else renderHome(); }
 async function homeConferma(id){
   if(_hsInCorso) return;
   const v = confermaVoci().find(x => x.id === id);
   if(!v || (v.tipo === 'pasto' && !v.proposta)) { apriConferma(); return; }
-  _hsInCorso = id; renderHome();
+  _hsInCorso = id; _hsRidisegna();
   try { await _confermaSalva(v); }
-  finally { _hsInCorso = null; chiudiAvvisiRisolti(); renderHome(); }
+  finally { _hsInCorso = null; chiudiAvvisiRisolti(); _hsRidisegna(); }
 }
 async function homeSalta(slot){
   if(_hsInCorso) return;
-  _hsInCorso = slot; renderHome();
+  _hsInCorso = slot; _hsRidisegna();
   try { if(await saltaOggi(['pasto:' + slot], true)) showToast('Saltato per oggi', '👌'); }
-  finally { _hsInCorso = null; chiudiAvvisiRisolti(); renderHome(); }
+  finally { _hsInCorso = null; chiudiAvvisiRisolti(); _hsRidisegna(); }
 }
 async function homeRimetti(chiave){
   if(_hsInCorso) return;
-  _hsInCorso = chiave; renderHome();
+  _hsInCorso = chiave; _hsRidisegna();
   try { await saltaOggi([chiave], false); }
-  finally { _hsInCorso = null; renderHome(); }
+  finally { _hsInCorso = null; _hsRidisegna(); }
 }
 function homeCambia(id){
   apriConferma();
@@ -68,15 +70,15 @@ function homeComeStai(){ if(ST.comeStaiAperta === todayKey()) comeStaiChiudi(); 
 function homePirsi(){ ST.homePirsiAperto = !ST.homePirsiAperto; renderHome(); }
 
 // ── I numeri ──
-// Le proteine di un giorno fino a un'ora («ieri a quest'ora»): pasti, integratori presi ed extra con l'orario già passato
-function _hsProteineFinoA(chiave, ora){
+// Proteine o calorie di un giorno fino a un'ora («ieri a quest'ora»): pasti, integratori presi ed extra con l'orario già passato
+function _hsFinoA(chiave, ora, campo){
   const d = ST.db && ST.db.days && ST.db.days[chiave];
   if(!d) return null;
   const pasti = (d.meals || []).filter(m => (_hsMin(m.time) || '00:00') <= ora);
   const presi = (d.suppsTaken || []).filter(id => { const s = (ST.supps || []).find(x => x.local_id === id); return s && (_hsMin(s.slot) || '00:00') <= ora; });
   const extra = ((ST.extrasByDay || {})[chiave] || []).filter(e => (_hsMin(e.slot) || '00:00') <= ora);
   if(!(d.meals || []).length && !(d.suppsTaken || []).length) return null;
-  return mealTotals(pasti).protein + suppTotalsForIds(presi).protein + extra.reduce((t, e) => t + (Number(e.proteine) || 0), 0);
+  return mealTotals(pasti)[campo] + suppTotalsForIds(presi)[campo] + extra.reduce((t, e) => t + (Number(campo === 'protein' ? e.proteine : e[campo]) || 0), 0);
 }
 // I gradini già fatti oggi: ogni pasto, e integratori ed extra (una sola riga, se portano proteine)
 function _hsGradiniFatti(day, cons){
@@ -109,15 +111,22 @@ function _hsGradiniFuturi(day){
 // ── Che cosa conta adesso: una cosa sola ──
 // L'ordine è quello di getProssimaAzioneSimple (deciso con Ignazio il 13 ottobre), senza le cose rinviate. Se non resta niente da aprire
 // ma manca un pasto o un integratore, tocca a quello: «giornata in ordine» si dice solo quando è vero.
+// Fra le cose che mancano fino a quest'ora: prima un pasto (l'ultimo, meglio se già pronto), poi gli integratori
+function _hsPrimaVoce(voci, rinviate){
+  const libere = voci.filter(v => !rinviate.includes(v.tipo === 'pasto' ? 'pasto:' + v.slot : v.id));
+  return libere.filter(x => x.tipo === 'pasto' && x.proposta).pop() || libere.filter(x => x.tipo === 'pasto').pop() || libere[0] || null;
+}
+function _hsAdessoIntegratori(v){
+  return { tipo: v.titolo, titolo: v.supps.map(s => s.name).join(', '), perche: 'L\'orario è passato: se li hai presi, segnali.',
+    tasto: v.supps.length === 1 ? 'Preso' : 'Presi', fai: `homeConferma('${esc(v.id)}')`, voce: v.id, altri: [['Uno a uno', `homeCambia('${esc(v.id)}')`], ['Più tardi', `homeRinvia('${esc(v.id)}')`]] };
+}
 function _hsAdesso(voci, cons, target){
   const rinviate = _hsRinviate();
   let az = getProssimaAzioneSimple(rinviate);
   if(!az.azione){
-    const libere = voci.filter(v => !rinviate.includes(v.tipo === 'pasto' ? 'pasto:' + v.slot : v.id));
-    const v = libere.filter(x => x.tipo === 'pasto' && x.proposta).pop() || libere.filter(x => x.tipo === 'pasto').pop() || libere[0];
+    const v = _hsPrimaVoce(voci, rinviate);
     if(v && v.tipo === 'pasto') az = { titolo: `${v.titolo} da registrare`, azione: 'pasto', arg: v.slot, pulsante: 'Registra' };
-    else if(v) return { tipo: v.titolo, titolo: v.supps.map(s => s.name).join(', '), perche: 'L\'orario è passato: se li hai presi, segnali.',
-      tasto: v.supps.length === 1 ? 'Preso' : 'Presi', fai: `homeConferma('${esc(v.id)}')`, voce: v.id, altri: [['Uno a uno', `homeCambia('${esc(v.id)}')`], ['Più tardi', `homeRinvia('${esc(v.id)}')`]] };
+    else if(v) return _hsAdessoIntegratori(v);
   }
   if(!az.azione) return { tipo: '', titolo: az.titolo, perche: rinviate.length && az.titolo === 'Giornata in ordine' ? 'Quello che hai rimandato è qui sotto.' : az.dettaglio, altri: [] };
   if(az.azione === 'pasto'){
@@ -215,7 +224,7 @@ function _hsScala(day, cons, target, adesso){
   const T = Math.max(1, target.protein), ieri = _giornoAccanto(todayKey(), -1), ora = _hsOra();
   const fatti = _hsRaccogli(_hsGradiniFatti(day, cons), adesso.tasto ? 2 : 6), futuri = _hsGradiniFuturi(day);
   const fine = cons.protein + (adesso.g || 0) + futuri.reduce((t, x) => t + x.g, 0), max = Math.max(T, fine);
-  const pIeri = _hsProteineFinoA(ieri, ora), totIeri = ST.db && ST.db.days && ST.db.days[ieri] && pIeri != null ? dayTotals(getDay(ieri)).protein : null;
+  const pIeri = _hsFinoA(ieri, ora, 'protein'), totIeri = ST.db && ST.db.days && ST.db.days[ieri] && pIeri != null ? dayTotals(getDay(ieri)).protein : null;
   let da = 0;
   const ultimoFatto = fatti.length - 1, seguono = adesso.g > 0 || futuri.length;
   const su = fatti.map((g, i) => { const r = _hsGradino(g, da, max, i === ultimoFatto ? 'hs-ultimo' : '', "showPage('oggi')"); da += g.g; return r; }).join('');
@@ -369,9 +378,9 @@ function homeScalaHTML(testa){
     </div>`;
 }
 
-// La fascia dell'orologio (theme-color) segue la pagina: il fondo della Home, chiaro o scuro, e quello di sempre sulle altre
+// La fascia dell'orologio (theme-color) segue la pagina: il fondo della veste, chiaro o scuro, dove c'è già, e quello di sempre sulle altre
 function coloreFascia(){
-  const m = document.querySelector('meta[name="theme-color"]'), casa = ST.page === 'home' && document.querySelector('#page-home .hs');
+  const m = document.querySelector('meta[name="theme-color"]'), casa = document.querySelector('.page.active .hs');
   if(m) m.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue(casa ? '--h-bg' : '--bg').trim() || m.getAttribute('content'));
 }
 try { matchMedia('(prefers-color-scheme:dark)').addEventListener('change', coloreFascia); } catch(e){}

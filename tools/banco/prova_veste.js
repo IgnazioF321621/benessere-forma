@@ -364,8 +364,8 @@ document.documentElement.setAttribute('data-misura',JSON.stringify(r));},300));<
     }
   } finally { fs.rmSync(radiceT, { recursive:true, force:true }); }
 
-  // ── 4. Giro 1 e giro 2 di Nutrition, il tab Oggi: dentro e oltre l'obiettivo a veste accesa, a veste spenta; l'intestazione nelle altre pagine;
-  //       giro 2: un numero per cosa, il pasto in una riga, la testata senza fuoco/peso/⚙/Esci, «Giorno detox» nel Piano ──
+  // ── 4. Nutrition «verde unico» (25 dicembre 2026), il tab Oggi: dentro e oltre l'obiettivo a veste accesa, a veste spenta;
+  //       l'intestazione nelle altre pagine; «Giorno detox» nel Piano. Il comportamento lo prova prova_nutrition_scala.js ──
   const radiceN = fs.mkdtempSync(path.join(os.tmpdir(), 'zt-veste-n-'));
   fs.copyFileSync(path.join(REPO, 'app', 'stile.css'), path.join(radiceN, 'stile.css'));
   const pagN = {};
@@ -375,14 +375,14 @@ document.documentElement.setAttribute('data-misura',JSON.stringify(r));},300));<
     W.showPage('oggi'); await attendi(300);
     pagN[nome] = fotografa(W);
     if(nome === 'oggi'){
-      W.showPage('integratori'); await attendi(200); pagN.body_dopo_oggi = fotografa(W);   // Integratori non ha ancora la testata nuova: l'intestazione dell'app deve esserci
+      W.showPage('integratori'); await attendi(200); pagN.body_dopo_oggi = fotografa(W);
       const ST = W.eval('ST'); W.callAI = async () => ''; W.cuePer = async () => '';
       ST.trainTab = 'piano'; W.showPage('training'); ST.trainAnticipato = 'upperA'; W.openTrainingSession('upperA'); await attendi(300);
       W.showPage('integratori'); await attendi(200); pagN.body_dopo_seduta = fotografa(W);
       // giro 2: «Giorno detox» è una riga del tab Piano con l'interruttore, per oggi; scrive lo stesso digiuno del tasto di prima
       W.closeTrainingSession(); W.showPage('piano'); await attendi(400);
-      const riga = () => W.document.querySelector('#page-piano .n5-detox-riga');
-      atteso('giro 2: «Giorno detox» è una riga del Piano con l\'interruttore spento, e non sta più nella testata di Oggi', [!!riga(), riga() && riga().getAttribute('aria-checked'), !!W.document.querySelector('.n5-testa .n5-detox')], [true, 'false', false]);
+      const riga = () => W.document.querySelector('#page-piano .ns-leva');
+      atteso('giro 2: «Giorno detox» è una riga del Piano con l\'interruttore spento, e non sta più nella testata di Oggi', [!!riga(), riga() && riga().getAttribute('aria-checked'), !!W.document.querySelector('.ns-testa .ns-leva')], [true, 'false', false]);
       await W.toggleDetoxOggi(); await attendi(100);
       atteso('giro 2: l\'interruttore accende il digiuno di oggi (ST.db.days) e la riga lo dice', [!!ST.db.days[OGGI].fasting, riga() && riga().getAttribute('aria-checked')], [true, 'true']);
       W.document.querySelectorAll('.csa-overlay').forEach(e => e.remove());   // alle 18 si apre «Come stai adesso?»: non è il Piano
@@ -392,20 +392,16 @@ document.documentElement.setAttribute('data-misura',JSON.stringify(r));},300));<
     }
     W.close();
   }
-  const MISURA_N = MISURA_T.replace("const r={header", `const r={nTesta:g('.n5-testa','backgroundColor'),vecchiaTesta:!!document.querySelector('.oggi-v3-header'),
-sezioniN:[...document.querySelectorAll('#page-oggi .sez5 > span:first-child')].map(e=>e.textContent.trim()),
-sezioniDx:[...document.querySelectorAll('#page-oggi .sez5 > .sez5-dx')].map(e=>e.textContent.trim()),
-testiN:testi('.n5-testa,#page-oggi .sez5,#page-oggi .oggi-v3-hero-card,#page-oggi .oggi-v3-cta-row,#page-oggi .oggi-v3-timeline-card,#page-oggi .oggi-v3-coach-card,#page-piano .n5-detox-riga').filter(x=>x.c<4.5),
-tastiN:alti('.n5-testa button,#page-oggi .oggi-v3-cta,#page-oggi .meal-modifica,#page-oggi .meal-delete-btn,#page-oggi .n5-pasto,#page-oggi .oggi-v3-coach-cta').filter(x=>x.h<44),
-nTastiN:alti('.n5-testa button,#page-oggi .oggi-v3-cta,#page-oggi .meal-modifica,#page-oggi .meal-delete-btn,#page-oggi .n5-pasto,#page-oggi .oggi-v3-coach-cta').length,
-chipTesta:document.querySelectorAll('.n5-testa .t5-chip,.n5-testa .t5-tondo,.n5-testa .t5-dx,.n5-testa .n5-detox,.n5-testa [onclick^="openSettingsModal"],.n5-testa [onclick^="openWeighInSheet"],.n5-testa [onclick^="logout"]').length,
+  const MISURA_N = MISURA_T.replace("const r={header", `const r={nTesta:g('.page.active .ns-testa','display'),vecchiaTesta:!!document.querySelector('.oggi-v3-header'),
+testiN:testi('.page.active .ns').filter(x=>x.c<4.5),
+tastiN:alti('.page.active .ns button:not([tabindex="-1"])').filter(x=>x.h<44),nTastiN:alti('.page.active .ns button').length,
+chipTesta:document.querySelectorAll('.ns-testa :is(.t5-chip,.t5-tondo,.t5-dx,[onclick^="openSettingsModal"],[onclick^="openWeighInSheet"],[onclick^="logout"])').length,
 riassunto:(e=>e?e.textContent.replace(/\\s+/g,' ').trim():null)(document.querySelector('#page-oggi .oggi-v3-donut-summary')),
-macroSub:[...document.querySelectorAll('#page-oggi .oggi-v3-macro-sub')].map(e=>e.textContent.trim()),
-timelineSub:g('#page-oggi .oggi-v3-timeline-sub','display'),
-pasti:alti('#page-oggi .n5-pasto'),vecchiaRiga:!!document.querySelector('#page-oggi [onclick^="toggleMealCard"]'),
-detox:(e=>e?{on:e.getAttribute('aria-checked'),h:Math.round(e.getBoundingClientRect().height),leva:getComputedStyle(e.querySelector('.n5-leva')).backgroundColor}:null)(document.querySelector('#page-piano .n5-detox-riga')),
-oltre:(()=>{const e=document.querySelector('#page-oggi .oggi-v3-donut-num');return e?{over:e.classList.contains('over'),colore:getComputedStyle(e).color,c:Math.round(contrasto(e)*100)/100}:null;})(),
-linguetteTesta:[...document.querySelectorAll('.n5-testa .t5-seg button')].map(e=>e.textContent.trim()),
+cerchio:[...document.querySelectorAll('.page.active .ns-cerchio')].map(e=>e.textContent.replace(/\\s+/g,' ').trim()),
+oltre:[...document.querySelectorAll('#page-oggi .ns-mr em')].map(e=>/oltre/.test(e.textContent)),
+pasti:alti('#page-oggi .ns-registrato .ns-testo'),vecchiaRiga:!!document.querySelector('#page-oggi [onclick^="toggleMealCard"]'),
+detox:(e=>e?{on:e.getAttribute('aria-checked'),h:Math.round(e.getBoundingClientRect().height)}:null)(document.querySelector('#page-piano .ns-leva')),
+linguetteTesta:[...document.querySelectorAll('.page.active .ns-schede button')].map(e=>e.textContent.trim()),
 header`);
   for(const [n, h] of Object.entries(pagN)){
     fs.writeFileSync(path.join(radiceN, n + '.html'), h.replace('</body>', MISURA_N + '</body>'));
@@ -417,22 +413,17 @@ header`);
     const ns = await misuraN('oggi_spenta'), na = await misuraN('oggi'), no = await misuraN('oggi_oltre'), bo = await misuraN('body_dopo_oggi'), bs = await misuraN('body_dopo_seduta'), pd = await misuraN('piano_detox');
     atteso('Nutrition: Chrome ha risposto per le sei pagine', [!!ns, !!na, !!no, !!bo, !!bs, !!pd], [true, true, true, true, true, true]);
     if(ns && na && no && bo && bs && pd){
-      atteso('Nutrition spenta: la testata di prima, niente testata nuova né titoli nuovi; il pasto con la card di prima, il riassunto di prima', [ns.vecchiaTesta, ns.nTesta, ns.sezioniN, ns.header !== 'none', ns.vecchiaRiga, ns.pasti.length, ns.riassunto, ns.macroSub[0]], [true, null, [], true, true, 0, '650 consumate · su 2.300 obiettivo', 'rimasti · 70/219g']);
-      atteso('Nutrition accesa: testata della zona (#A35F00) al posto dell\'intestazione dell\'app', [na.nTesta, na.header, na.vecchiaTesta], ['rgb(163, 95, 0)', 'none', false]);
-      atteso('Nutrition accesa: le quattro schede nella testata', na.linguetteTesta, ['Oggi', 'Integratori', 'Analisi', 'Piano']);
-      atteso('giro 2: nella testata niente fuoco, peso, ⚙, Esci né «Giorno detox»', [na.chipTesta, no.chipTesta, bo.chipTesta], [0, 0, 0]);
-      atteso('giro 2: i titoli di sezione nell\'HTML, nell\'ordine, con l\'obiettivo e le kcal dei pasti a destra', [na.sezioniN, na.sezioniDx], [['Il giorno', 'Oggi · 1 pasto', 'Coach · riequilibrio'], ['Obiettivo 2.300 kcal', '650 kcal', 'prossimo pasto']]);
-      atteso('giro 2: la frase accanto all\'anello dice le mangiate, i pasti e il prossimo pasto; i macro solo «rimasti»', [na.riassunto, na.macroSub], ['Hai mangiato 650 kcal, un pasto.Prossimo: cena alle 20:00.', ['rimasti', 'rimasti', 'rimasti']]);
-      atteso('giro 2, oltre l\'obiettivo: la frase dice di quanto, i macro «oltre»', [no.riassunto, no.macroSub], ['Hai mangiato 3.100 kcal, un pasto: 800 oltre l\'obiettivo.Prossimo: cena alle 20:00.', ['oltre', 'oltre', 'oltre']]);
-      atteso('giro 2: la riga «PASTI · PACCHETTI · EXTRA» non si vede, il pasto è una riga alta almeno 44 px che apre la modifica', [na.timelineSub, na.vecchiaRiga, na.pasti.length, na.pasti.filter(x => x.h < 44)], ['none', false, 1, []]);
-      atteso('giro 2: nel Piano la riga «Giorno detox» accesa, alta almeno 44 px, con la leva nel colore della zona', [pd.detox && pd.detox.on, pd.detox && pd.detox.h >= 44, pd.detox && pd.detox.leva, pd.testiN], ['true', true, 'rgb(163, 95, 0)', []]);
-      for(const [nome, m] of [['dentro l\'obiettivo', na], ['oltre l\'obiettivo', no]]){
-        atteso(`Nutrition, ${nome}: ogni testo della testata e dei gruppi almeno 4,5:1`, m.testiN, []);
+      atteso('Nutrition spenta: la testata, la card del pasto e il riassunto di prima', [ns.vecchiaTesta, ns.nTesta, ns.header !== 'none', ns.vecchiaRiga, ns.riassunto], [true, null, true, true, '650 consumate · su 2.300 obiettivo']);
+      atteso('Nutrition accesa: la sua testata al posto dell\'intestazione dell\'app, con le quattro schede', [!!na.nTesta, na.header, na.vecchiaTesta, na.linguetteTesta], [true, 'none', false, ['Oggi', 'Integratori', 'Analisi', 'Piano']]);
+      atteso('nella testata niente fuoco, peso, ⚙, Esci', [na.chipTesta, no.chipTesta, bo.chipTesta], [0, 0, 0]);
+      atteso('un cerchio solo: le kcal che restano, o quelle oltre l\'obiettivo', [na.cerchio.length, /1\.650/.test(na.cerchio[0]), no.cerchio.length, /800/.test(no.cerchio[0]) && /oltre/.test(no.cerchio[0]), no.oltre], [1, true, 1, true, [true, true, true]]);
+      atteso('il pasto è una riga alta almeno 44 px che apre la modifica', [na.vecchiaRiga, na.pasti.length, na.pasti.filter(x => x.h < 44)], [false, 1, []]);
+      atteso('nel Piano la leva «Giorno detox» accesa, alta almeno 44 px', [pd.detox && pd.detox.on, pd.detox && pd.detox.h >= 44], ['true', true]);
+      for(const [nome, m] of [['dentro l\'obiettivo', na], ['oltre l\'obiettivo', no], ['Integratori', bo], ['Piano', pd]]){
+        atteso(`Nutrition, ${nome}: ogni testo almeno 4,5:1`, m.testiN, []);
         atteso(`Nutrition, ${nome}: ogni tasto alto almeno 44 px (${m.nTastiN} tasti)`, m.tastiN, []);
       }
-      atteso('Nutrition oltre l\'obiettivo: il numero delle kcal nel colore «oltre», leggibile', [no.oltre && no.oltre.over, no.oltre && no.oltre.c >= 4.5], [true, true]);
-      atteso('dopo il tab Oggi, in Integratori l\'intestazione dell\'app è nascosta perché c\'è la sua testata', [bo.header, bo.nTesta], ['none', 'rgb(163, 95, 0)']);
-      atteso('con una seduta aperta, in Integratori si vede la testata di Nutrition, non quella della seduta', [bs.header, bs.nTesta], ['none', 'rgb(163, 95, 0)']);
+      atteso('dopo il tab Oggi, e con una seduta aperta, in Integratori c\'è la testata di Nutrition', [bo.header, !!bo.nTesta, bs.header, !!bs.nTesta], ['none', true, 'none', true]);
     }
     if(process.env.FOTO){
       fs.mkdirSync(process.env.FOTO, { recursive:true });
@@ -578,13 +569,13 @@ header`);
     W.close();
   }
   const MISURA_R = MISURA_T.replace("const r={header", `const r={pag:(document.querySelector('.page.active')||{}).id,
-zTesta:g('.page.active .n5-testa, .page.active .t5-pagina','backgroundColor'),
-on:(document.querySelector('.page.active .t5-seg button.on')||{}).textContent,
+zTesta:g('.page.active .t5-pagina','backgroundColor')||(document.querySelector('.page.active .ns-testa')?'verde unico':null),
+on:(document.querySelector('.page.active :is(.t5-seg,.ns-schede) button.on')||{}).textContent,
 vecchia:!!document.querySelector('.page.active :is(.oggi-v3-header,.nutrition-subnav)'),
-chipTesta:document.querySelectorAll('.page.active :is(.n5-testa,.t5-testa) :is(.t5-chip,.t5-tondo,.t5-dx,[onclick^="openSettingsModal"],[onclick^="openWeighInSheet"],[onclick^="logout"])').length,
-detox:!!document.querySelector('.page.active .n5-detox-riga'),
+chipTesta:document.querySelectorAll('.page.active :is(.ns-testa,.t5-testa) :is(.t5-chip,.t5-tondo,.t5-dx,[onclick^="openSettingsModal"],[onclick^="openWeighInSheet"],[onclick^="logout"])').length,
+detox:!!document.querySelector('.page.active .ns-leva'),
 testiR:testi('.page.active').filter(x=>x.c<4.5),
-tastiR:alti('.page.active button').filter(x=>x.h<44),nTastiR:alti('.page.active button').length,
+tastiR:alti('.page.active button:not([tabindex="-1"])').filter(x=>x.h<44),nTastiR:alti('.page.active button:not([tabindex="-1"])').length,
 header`);
   for(const [n, h] of Object.entries(pagR)){
     fs.writeFileSync(path.join(radiceR, n + '.html'), h.replace('</body>', MISURA_R + '</body>'));
@@ -593,7 +584,7 @@ header`);
   const misuraR = async (n) => { const m = (await chromeT(['--window-size=390,1700', '--dump-dom', 'file://' + path.join(radiceR, n + '.html')])).match(/data-misura="([^"]*)"/);
     return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')) : null; };
   try {
-    const attese = { integratori:['rgb(163, 95, 0)', 'Integratori'], analisi:['rgb(163, 95, 0)', 'Analisi'], piano:['rgb(163, 95, 0)', 'Piano'],
+    const attese = { integratori:['verde unico', 'Integratori'], analisi:['verde unico', 'Analisi'], piano:['verde unico', 'Piano'],
       training_piano:['rgb(46, 109, 164)', 'Programma'], training_progressione:['rgb(46, 109, 164)', 'Progressione'] };
     for(const [n, [colore, scheda]] of Object.entries(attese)){
       const sp = await misuraR('spenta_' + n), m = await misuraR(n);

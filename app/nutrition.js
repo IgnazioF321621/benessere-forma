@@ -953,20 +953,6 @@ window.openLogFromPlanned = function(idx){
 // OGGI V3 hero (15 maggio 2026): donut grande Syne + status zona pill separato + 3 macro card.
 // Logica residua kcal/macro PRESERVATA (kcalRimaste/macroRimasti/isOverTarget/OVER_COLOR).
 // Stato kcal in negativo: numero "−180" prefisso, rosso terracotta #B84C2A.
-// Giro 2 di Nutrition (schizzo approvato da Ignazio il 31/10/2026), solo con html.v5: accanto all'anello la frase dice quante
-// kcal si sono mangiate e in quanti pasti (il cerchio dice le rimaste, il titolo l'obiettivo: ogni numero una volta) e, oggi, il
-// prossimo pasto con la sua ora (ST.nextSlot, lo stesso del riquadro del coach).
-function _riassuntoGiornoV5(cons, target, overKcal, remKcal){
-  const giorno = getDay(ST.activeDay), nPasti = (giorno.meals || []).length;
-  const pasti = nPasti === 0 ? 'nessun pasto' : (nPasti === 1 ? 'un pasto' : `${nPasti} pasti`);
-  const mangiate = cons.kcal > 0 ? `Hai mangiato <b>${fmtNum(cons.kcal)} kcal</b>, ${pasti}${overKcal ? `: ${fmtNum(Math.abs(remKcal))} oltre l'obiettivo` : ''}.` : 'Non hai ancora registrato niente.';
-  let prossimo = '';
-  if(ST.activeDay === todayKey()){
-    const slot = MEAL_SLOTS.find(s => s.id === ST.nextSlot);
-    if(slot && slot.id !== 'extra') prossimo = `<br>Prossimo: ${slot.label.toLowerCase()}${ST.nextSlotIsTomorrow ? ' di domani' : (slot.time ? ' alle ' + slot.time : '')}.`;
-  }
-  return mangiate + prossimo;
-}
 function heroCard(cons) {
   const target = ST.TARGET || {kcal:2000, protein:150, carbs:200, fat:67};
   // ── Calcoli kcal residue ──────────────────────────────────
@@ -999,8 +985,7 @@ function heroCard(cons) {
   const heroOverCls = overKcal ? 'over' : '';
   const heroLabel   = overKcal ? 'KCAL OLTRE'
     : (remKcal === 0 && cons.kcal > 0 ? 'TARGET RAGGIUNTO' : 'KCAL RIMASTE');
-  const heroSummary = document.documentElement.classList.contains('v5') ? _riassuntoGiornoV5(cons, target, overKcal, remKcal)
-    : `${fmtNum(Math.max(0, cons.kcal))} consumate · su ${fmtNum(target.kcal)} obiettivo`;
+  const heroSummary = `${fmtNum(Math.max(0, cons.kcal))} consumate · su ${fmtNum(target.kcal)} obiettivo`;
 
   // ── Status Zona pill ──────────────────────────────────────
   const tPC = target.pCarbo || 40, tPP = target.pProt || 30, tPF = target.pFat || 30;
@@ -1045,8 +1030,7 @@ function heroCard(cons) {
         const valStr  = over ? `+${fmtNum(Math.abs(rem))}` : fmtNum(rem);
         const valCol  = over ? OVER_COLOR : 'var(--t1)';
         const fillCol = over ? OVER_COLOR : m.color;
-        // giro 2 (31 ottobre 2026), a veste accesa un numero per cosa: solo «rimasti» o «oltre», senza «70/219 g»
-        const subStr  = document.documentElement.classList.contains('v5') ? (over ? 'oltre' : 'rimasti') : over
+        const subStr  = over
           ? `oltre · +${fmtNum(Math.abs(rem))}/${fmtNum(m.target)}g`
           : `rimasti · ${fmtNum(Math.max(0, m.value))}/${fmtNum(m.target)}g`;
         return `<div class="oggi-v3-macro-card">
@@ -1203,18 +1187,12 @@ function mealCardHTML(m){
         </div>` : ''}
     </div>` : '';
 
-  // Giro 2 di Nutrition (31 ottobre 2026), solo con html.v5 e fuori dalla modifica: il pasto è una riga (nome, cosa c'è, kcal),
-  // il tocco apre la modifica (smartOpenEdit), dove restano gli ingredienti, «Modifica» e il cestino; «Pasto intero, senza
-  // ingredienti» solo quando è così. In modifica la card è quella di sempre.
-  const rigaV5 = document.documentElement.classList.contains('v5') && !inModifica;
-  const sottoV5 = items.length === 0 ? 'Pasto intero, senza ingredienti' : (m.description ? esc(m.description) : (items.length === 1 ? '1 ingrediente' : `${items.length} ingredienti`));
-  const headerV5 = `<button class="n5-pasto" onclick="smartOpenEdit('${ST.activeDay}','${mealId}')"><span class="n5-pasto-testo"><b>${slotInfo.label}</b><small>${sottoV5}</small></span><span class="n5-pasto-kcal">${m.kcal}<small>kcal</small></span><span class="n5-pasto-chev" aria-hidden="true">›</span></button>`;
   const inner = `<div class="meal-card-v2" style="display:block;padding:0;">
     <div style="display:flex;">
       <div class="slot-bar" style="background:${ss.color};width:3px;align-self:stretch;flex-shrink:0;border-radius:2px 0 0 2px;"></div>
       <div style="flex:1;min-width:0;">
-        ${rigaV5 ? headerV5 : headerCollapsed}
-        ${rigaV5 ? '' : bodyExpanded}
+        ${headerCollapsed}
+        ${bodyExpanded}
       </div>
     </div>
   </div>`;
@@ -2090,18 +2068,32 @@ function renderRegistraPasto() {
   `;
 }
 
-// La testata di Nutrition nella veste nuova (Giro 1): la data, il titolo, quello che la pagina mette in testata (`dentro`: in Oggi
-// il giorno con le frecce e l'ora) e le quattro schede. Giro 2 (31 ottobre 2026, scelte di Ignazio): via fuoco, peso, ⚙ ed Esci
-// (stanno in Home e nelle Impostazioni) e «Giorno detox» non sta più qui ma nel tab Piano (_detoxRigaV5).
-function _testaNutritionV5(attiva, sopra, dentro){
-  const labels = { oggi:'Oggi', integratori:'Integratori', analisi:'Analisi', piano:'Piano' };
-  return `
-    <div class="n5-testa">
-      <div class="t5-su"><span class="n5-sopra">${sopra}</span></div>
-      <h1 class="t5-titolo">Nutrition</h1>
-      ${dentro || ''}
-      <nav class="t5-seg">${Object.keys(labels).map(id => `<button class="${id === attiva ? 'on' : ''}" onclick="showPage('${id}')">${labels[id]}</button>`).join('')}</nav>
+// La domanda prima di togliere un extra dal giorno (tocco sulla sua riga)
+function _extraEliminaHTML(){
+  const c = ST.pkgExtraDeleteConfirm;
+  if(!c) return '';
+  return `<div class="info-modal-overlay" style="z-index:1600;" onclick="if(event.target===this)cancelDeleteExtraFromTimeline()">
+      <div class="info-modal">
+        <h3 style="margin:0 0 10px;font-family:'Syne',sans-serif;font-size:17px;color:var(--t1);">Eliminare la registrazione extra?</h3>
+        <p style="font-family:'Syne',sans-serif;font-size:14px;color:var(--t2);line-height:1.5;margin:0 0 18px;">
+          ${esc(c.name)} verrà rimosso dal diario di oggi.<br><br>
+          <span style="font-size:12px;color:var(--t3);">L'operazione è definitiva.</span>
+        </p>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost" style="flex:1;" onclick="cancelDeleteExtraFromTimeline()">Annulla</button>
+          <button class="btn" style="flex:1;background:#C44434;color:#fff;border:none;" onclick="doDeleteExtraFromTimeline()">Elimina</button>
+        </div>
+      </div>
     </div>`;
+}
+// Il form del pasto con fascia e orario attorno (Smart Ingredient): lo stesso nelle due vesti
+function _moduloPastoHTML(){
+  return `<div style="margin:14px 0;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><input type="time" id="log-time" value="${ST.logTime||new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}" style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--t1);background:var(--b2);border:1px solid var(--b1);border-radius:6px;padding:4px 6px;width:90px;" onchange="ST.logTime=this.value"/></div><button onclick="ST.logOpen=false;ST.smartForm={items:[],freeText:'',notes:'',analyzing:false,editingMealId:null,editingSlot:null,editingTime:null,editingDescription:''};renderOggi();" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--t3);line-height:1;">×</button></div><div class="slot-tabs">${MEAL_SLOTS.slice(0,3).map(sl=>`<button class="slot-tab ${ST.logSlot===sl.id?'active':''}" onclick="setLogSlot('${sl.id}')"><span class="slot-icon">${sl.icon}</span>${sl.label}</button>`).join('')}</div><div class="slot-tabs" style="grid-template-columns:repeat(3,1fr);">${MEAL_SLOTS.slice(3).map(sl=>`<button class="slot-tab ${ST.logSlot===sl.id?'active':''}" onclick="setLogSlot('${sl.id}')"><span class="slot-icon">${sl.icon}</span>${sl.label}</button>`).join('')}</div><div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin:8px 0 10px;">${MEAL_SLOTS.find(s=>s.id===ST.logSlot)?.time} · ${MEAL_SLOTS.find(s=>s.id===ST.logSlot)?.desc}</div>${renderRegistraPasto()}</div>`;
+}
+// Le pesate rapide servono al promemoria di Oggi e al Piano: se non ci sono ancora si leggono, e la scheda si ridisegna
+function _pesateSeMancano(pagina){
+  if(ST.weightLogs === null && ST.user && ST.user.id && ST.user.id !== 'test-user-001' && typeof loadWeightLogs === 'function')
+    loadWeightLogs().then(function() { if(ST.page === pagina) (pagina === 'oggi' ? renderOggi : renderPianoV4)(); });
 }
 
 function renderOggi(){
@@ -2134,15 +2126,19 @@ function renderOggi(){
   if ((perfect || (!isToday && qualifies)) && !day.giornoPerfetto) { day.giornoPerfetto = true; saveCache(); }
   const showPerfetto = perfect || !!day.giornoPerfetto;
 
+  // Con la veste accesa la scheda la disegna app/nutrition_scala.js («verde unico», 25 dicembre 2026); sotto resta quella di prima (?v5=0)
+  if(_nsVeste()){
+    _pesateSeMancano('oggi');
+    document.getElementById('page-oggi').innerHTML = nutritionOggiHTML(day, cons, primoGiorno, ST.logOpen ? _moduloPastoHTML() : '', showPerfetto);
+    return;
+  }
+
   const dayPct = Math.round(((nowH.getHours()*60 + nowH.getMinutes()) / 1440) * 100);
   const nowLabel = nowH.getHours().toString().padStart(2,'0')+':'+nowH.getMinutes().toString().padStart(2,'0');
   const timebar = isToday ? `<div style="margin:-4px 0 14px;opacity:0.5;"><div style="height:3px;border-radius:3px;background:var(--s3);position:relative;overflow:visible;"><div style="height:100%;border-radius:3px;width:${dayPct}%;background:var(--acc);transition:width .5s ease;position:relative;"><span style="position:absolute;right:-1px;top:-10px;font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--acc);font-weight:700;white-space:nowrap;">${nowLabel}</span></div></div></div>` : '';
-  // La veste nuova, Giro 1 di Nutrition (schizzo approvato da Ignazio il 29/10/2026): con html.v5 il giorno, «Giorno detox» e le schede
-  // stanno nella testata della zona (sotto, renderOggi la disegna al posto di v3Header); a veste spenta l'HTML è quello di prima.
-  const v5 = document.documentElement.classList.contains('v5');
   const navGiorno = `<div class="day-nav"><button class="btn btn-ghost btn-sm" onclick="navDay(-1)" ${(ST.activeDay<=primoGiorno&&ST.storicoCompleto)?'disabled':''}>‹</button><div><div class="day-date">${fmtDate(ST.activeDay)}</div>${isToday?'<div class="day-today">● OGGI</div>':''}</div><button class="btn btn-ghost btn-sm" onclick="navDay(1)" ${isToday?'disabled':''}>›</button></div>`;
   const detoxBtn = `<button class="btn btn-sm ${day.fasting?'btn-danger':'btn-ghost'}" onclick="toggleFasting()">${day.fasting?'⚡ Digiuno attivo':'Giorno Detox'}</button>`;
-  let html = v5 ? '' : `${navGiorno}
+  let html = `${navGiorno}
   ${timebar}<div style="display:flex;justify-content:flex-end;margin-bottom:12px;">${detoxBtn}</div>`;
 
   if(day.fasting){
@@ -2194,15 +2190,13 @@ function renderOggi(){
       </div>`;
     } else {
       // Form Smart Ingredient — chrome esterno (slot tabs + time + close) + smart form (logica invariata)
-      html += `<div style="margin:14px 0;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><input type="time" id="log-time" value="${ST.logTime||new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}" style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--t1);background:var(--b2);border:1px solid var(--b1);border-radius:6px;padding:4px 6px;width:90px;" onchange="ST.logTime=this.value"/></div><button onclick="ST.logOpen=false;ST.smartForm={items:[],freeText:'',notes:'',analyzing:false,editingMealId:null,editingSlot:null,editingTime:null,editingDescription:''};renderOggi();" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--t3);line-height:1;">×</button></div><div class="slot-tabs">${MEAL_SLOTS.slice(0,3).map(sl=>`<button class="slot-tab ${ST.logSlot===sl.id?'active':''}" onclick="setLogSlot('${sl.id}')"><span class="slot-icon">${sl.icon}</span>${sl.label}</button>`).join('')}</div><div class="slot-tabs" style="grid-template-columns:repeat(3,1fr);">${MEAL_SLOTS.slice(3).map(sl=>`<button class="slot-tab ${ST.logSlot===sl.id?'active':''}" onclick="setLogSlot('${sl.id}')"><span class="slot-icon">${sl.icon}</span>${sl.label}</button>`).join('')}</div><div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin:8px 0 10px;">${MEAL_SLOTS.find(s=>s.id===ST.logSlot)?.time} · ${MEAL_SLOTS.find(s=>s.id===ST.logSlot)?.desc}</div>${renderRegistraPasto()}</div>`;
+      html += _moduloPastoHTML();
     }
 
     // ── STEP D.2 (22 mag 2026): banner reminder pesata ──
     // Lazy-load ST.weightLogs se non ancora caricato (utente apre Oggi senza
     // essere passato da Piano V4). Al ritorno re-render per aggiornare il banner.
-    if(ST.weightLogs === null && ST.user && ST.user.id && ST.user.id !== 'test-user-001' && typeof loadWeightLogs === 'function') {
-      loadWeightLogs().then(function() { if(ST.page === 'oggi') renderOggi(); });
-    }
+    _pesateSeMancano('oggi');
     html += renderWeightReminderBannerOggi();
 
     // ── TIMELINE MISTA: pasti registrati + pianificati dal piano coach ──
@@ -2457,38 +2451,9 @@ function renderOggi(){
         return `<button class="oggi-v3-pill${id==='oggi'?' active':''}" onclick="showPage('${id}')">${labels[id]}</button>`;
       }).join('')}
     </div>`;
-  const testaV5 = _testaNutritionV5('oggi', dateEb, `
-      ${navGiorno}
-      ${timebar}`);
-  // i titoli di sezione fuori dai riquadri: «Il giorno» sopra l'anello (con l'obiettivo: un numero per cosa, giro 2), «Oggi · N pasti»
-  // con le kcal dei pasti sopra la timeline (il suo titolo dentro si nasconde)
-  if(v5){
-    html = html.replace('<div class="oggi-v3-hero-card">', `<h2 class="sez5"><span>Il giorno</span><span class="sez5-dx">Obiettivo ${fmtNum(ST.TARGET.kcal)} kcal</span></h2><div class="oggi-v3-hero-card">`);
-    const nPasti = meals.length, kcalPasti = meals.reduce((s, m) => s + (Number(m.kcal) || 0), 0);
-    const contoPasti = nPasti === 0 ? 'nessun pasto' : (nPasti === 1 ? '1 pasto' : `${nPasti} pasti`);
-    html = html.replace('<div class="oggi-v3-timeline-card">', `<h2 class="sez5"><span>${isToday ? 'Oggi' : 'Il giorno'} · ${contoPasti}</span>${nPasti ? `<span class="sez5-dx">${fmtNum(kcalPasti)} kcal</span>` : ''}</h2><div class="oggi-v3-timeline-card">`);
-    html = html.replace(/<div class="oggi-v3-coach-card">/, '<h2 class="sez5"><span>Coach · riequilibrio</span><span class="sez5-dx">prossimo pasto</span></h2><div class="oggi-v3-coach-card">');
-  }
+  html += _extraEliminaHTML();
 
-  // Integratori Step 2 (18 mag 2026): modal conferma elimina extra (tap su card extra timeline)
-  if(ST.pkgExtraDeleteConfirm) {
-    const c = ST.pkgExtraDeleteConfirm;
-    html += `<div class="info-modal-overlay" style="z-index:1600;" onclick="if(event.target===this)cancelDeleteExtraFromTimeline()">
-      <div class="info-modal">
-        <h3 style="margin:0 0 10px;font-family:'Syne',sans-serif;font-size:17px;color:var(--t1);">Eliminare la registrazione extra?</h3>
-        <p style="font-family:'Syne',sans-serif;font-size:14px;color:var(--t2);line-height:1.5;margin:0 0 18px;">
-          ${esc(c.name)} verrà rimosso dal diario di oggi.<br><br>
-          <span style="font-size:12px;color:var(--t3);">L'operazione è definitiva.</span>
-        </p>
-        <div style="display:flex;gap:10px;">
-          <button class="btn btn-ghost" style="flex:1;" onclick="cancelDeleteExtraFromTimeline()">Annulla</button>
-          <button class="btn" style="flex:1;background:#C44434;color:#fff;border:none;" onclick="doDeleteExtraFromTimeline()">Elimina</button>
-        </div>
-      </div>
-    </div>`;
-  }
-
-  document.getElementById('page-oggi').innerHTML = (v5 ? testaV5 : v3Header) + html + versionFooter();
+  document.getElementById('page-oggi').innerHTML = v3Header + html + versionFooter();
   const ta = document.getElementById('log-text');
   if(ta){ ta.value = ST.logText; ta.addEventListener('input', e => { ST.logText = e.target.value; }); }
 }
@@ -2517,6 +2482,7 @@ function _extraSupps(){
 }
 
 function renderIntegratori(){
+  if(_nsVeste()){ document.getElementById('page-integratori').innerHTML = nutritionIntegratoriHTML(ST.packages || [], _extraSupps()); return; }
   // ── Header v3 (accent bar + eyebrow + title + avatar) ──
   const profile  = ST.profile || {};
   const fname    = String(profile.first_name || '').trim();
@@ -2542,10 +2508,6 @@ function renderIntegratori(){
       }).join('')}
     </div>
     <div class="int-v3-scope-note">GESTORE PACCHETTI E EXTRA · LA REGISTRAZIONE VIVE IN OGGI</div>`;
-  // veste nuova: la testata della zona al posto di quella di prima (la nota resta, sotto)
-  const testa = document.documentElement.classList.contains('v5')
-    ? _testaNutritionV5('integratori', dateEb) + '<div class="int-v3-scope-note">GESTORE PACCHETTI E EXTRA · LA REGISTRAZIONE VIVE IN OGGI</div>'
-    : v3Header;
 
   // ── Sezione "I miei pacchetti" ──
   const pkgs = ST.packages || [];
@@ -2651,7 +2613,7 @@ function renderIntegratori(){
   </button>`;
   extrasHTML += `</section>`;
 
-  document.getElementById('page-integratori').innerHTML = testa + pkgsHTML + extrasHTML + versionFooter();
+  document.getElementById('page-integratori').innerHTML = v3Header + pkgsHTML + extrasHTML + versionFooter();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -2993,6 +2955,7 @@ function _analisiRenderMacroBars(agg, target) {
 // ── RENDER: shell + window switch (chiamata 1 volta da showPage) ──
 function renderAnalisiShell() {
   if(!ST.analisi) ST.analisi = { window: 'SETTIMANA', dateOffset: 0 };
+  if(_nsVeste()){ document.getElementById('page-analisi').innerHTML = nutritionAnalisiGuscio(ST.analisi.window); return; }
   const profile  = ST.profile || {};
   const fname    = String(profile.first_name || '').trim();
   const lname    = String(profile.last_name  || '').trim();
@@ -3021,8 +2984,7 @@ function renderAnalisiShell() {
     `<button class="analisi-v3-window-pill${ST.analisi.window===w?' active':''}" onclick="setAnalisiWindow('${w}')">${winLabels[w].toUpperCase()}</button>`
   ).join('')}</div>`;
 
-  const testa = document.documentElement.classList.contains('v5') ? _testaNutritionV5('analisi', dateEb) : v3Header;   // veste nuova
-  document.getElementById('page-analisi').innerHTML = testa + winBar + `<div id="analisi-content"></div>` + versionFooter();
+  document.getElementById('page-analisi').innerHTML = v3Header + winBar + `<div id="analisi-content"></div>` + versionFooter();
 }
 
 // ── RENDER: contenuto dinamico (cambia su switch finestra e nav date) ──
@@ -3048,6 +3010,11 @@ function renderAnalisiContent(senzaAttesa) {
     }
   }
   const days = _analisiCollectDays(start, end);
+  if(_nsVeste()){
+    const p = _analisiGetWindowRange(window, offset - 1), box = document.getElementById('analisi-content');
+    if(box) box.innerHTML = nutritionAnalisiHTML(days, _analisiAggregate(_analisiCollectDays(p.start, p.end)), window, offset, start, end);
+    return;
+  }
   const agg = _analisiAggregate(days);
   const todayKey_ = todayKey();
 
@@ -5961,10 +5928,7 @@ function renderPianoV4() {
   // Step D.1 (22 mag): la card legge ORA come prima fonte ST.weightLogs (Livello 1
   // pesate flessibili Piano V4). Se non ancora caricato → fire-and-forget load + refresh.
   // Fallback: getLatestBodyData (body_logs+body_measurements) → profile.weight_kg.
-  if(ST.weightLogs === null && ST.user && ST.user.id && ST.user.id !== 'test-user-001') {
-    // Carica in background — al ritorno, se siamo ancora su Piano, re-render.
-    loadWeightLogs().then(function() { if(ST.page === 'piano') renderPianoV4(); });
-  }
+  _pesateSeMancano('piano');
   let weightRaw = null;
   const wl0 = (ST.weightLogs && ST.weightLogs.length > 0) ? ST.weightLogs[0] : null;
   if(wl0 && wl0.weight_kg != null) weightRaw = wl0.weight_kg;
@@ -6065,21 +6029,15 @@ function renderPianoV4() {
       </div>
     </div>`;
 
-  const testa = document.documentElement.classList.contains('v5') ? _testaNutritionV5('piano', dateEb) : v3Header;   // veste nuova
-  const detox = document.documentElement.classList.contains('v5') ? _detoxRigaV5() : '';   // giro 2: «Giorno detox» sta qui
-  document.getElementById('page-piano').innerHTML = testa + detox + weekNav + statusCard + daysHTML + memoryCard + weightCard + profileCard + versionFooter();
+  if(_nsVeste()){
+    const entry = _pianoV4GetCachedPlanWeek(_pianoV4WeekStartIsoForOffset(offset));
+    document.getElementById('page-piano').innerHTML = nutritionPianoHTML({ offset, inizio: weekStart, giorni: days.map((d, i) => ({ ...d, pasti: _pianoV4GetRealMealsForDay(offset, i + 1) })), pronti: realDaysCount,
+      haPiano: hasRealPlan, legge: !!entry && entry.state === 'loading', richiesta, obiettivo: objFirst ? objLabel : '', kcal: tgt.kcal > 0 ? kcalLabel : '', macro: pctC == null ? null : [pctC, pctP, pctF], pesoOgni: trackLabel });
+    return;
+  }
+  document.getElementById('page-piano').innerHTML = v3Header + weekNav + statusCard + daysHTML + memoryCard + weightCard + profileCard + versionFooter();
 }
-// Giro 2 di Nutrition (31 ottobre 2026, scelta di Ignazio), solo con html.v5: «Giorno detox» esce dalla testata di Oggi, dove si
-// usava di rado, ed è una riga del tab Piano con un interruttore disegnato (le caselle native sono invisibili nell'app): vale per
-// oggi, come il tasto di prima valeva per il giorno aperto, e scrive la stessa riga (dbToggleFasting). A veste spenta il tasto
-// «Giorno Detox» resta in cima a Oggi.
-function _detoxRigaV5(){
-  const on = !!getDay(todayKey()).fasting;
-  return `<div class="n5-gruppo"><button type="button" class="n5-detox-riga" role="switch" aria-checked="${on}" onclick="toggleDetoxOggi()">
-      <span class="n5-detox-testo"><b>Giorno detox</b><small>${on ? 'Oggi digiuno: acqua, tè e caffè senza zucchero' : 'Oggi niente pasti, solo acqua, tè e caffè'}</small></span>
-      <span class="n5-leva" aria-hidden="true"><i></i></span>
-    </button></div>`;
-}
+// «Giorno detox» del tab Piano: vale per oggi e scrive la stessa riga del tasto di Oggi (dbToggleFasting)
 async function toggleDetoxOggi(){
   const k = todayKey(), d = getDay(k);
   d.fasting = !d.fasting;
@@ -6160,6 +6118,7 @@ function openSuppSheet() {
 }
 function closeSuppSheet() {
   document.getElementById('supp-sheet').style.display = 'none';
+  if (ST.page === 'integratori') renderIntegratori();   // il cerchio dei presi di oggi
 }
 // I gruppi del foglio: i pacchetti in ordine di orario, ognuno coi prodotti attivi (`supps`) e, in coda, i sospesi (`sospesi`, in grigio
 // con «Riattiva»); poi «Altri integratori» per chi è fuori da ogni pacchetto
