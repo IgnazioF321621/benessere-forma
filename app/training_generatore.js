@@ -4252,7 +4252,9 @@ Scrivi SOLO la nota, niente altro.`;
   }
 }
 
-async function _trainGenSaveToDB(userId, scheda) {
+async function _trainGenSaveToDB(userId, scheda, opts) {
+  // opts.spenta (Training 570): la scheda si salva spenta, quella di adesso resta attiva e nessun avviso parte.
+  const spenta = !!(opts && opts.spenta);
   // Salvataggio in tabella `schede_utente` (Supabase).
   //
   // ORDINE OPERAZIONI (concordato con utente, sfrutta muro DB):
@@ -4302,7 +4304,7 @@ async function _trainGenSaveToDB(userId, scheda) {
   const isFirstSchema = (bloccoN === 1);
 
   // Step 1: deactivate previous active (best-effort)
-  try {
+  if (!spenta) try {
     const { error: updErr } = await supa
       .from('schede_utente')
       .update({ attiva: false })
@@ -4330,7 +4332,7 @@ async function _trainGenSaveToDB(userId, scheda) {
       user_id: userId,
       blocco_n: bloccoN,
       scheda: schedaClean,
-      attiva: true,
+      attiva: !spenta,
     };
     const { data, error: insErr } = await supa
       .from('schede_utente')
@@ -4358,7 +4360,7 @@ async function _trainGenSaveToDB(userId, scheda) {
     const successMsg = isFirstSchema
       ? COACH_NAME + ' ha preparato la tua prima scheda di allenamento'
       : COACH_NAME + ' ha preparato la tua nuova scheda di allenamento';
-    try { showToast(successMsg, '🏋️', 5500); } catch(_) {}
+    if (!spenta) try { showToast(successMsg, '🏋️', 5500); } catch(_) {}
     return { ok: true, id: data && data.id, blocco_n: data && data.blocco_n };
 
   } catch (e) {

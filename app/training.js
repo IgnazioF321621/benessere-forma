@@ -7749,9 +7749,95 @@ function _nomeBlocco(inizioISO){
   return a === b ? `Blocco di ${a}` : `Blocco ${a}–${b}`;
 }
 
+// ── Il blocco accettato che parte più avanti (Training 570, 25 dicembre 2026) ──
+// «Accetto» faceva partire il blocco il giorno stesso, anche a metà della settimana di scarico. Ora la partenza è una
+// data: profiles.blocco_prossimo = { scheda_id, parte_il }. La scheda nuova sta in schede_utente spenta; quella di
+// adesso resta attiva fino a quel giorno, quando avviaBloccoProgrammato() fa il cambio al primo avvio o rientro.
+function bloccoProgrammato(){
+  const b = ST.profile && ST.profile.blocco_prossimo;
+  return (b && b.scheda_id && /^\d{4}-\d{2}-\d{2}$/.test(b.parte_il || '')) ? b : null;
+}
+function _lunediDopo(giornoISO){
+  const d = new Date(giornoISO + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7));
+  return d.toISOString().slice(0, 10);
+}
+function _giornoPartenza(d){ return new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' }); }
+// La data che l'anteprima propone: il lunedì dopo. Oggi solo se è lunedì e lo scarico è finito, o al rientro da uno stop lungo.
+function _partenzaProposta(){
+  const oggi = todayKey();
+  if(_pausaLungaAppenaFinita()) return oggi;
+  let scarico = false; try { scarico = getCycleWeekInfo().isScarico; } catch(e){}
+  const lunedi = new Date(oggi + 'T12:00:00Z').getUTCDay() === 1;
+  return (lunedi && !scarico) ? oggi : _lunediDopo(oggi);
+}
+// Accende la scheda programmata se il suo giorno è arrivato. Si chiama col profilo appena letto; mai durante un
+// allenamento. Se un passo non riesce blocco_prossimo resta, e il prossimo avvio riprova da capo (ogni passo si può ripetere).
+let _bloccoInAvvio = false;
+async function avviaBloccoProgrammato(){
+  const b = bloccoProgrammato();
+  if(!b || b.parte_il > todayKey() || ST.trainSession || _bloccoInAvvio || !ST.user || ST.user.id === 'test-user-001') return false;
+  _bloccoInAvvio = true;
+  try {
+    const uid = ST.user.id;
+    const c = await dbq('cercare il blocco nuovo', supa.from('schede_utente').select('id').eq('id', b.scheda_id).eq('user_id', uid).maybeSingle(), { silenzioso:true });
+    if(c.error) return false;
+    if(!c.data){   // la scheda non c'è più: si toglie l'appuntamento e resta quella di adesso
+      const t = await dbq('togliere la partenza del blocco', supa.from('profiles').update({ blocco_prossimo: null }).eq('id', uid), { silenzioso:true });
+      if(!t.error) ST.profile.blocco_prossimo = null;
+      return false;
+    }
+    const prevId = ST.schedaAttiva && ST.schedaAttiva.id;
+    const off = await dbq('chiudere il blocco di prima', supa.from('schede_utente').update({ attiva:false }).eq('user_id', uid).eq('attiva', true).neq('id', b.scheda_id), { silenzioso:true });
+    if(off.error) return false;
+    const on = await dbq('far partire il blocco nuovo', supa.from('schede_utente').update({ attiva:true }).eq('id', b.scheda_id).eq('user_id', uid));
+    if(on.error){
+      if(prevId && prevId !== b.scheda_id) await dbq('riaccendere la scheda di prima', supa.from('schede_utente').update({ attiva:true }).eq('id', prevId).eq('user_id', uid), { silenzioso:true });
+      return false;
+    }
+    const valori = { train_start_date: b.parte_il, blocco_prossimo: null };
+    const up = await dbq('segnare l\'inizio del blocco nuovo', supa.from('profiles').update(valori).eq('id', uid));
+    if(up.error) return false;
+    Object.assign(ST.profile, valori);
+    ST.bloccoNuovo = null;
+    await _ricaricaBlocco();
+    showToast(`${_nomeBlocco(b.parte_il)}: si parte da Upper A, settimana 1`, '🏋️', 5500);
+    return true;
+  } finally { _bloccoInAvvio = false; }
+}
+async function _ricaricaBlocco(){
+  ST.exAliasByNorm = null; ST.lastLoggedSets = {};
+  await loadActiveScheda();
+  await loadTrainingAllCompleted({ skipRender: true });
+  loadSessionLastCompletion({ skipRender: true });
+  loadTrainingHomeData();
+  try { saveCache(); } catch(e){}
+  if(ST.page === 'training' && !ST.trainSession) renderTraining();
+  else if(ST.page === 'home') renderHome();
+}
+// «Annulla» sulla card: la scheda di adesso continua, quella nuova resta salvata ma non parte.
+async function annullaBloccoProgrammato(){
+  const b = bloccoProgrammato();
+  if(!b) return;
+  if(!await chiediConferma('Il blocco nuovo non parte più. Resti sulla scheda di adesso e puoi rifare l\'anteprima quando vuoi.', { titolo:'Annullo la partenza?', ok:'Annulla la partenza', annulla:'Lascia com\'è' })) return;
+  const r = await dbq('annullare la partenza del blocco', supa.from('profiles').update({ blocco_prossimo: null }).eq('id', ST.user.id));
+  if(r.error) return;
+  ST.profile.blocco_prossimo = null;
+  try { saveCache(); } catch(e){}
+  renderTraining();
+}
+
 // La card compare a fine blocco: in settimana di scarico, oppure da 35 giorni dall'inizio.
 function _renderBloccoNuovoCard(isScarico){
   if(!ST.schedaAttiva || !ST.schedaAttiva.scheda) return '';
+  const prog = bloccoProgrammato();
+  if(prog) return `
+      <div id="blocco-programmato-card" style="background:var(--s1,#fff);border:1px solid var(--s2);border-left:3px solid var(--acc);border-radius:var(--r-md,12px);padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+        <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);color:var(--t3);letter-spacing:.08em;margin-bottom:4px;">PROGRAMMA NUOVO PRONTO</div>
+        <div style="font-size:16px;font-weight:800;font-family:var(--font-sans);color:var(--t1);margin-bottom:6px;">Parte ${esc(_giornoPartenza(prog.parte_il))}</div>
+        <div style="font-size:13px;color:var(--t2);font-family:var(--font-sans);line-height:1.45;margin-bottom:12px;">Fino ad allora resti sulla scheda di adesso${isScarico ? ' e finisci la settimana di scarico' : ''}. Quel giorno il ${esc(_nomeBlocco(prog.parte_il))} parte da solo, da Upper A.</div>
+        <button class="btn btn-sm" onclick="annullaBloccoProgrammato()" style="background:none;color:var(--acc);border:1px solid var(--s3);border-radius:10px;padding:10px 12px;font-family:var(--font-sans);font-weight:700;font-size:13px;cursor:pointer;">Annulla la partenza</button>
+      </div>`;
   const giorni = _giorniDaInizioBlocco();
   const dopoPausa = _pausaLungaAppenaFinita();
   if(!isScarico && !dopoPausa && !(giorni != null && giorni >= BLOCCO_GIORNI_AVVISO)) return '';
@@ -7827,7 +7913,10 @@ function renderBloccoNuovoSheet(){
   const bn = ST.bloccoNuovo;
   const existing = document.getElementById('blocco-nuovo-sheet');
   if(!bn){ if(existing) existing.remove(); return; }
-  const nomeBlocco = _nomeBlocco();
+  // La partenza proposta (Training 570) e l'altra scelta: se si propone lunedì, «oggi»; se si propone oggi, il lunedì dopo
+  const oggiBN = todayKey(), parteIl = _partenzaProposta(), altraData = parteIl === oggiBN ? _lunediDopo(oggiBN) : oggiBN;
+  const quandoBN = (d) => d === oggiBN ? 'oggi' : _giornoPartenza(d);
+  const nomeBlocco = _nomeBlocco(parteIl);
   const nomePrima = (ST.profile && ST.profile.train_start_date) ? _nomeBlocco(ST.profile.train_start_date) : '';
   let corpo;
   if(bn.loading){
@@ -7881,13 +7970,14 @@ function renderBloccoNuovoSheet(){
       </div>`).join('');
     corpo = `
       <div class="pianov4-weighin-body" style="max-height:60vh;overflow-y:auto;padding-top:10px;">
-        <p style="font-family:var(--font-sans);font-size:13px;color:var(--t2);margin:0 0 12px;line-height:1.45;">Se accetti: il ${nomeBlocco} parte da Upper A, il conteggio delle settimane riparte da 1 e la scheda di adesso${nomePrima ? ` (${nomePrima})` : ''} resta salvata.</p>
+        <p style="font-family:var(--font-sans);font-size:13px;color:var(--t2);margin:0 0 12px;line-height:1.45;">Se accetti: il ${nomeBlocco} parte <b>${esc(quandoBN(parteIl))}</b> da Upper A, dalla settimana 1.${parteIl === oggiBN ? '' : ' Fino ad allora continui con la scheda di adesso.'} La scheda di adesso${nomePrima ? ` (${nomePrima})` : ''} resta salvata.</p>
         <p class="bn-rampa" style="font-family:var(--font-sans);font-size:13px;color:var(--t2);margin:0 0 12px;line-height:1.45;">Si parte morbidi e si sale: RIR ${ZTQuadro.rirSettimana(1, 2)} la prima settimana, poi ${[2, 3, 4, 5].map(n => ZTQuadro.rirSettimana(n, 2)).join(' · ')}, e la sesta è lo scarico.</p>
         ${leggeraBN ? `<div class="bn-leggera" style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin:0 0 12px;">PRIMA SETTIMANA LEGGERA FINO AL ${esc(_pausaFmt(rl.finoA).toUpperCase())} · SERIE A ⅔, CARICO AL ${Math.round(ZTQuadro.RIENTRO.CARICO * 100)}%</div>` : ''}
         ${sedute}
       </div>
       <div class="pianov4-weighin-cta-wrap">
-        <button class="pianov4-weighin-cta" id="blocco-nuovo-accetto" onclick="accettaBloccoNuovo()" ${bn.saving ? 'disabled' : ''}>${bn.saving ? 'Salvo…' : `Accetto il ${nomeBlocco}`}</button>
+        <button class="pianov4-weighin-cta" id="blocco-nuovo-accetto" onclick="accettaBloccoNuovo('${parteIl}')" ${bn.saving ? 'disabled' : ''}>${bn.saving ? 'Salvo…' : `Accetto: parte ${esc(quandoBN(parteIl))}`}</button>
+        <button class="pianov4-weighin-freq-link" id="blocco-nuovo-altra-data" onclick="accettaBloccoNuovo('${altraData}')" ${bn.saving ? 'disabled' : ''}>Accetto, ma parte ${esc(quandoBN(altraData))}</button>
         <button class="pianov4-weighin-freq-link" onclick="closeBloccoNuovoSheet()">Non ora</button>
       </div>`;
     }
@@ -7933,7 +8023,8 @@ function closeBloccoNuovoSheet(){
 // «Accetto»: salva la scheda nuova (la vecchia si spegne ma resta), poi segna l'inizio del blocco
 // in train_start_date così il conteggio delle settimane riparte da 1. Se il salvataggio fallisce,
 // la scheda di prima viene riaccesa e niente cambia.
-async function accettaBloccoNuovo(){
+// parteIl (Training 570): 'YYYY-MM-DD'. Un giorno futuro salva la scheda spenta e la mette in blocco_prossimo; senza, oggi.
+async function accettaBloccoNuovo(parteIl){
   const bn = ST.bloccoNuovo;
   if(!bn || bn.loading || bn.saving || !bn.scheda || !ST.user || !ST.user.id) return;
   bn.saving = true; renderBloccoNuovoSheet();
@@ -7947,6 +8038,23 @@ async function accettaBloccoNuovo(){
       sessioniCount: (scheda.sessioni || []).length,
     });
   } catch(_){ scheda.reasoning = _TRAIN_GEN_FALLBACK_REASONING; }
+  if(parteIl && parteIl > todayKey()){
+    const s = await _trainGenSaveToDB(ST.user.id, scheda, { spenta: true });
+    const prossimo = (s && s.ok && s.id) ? { scheda_id: s.id, parte_il: parteIl } : null;
+    const pr = prossimo ? await dbq('programmare il blocco nuovo', supa.from('profiles').update({ blocco_prossimo: prossimo }).eq('id', ST.user.id)) : { error: true };
+    if(pr.error){
+      bn.saving = false; renderBloccoNuovoSheet();
+      showToast('Il blocco nuovo non è stato salvato: la scheda di adesso resta attiva', '⚠️', 5500);
+      return { ok: false, reason: (s && s.reason) || 'save-failed' };
+    }
+    ST.profile.blocco_prossimo = prossimo;
+    ST.bloccoNuovo = null;
+    const foglio = document.getElementById('blocco-nuovo-sheet'); if(foglio) foglio.remove();
+    try { saveCache(); } catch(e){}
+    renderTraining();
+    showToast(`Programma nuovo pronto: parte ${_giornoPartenza(parteIl)}`, '🏋️', 5500);
+    return { ...s, parte_il: parteIl };
+  }
   const r = await _trainGenSaveToDB(ST.user.id, scheda);
   if(!r || !r.ok){
     if(prevId){
@@ -7957,8 +8065,10 @@ async function accettaBloccoNuovo(){
     return { ok: false, reason: (r && r.reason) || 'save-failed' };
   }
   const oggi = todayKey();
-  const up = await dbq('segnare l\'inizio del blocco nuovo', supa.from('profiles').update({ train_start_date: oggi }).eq('id', ST.user.id));
-  if(!up.error && ST.profile) ST.profile.train_start_date = oggi;
+  // un blocco già programmato non deve più partire sopra questo
+  const valori = bloccoProgrammato() ? { train_start_date: oggi, blocco_prossimo: null } : { train_start_date: oggi };
+  const up = await dbq('segnare l\'inizio del blocco nuovo', supa.from('profiles').update(valori).eq('id', ST.user.id));
+  if(!up.error && ST.profile) Object.assign(ST.profile, valori);
   ST.bloccoNuovo = null;
   const el = document.getElementById('blocco-nuovo-sheet'); if(el) el.remove();
   ST.exAliasByNorm = null; ST.lastLoggedSets = {};

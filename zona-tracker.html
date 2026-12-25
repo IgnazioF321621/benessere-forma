@@ -2086,6 +2086,7 @@ async function loadAndStart() {
       _pianoV4MaybeAutoWelcome();         // E.2 trigger automatico (giorno+flag, ora neutralizzata)
       _trainGenMaybeForceFromUrl();       // 3.16 collaudo training ?schedaGen=1 / ?schedaDebug=1
     })();
+    avviaBloccoProgrammato();   // Training 570
     saveCache();
     ST.lastRefreshAt = Date.now();
   } else {
@@ -2157,6 +2158,7 @@ function _rinfrescoFinale(profRes) {
   if (profile) {
     ST.profile = profile;
     if (profileIsComplete(profile)) applyProfile(profile);
+    avviaBloccoProgrammato();   // Training 570: il blocco accettato per oggi (o per un giorno già passato) parte adesso
   }
   // Pesata automatica accesa: il peso può essere arrivato mentre l'app era chiusa
   if(ST.profile && ST.profile.pesata_token && ST.weightLogs) loadWeightLogs().then(() => { renderPage(ST.page); chiudiAvvisiRisolti(); }).catch(() => {});
