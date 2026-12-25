@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#F5F3EE"/>
 <title>Zona Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Archivo:wdth,wght@75..125,400..900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
 
 <!-- Installazione sul telefono (Fondamenta 190): manifest per Android e icona PNG per iPhone (iOS non legge le SVG in apple-touch-icon) -->
 <link rel="manifest" href="manifest.webmanifest"/>
@@ -1598,6 +1598,7 @@ function showClosedScreen() {
 <script src="app/body.js?v=20261225-1130"></script>
 <script src="app/nutrition.js?v=20261225-1130"></script>
 <script src="app/home.js?v=20261225-1130"></script>
+<script src="app/home_scala.js?v=20261225-1130"></script>
 <script src="app/training_generatore.js?v=20261225-1130"></script>
 <script src="app/training.js?v=20261225-1130"></script>
 <script src="app/pirsi.js?v=20261225-1130"></script>
@@ -2319,6 +2320,7 @@ function showPage(id){
   const bottomBtns=document.querySelectorAll('#bottom-nav .nav-btn');
   if(bottomBtns[idx]) bottomBtns[idx].classList.add('active');
   renderPage(id);
+  if(id !== 'home') coloreFascia();
   if(id !== 'home') ST.homeView = null;   // il quadro settimanale si chiude uscendo dalla Home
   if(id==='home'){ loadTrainingHomeData(); loadBodyLogs(); if(hasTraining()) loadTrainingAllCompleted(); loadWeeklyPicture(wpMonday(), { force:true }).then(_wpRerenderIfOpen); Promise.resolve(weeklyPicturesBackfill()).then(ensureCoachProposals); }
   if(id==='body') loadBodyLogs();

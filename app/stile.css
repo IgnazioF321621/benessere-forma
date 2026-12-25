@@ -38,7 +38,16 @@ body{color:var(--t1);font-family:var(--font-sans);-webkit-font-smoothing:antiali
   --z-home-scuro:#1F5C53;--z-nutrition-scuro:#7A4000;--z-training-scuro:#1F4F7A;--z-body-scuro:#4A3A78;
   /* Canali per le trasparenze: rgba(var(--acc-rgb),.25) */
   --nero-rgb:0,0,0;--bianco-rgb:255,255,255;--ombra-rgb:20,15,5;--t1-rgb:26,26,26;--bg-rgb:245,243,238;--acc-rgb:42,122,111;--err-rgb:184,76,42;--warn-rgb:196,136,10;--ambra-rgb:217,119,6;--arancio-rgb:255,165,0;--mod-nutrition-rgb:250,199,117;--saltato-rgb:139,111,111;--badge-testo-rgb:122,64,0;
+  /* La veste «verde unico» (25 dicembre 2026, scelta di Ignazio): un verde solo in tre sfumature, il corallo solo per ciò che conta adesso.
+     Qui la versione chiara; la scura è nel blocco @media qui sotto, con gli stessi nomi. Per ora le usa la Home (.hs) */
+  --h-bg:#F2F0E6;--h-s:#FFFFFF;--h-l:#CFCDBF;--h-t:#12302D;--h-t2:#4B625E;--h-vu:#E2E5DA;--h-solco:#E2E5DA;--h-ci:#45AB89;--h-tr:#7CC4A8;--h-co:#B0DAC8;--h-bordo:#2F8A6C;
+  --h-ora:#FF7759;--h-ora-2:#F2694A;--h-ora-testo:#B8361A;--h-ink:#0F2422;--h-ink-ora:#2A0B03;--h-testa:#1F5C53;
+  --font-casa:'Archivo','Helvetica Neue',Arial,sans-serif;
 }
+@media(prefers-color-scheme:dark){:root{
+  --h-bg:#0D2528;--h-s:#15363A;--h-l:#2C5256;--h-t:#F3F1E8;--h-t2:#A9C1BF;--h-vu:#15363A;--h-solco:#24494D;--h-ci:#D2F0E0;--h-tr:#7FCBB0;--h-co:#549F8A;--h-bordo:#7FCBB0;
+  --h-ora:#FF7759;--h-ora-2:#E8664B;--h-ora-testo:#FF8A70;--h-ink:#0F2422;--h-ink-ora:#2A0B03;--h-testa:#D2F0E0;
+}}
 
 ::-webkit-scrollbar{width:4px;}
 ::-webkit-scrollbar-track{background:var(--bg);}
@@ -3053,7 +3062,7 @@ html.v5 #page-training:has(.t5-pagina) :is([style*="255,255,255,.7)"],[style*="2
 html.v5 #page-training:has(.t5-pagina) span[style*="6FA99B;text-transform"]{color:var(--acc-scuro)!important;}
 html.v5 #page-training:has(.t5-pagina) button[onclick="markRestChosen();"]{background:var(--t2)!important;}
 /* ── La Home come i widget dell'iPhone (schizzo approvato da Ignazio il 29/10/2026, docs/prototipi/home_widget/) ──
-   L'HTML lo disegna home.js solo con html.v5 (_anelliV5, _barreSettimanaV5, _cerchiSettimanaV5, la riga del Body); qui l'aspetto. */
+   L'HTML lo disegna home.js solo con html.v5 (_barreSettimanaV5, _cerchiSettimanaV5); qui l'aspetto. */
 html.v5 .w5-card{background:var(--s1);border-radius:18px;padding:16px;}
 html.v5 :is(.w5-binario,.w5-arco){fill:none;}
 html.v5 .w5-arco{stroke-linecap:round;}
@@ -3061,24 +3070,10 @@ html.v5 .w5-binario.w5-kcal{stroke:var(--z-nutrition-velo);} html.v5 .w5-arco.w5
 html.v5 .w5-binario.w5-prot{stroke:var(--z-home-velo);} html.v5 .w5-arco.w5-prot{stroke:var(--z-home);}
 html.v5 .w5-binario.w5-serie{stroke:var(--z-training-velo);} html.v5 .w5-arco.w5-serie{stroke:var(--z-training);}
 html.v5 .w5-binario.w5-peso{stroke:var(--z-body-velo);} html.v5 .w5-arco.w5-peso{stroke:var(--z-body);}
-html.v5 .w5-binario.w5-riposo{stroke:var(--s3);} html.v5 .w5-arco.w5-riposo{stroke:var(--b2);stroke-linecap:butt;}
-/* gli anelli del giorno, i tre numeri accanto (ognuno apre la sua pagina) */
-html.v5 .w5-anelli{display:flex;align-items:center;gap:14px;}
-html.v5 .w5-anelli svg{width:132px;height:132px;flex-shrink:0;}
-html.v5 .w5-valori{flex:1;min-width:0;display:flex;flex-direction:column;}
-html.v5 .w5-valore{display:block;width:100%;min-height:44px;padding:3px 0;border:0;background:none;text-align:left;cursor:pointer;line-height:1.1;}
-html.v5 .w5-valore b{font-family:var(--font-mono);font-size:22px;font-weight:700;letter-spacing:-.5px;}
-html.v5 .w5-valore b small{font-size:13px;font-weight:600;}
-html.v5 .w5-valore span{display:block;margin-top:2px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);}
 html.v5 :is(.w5-num-kcal){color:var(--z-nutrition);}
 html.v5 :is(.w5-num-prot){color:var(--z-home);}
 html.v5 :is(.w5-num-serie){color:var(--z-training);}
 html.v5 :is(.w5-num-peso){color:var(--z-body);}
-html.v5 .w5-num-oltre{color:var(--over);}
-html.v5 .w5-card .home-v2-nutr-extra{margin-top:12px;padding-top:10px;border-top:1px solid var(--s3);}
-html.v5 .w5-card .home-v2-nutr-btn{min-height:44px;}
-html.v5 .w5-card .home-v2-nutr-eb{color:var(--t2);}
-html.v5 .w5-azione{border-top:1px solid var(--s3);font-weight:700;color:var(--z-body-scuro);}
 /* la settimana a barre: la fascia del giorno in obiettivo, il «!» sotto il 75%, la parola della media */
 html.v5 .w5-settimana{cursor:pointer;}
 html.v5 .w5-barre{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:112px;margin-top:18px;}
@@ -3098,14 +3093,6 @@ html.v5 .w5-cerchi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text
 html.v5 .w5-cerchio svg{display:block;width:68px;height:68px;margin:0 auto;}
 html.v5 .w5-cerchio b{display:block;margin-top:6px;font-family:var(--font-mono);font-size:17px;font-weight:700;}
 html.v5 .w5-cerchio span{display:block;margin-top:2px;font-family:var(--font-mono);font-size:10px;font-weight:600;line-height:1.3;color:var(--t2);}
-/* la riga del Body */
-html.v5 .w5-gruppo{background:var(--s1);border-radius:14px;overflow:hidden;}
-html.v5 .w5-riga{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:0;background:none;text-align:left;cursor:pointer;font-family:var(--font-sans);font-size:15px;color:var(--t1);}
-html.v5 .w5-riga-testo{flex:1;min-width:0;}
-html.v5 .w5-riga small{display:block;margin-top:2px;font-size:12px;color:var(--t2);}
-html.v5 .w5-riga-val{font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--z-body);text-align:right;}
-html.v5 .w5-riga-val small [style*="color:var(--t3)"]{color:var(--t2)!important;}
-html.v5 .w5-freccia{font-size:20px;color:var(--t2);}
 /* Accesso con password (Fondamenta 250) */
 .pw-form{display:flex;flex-direction:column;gap:10px;}
 .pw-campo{position:relative;}
@@ -3276,3 +3263,133 @@ html.v5 #page-body :is(.an-pan-sotto,.an-pan-num small,.an-val-nome small,.an-va
 .pump5-nome{font-family:var(--font-sans);font-size:15px;font-weight:800;color:var(--t1);}
 .pump5-chip{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--acc);background:var(--acc-lt);padding:2px 7px;border-radius:999px;white-space:nowrap;}
 .pump5-sotto{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--t3);text-transform:uppercase;}
+
+/* ── La Home «verde unico» (25 dicembre 2026; la disegna app/home_scala.js, classi hs-) ──
+   Il primo blocco rimappa i nomi di sempre su quelli della veste: le card riusate qui dentro (Come stai, Pirsi, barre, cerchi) prendono i
+   colori nuovi, chiari e scuri, senza riscriverle. È l'unico posto fuori da :root dove i nomi si ridefiniscono (lo controlla prova_stile.js):
+   una pagina che passa alla veste nuova aggiunge qui il suo contenitore. */
+html.v5 .hs,html.v5:has(#page-home.active .hs) #bottom-nav{
+  --bg:var(--h-bg);--s1:var(--h-s);--s2:var(--h-bg);--s3:var(--h-l);--b1:var(--h-l);--b2:var(--h-l);--carta:var(--h-s);--t1:var(--h-t);--t2:var(--h-t2);--t3:var(--h-t2);
+  --acc:var(--h-testa);--over:var(--h-ora-testo);--err:var(--h-ora-testo);--font-sans:var(--font-casa);--font-mono:var(--font-casa);
+  --z-home:var(--h-ci);--z-nutrition:var(--h-ci);--z-training:var(--h-tr);--z-body:var(--h-co);--z-home-velo:var(--h-solco);--z-nutrition-velo:var(--h-solco);--z-training-velo:var(--h-solco);--z-body-velo:var(--h-solco);
+  --z-home-scuro:var(--h-t);--z-nutrition-scuro:var(--h-t);--z-training-scuro:var(--h-t);--z-body-scuro:var(--h-t);
+}
+html.v5:has(#page-home.active .hs) :is(body,#app,#main){background:var(--h-bg);}
+html.v5:has(#page-home.active .hs) #bottom-nav{border-top-color:var(--h-l);border-radius:0;box-shadow:none;}
+html.v5:has(#page-home.active .hs) #bottom-nav .nav-btn.active .bn-pill{background:none;}
+html.v5:has(#page-home.active .hs) .segnala-bottone:not(.in-foglio){background:var(--h-s);border-color:var(--h-l);color:var(--h-t2);}
+html.v5 #page-home:has(.hs){padding:0;}
+html.v5 .hs{color-scheme:light dark;background:var(--h-bg);color:var(--h-t);font-family:var(--font-casa);font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums;padding:calc(env(safe-area-inset-top) + 16px) 18px 0;}
+html.v5 .hs :is(button){font-family:var(--font-casa);color:inherit;}
+html.v5 .hs button:focus-visible{outline:3px solid var(--h-t);outline-offset:2px;}
+html.v5 .hs .installa-hint{margin:0 0 14px;box-shadow:none;}
+html.v5 .hs-testa{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;color:var(--h-t2);font-weight:600;}
+html.v5 .hs-io{width:44px;height:44px;border:0;border-radius:50%;background:var(--h-s);color:var(--h-t);font-size:16px;font-weight:700;cursor:pointer;}
+html.v5 .hs-v [aria-hidden]{display:none;}
+/* i tre cerchi */
+html.v5 .hs-cerchi{position:relative;width:310px;height:300px;margin:-28px auto 6px;}
+html.v5 .hs-cerchi svg{position:absolute;inset:0;width:310px;height:300px;overflow:visible;}
+html.v5 .hs-vuoto{fill:var(--h-vu);}
+html.v5 .hs-bordo{fill:none;stroke-width:2.5;}
+html.v5 .hs-b-ci{stroke:var(--h-ci);} html.v5 .hs-b-tr{stroke:var(--h-tr);} html.v5 .hs-b-co{stroke:var(--h-co);}
+html.v5 .hs-p-ci{fill:var(--h-ci);} html.v5 .hs-p-tr{fill:var(--h-tr);} html.v5 .hs-p-co{fill:var(--h-co);} html.v5 .hs-p-ora{fill:url(#hs-righe);}
+html.v5 .hs-r1{fill:var(--h-ora);} html.v5 .hs-r2{fill:var(--h-ora-2);}
+html.v5 .hs-sale{animation:hs-sale .7s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes hs-sale{from{transform:translateY(var(--su));}to{transform:none;}}
+@media(prefers-reduced-motion:reduce){html.v5 .hs-sale{animation:none;}}
+html.v5 .hs-testi{position:absolute;top:0;height:300px;text-align:center;font-size:14px;font-weight:600;line-height:1.15;pointer-events:none;}
+html.v5 .hs-testi span{position:absolute;left:0;right:0;}
+html.v5 .hs-testi b{display:block;font-weight:800;font-stretch:116%;letter-spacing:-.045em;line-height:.9;}
+html.v5 .hs-testi small{font-size:16px;letter-spacing:0;}
+html.v5 .hs-scuri{color:var(--h-ink);}
+html.v5 .hs-tocco{position:absolute;border:0;border-radius:50%;background:none;cursor:pointer;}
+html.v5 .hs-t1{left:-8px;top:140px;width:156px;height:156px;} html.v5 .hs-t2{left:162px;top:140px;width:156px;height:156px;} html.v5 .hs-t3{left:58px;top:1px;width:194px;height:194px;}
+/* la scala: un gradino per pasto, l'obiettivo tratteggiato (--ob: quanto sta dal bordo destro) */
+html.v5 .hs-scala{position:relative;}
+html.v5 .hs-scala:after{content:"";position:absolute;top:24px;bottom:0;right:var(--ob);border-right:2px dashed var(--h-t2);}
+html.v5 .hs-testa-scala{display:flex;justify-content:space-between;height:26px;font-size:15px;color:var(--h-t2);}
+html.v5 .hs-testa-scala b{color:var(--h-t);}
+html.v5 .hs-testa-scala > b{margin-right:var(--ob);}
+html.v5 .hs-gradino{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;position:relative;width:100%;height:52px;padding:0;border:0;background:none;text-align:left;font-size:16px;line-height:1.35;}
+html.v5 button.hs-gradino{cursor:pointer;}
+html.v5 .hs-riga1{display:flex;gap:10px;padding-right:14px;font-weight:600;white-space:nowrap;}
+html.v5 .hs-ora{position:relative;z-index:1;flex:none;width:58px;color:var(--h-t2);font-weight:500;}
+html.v5 .hs-nome{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis;padding-right:5px;background:var(--h-bg);}
+html.v5 .hs-riga1 b{position:relative;z-index:1;margin-left:auto;padding-left:5px;background:var(--h-bg);font-weight:700;}
+html.v5 .hs-gradino i{position:absolute;top:27px;left:var(--x);width:var(--w);height:18px;background:var(--h-ci);border-radius:0 4px 4px 0;}
+html.v5 .hs-gradino i:after{content:"";position:absolute;right:0;top:100%;height:34px;border-right:2px solid var(--h-ci);}
+html.v5 .hs-ultimo i:after{display:none;}
+html.v5 .hs .hs-poi{color:var(--h-t2);}
+html.v5 .hs-poi i{background:none;border:2px dashed var(--h-bordo);}
+html.v5 .hs-poi i:after{right:-2px;border-right:2px dashed var(--h-bordo);}
+html.v5 .hs-niente{padding:4px 40px 14px 0;color:var(--h-t2);}
+/* Adesso: una cosa sola, un tasto grande */
+html.v5 .hs-adesso{position:relative;z-index:1;margin:0 -8px 14px;padding:12px 8px 8px;background:var(--h-s);border-radius:20px;}
+html.v5 .hs-ora-qui{height:50px;} html.v5 .hs-ora-qui.hs-senza{height:26px;}
+html.v5 .hs-ora-qui .hs-ora{color:var(--h-ora-testo);font-weight:800;}
+html.v5 .hs-ora-qui :is(.hs-nome,b){background:none;}
+html.v5 .hs-ora-qui i{background:repeating-linear-gradient(-55deg,var(--h-ora) 0 7px,var(--h-ora-2) 7px 11px);}
+html.v5 .hs-adesso h1{padding:4px 6px 0;font-size:21px;font-weight:800;font-stretch:112%;line-height:1.12;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+html.v5 .hs-adesso p{padding:6px 6px 12px;color:var(--h-t2);}
+html.v5 .hs .hs-vai{width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:14px;background:var(--h-ora);color:var(--h-ink-ora);font-size:18px;font-weight:800;font-stretch:108%;cursor:pointer;}
+html.v5 .hs-altri{display:flex;justify-content:space-between;}
+html.v5 .hs-altri button{min-height:46px;padding:0 10px;border:0;background:none;font-size:16px;font-weight:600;cursor:pointer;}
+html.v5 .hs-fine{margin:0 0 4px;color:var(--h-t2);} html.v5 .hs-fine b{color:var(--h-t);font-weight:600;}
+html.v5 .hs-scala + .hs-fine{margin-top:10px;}
+/* le scorciatoie, la settimana, le righe */
+html.v5 .hs-scorciatoie{display:flex;gap:8px;margin:14px 0;}
+html.v5 .hs-scorciatoie button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 4px;border:0;border-radius:12px;background:var(--h-s);font-size:16px;font-weight:700;cursor:pointer;}
+html.v5 .hs-sett{padding:16px 0;border-top:1px solid var(--h-l);}
+html.v5 .hs-sett-testa{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+html.v5 .hs-sett-testa :is(b,small){display:block;font-size:15px;} html.v5 .hs-sett-testa b{font-weight:700;} html.v5 .hs-sett-testa small{color:var(--h-t2);font-weight:500;}
+html.v5 .hs-link{flex:none;min-height:44px;margin:-10px 0;padding:0;border:0;background:none;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+html.v5 .hs-barre{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:96px;margin-top:14px;}
+html.v5 .hs-barre u{position:absolute;left:0;right:0;border-top:2px dashed var(--h-t2);}
+html.v5 .hs-barre div{display:flex;align-items:flex-end;height:100%;}
+html.v5 .hs-barre i{position:relative;display:block;width:100%;border-radius:4px 4px 0 0;background:var(--h-ci);font-style:normal;}
+html.v5 .hs-barre i b{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:14px;font-weight:700;line-height:1.2;color:var(--h-ink);}
+html.v5 .hs-barre .hs-oggi i{background:var(--h-ora);} html.v5 .hs-barre i.hs-zero{height:3px;background:var(--h-l)!important;}
+html.v5 .hs-giorni{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding-top:5px;text-align:center;font-size:14px;font-weight:600;color:var(--h-t2);}
+html.v5 .hs-giorni .hs-oggi{color:var(--h-t);}
+html.v5 .hs-riga{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:66px;padding:10px 0;border-top:1px solid var(--h-l);}
+html.v5 .hs-riga-testo{flex:1;min-width:0;padding:0;border:0;background:none;text-align:left;font-size:16px;line-height:1.35;}
+html.v5 button.hs-riga-testo{min-height:44px;cursor:pointer;}
+html.v5 .hs-riga-testo b{font-weight:700;}
+html.v5 .hs-riga-testo small{font-size:14px;color:var(--h-t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+html.v5 .hs-btn{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--h-t2);border-radius:12px;background:none;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer;}
+html.v5 .hs-linea{flex:none;} html.v5 .hs-linea path{fill:none;stroke:var(--h-bordo);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;} html.v5 .hs-linea circle{fill:var(--h-bordo);}
+/* le card riusate: Come stai e Pirsi aperte sotto la loro riga, barre delle calorie e cerchi in fondo */
+html.v5 .hs-aperta{padding-bottom:12px;}
+html.v5 .hs-aperta .hs-riga{padding-bottom:8px;}
+html.v5 .hs .cs-testa,html.v5 .hs .cp-head{display:none;}
+html.v5 .hs .cs-card{padding:12px;} html.v5 .hs .cs-etichetta{font-size:14px;letter-spacing:0;text-transform:none;} html.v5 .hs .cs-parola{font-size:14px;}
+html.v5 .hs .cp-card{margin-top:0;overflow:hidden;} html.v5 .hs .cp-note{font-size:14px;} html.v5 .hs .cp-reason{font-size:15px;}
+html.v5 .hs :is(.cp5-area,.cp-num,.cp-why){font-size:14px;letter-spacing:0;text-transform:none;}
+html.v5 .hs .cp-yes{background:var(--h-t);color:var(--h-bg);} html.v5 .hs .cp-no{background:none;border:2px solid var(--h-t2);}
+html.v5 .hs .cp5-corpo{padding-left:14px;} html.v5 .hs .cp-nums{background:var(--h-bg);}
+html.v5 .hs-f{border-top:1px solid var(--h-l);}
+html.v5 .hs-f h2{margin:18px 0 10px;font-size:16px;font-weight:700;}
+html.v5 .hs :is(.w5-parola,.w5-cerchio) :is(b,span){font-family:var(--font-casa);}
+html.v5 .hs .w5-parola span{font-size:14px;font-weight:500;} html.v5 .hs .w5-giorni{font-size:14px;} html.v5 .hs .w5-cerchio span{font-size:13px;font-weight:500;}
+html.v5 .hs :is(.w5-parola b,.w5-cerchio b){color:var(--h-t);font-stretch:112%;}
+html.v5 .hs .w5-cerchi{grid-template-columns:repeat(4,minmax(0,1fr));align-self:start;} html.v5 .hs .w5-cerchio svg{max-width:100%;}
+html.v5 .hs .w5-fascia{border-top-color:var(--h-bordo);}
+@media(max-width:349px){html.v5 .hs-cerchi{zoom:.9;}}
+/* Schermo largo: la barra passa di lato, in tutte le pagine; la Home su due colonne */
+@media(min-width:900px){
+  html.v5 #app{padding-left:104px;}
+  html.v5 #main{padding-bottom:40px;}
+  html.v5 #bottom-nav{right:auto!important;top:0;width:104px;flex-direction:column;justify-content:flex-start;gap:20px;padding-top:96px;border-radius:0;border-top:0!important;border-right:1px solid var(--s3);box-shadow:none!important;}
+  html.v5 #bottom-nav .nav-btn{flex:none;}
+  html.v5 .segnala-bottone:not(.in-foglio){bottom:16px;}
+  html.v5 .hs{max-width:1240px;margin:0 auto;padding:20px 40px 0;display:grid;grid-template-columns:372px minmax(0,1fr);column-gap:52px;align-items:start;grid-template-rows:auto auto 336px 76px auto auto 1fr auto auto;grid-template-areas:"in in" "te te" "a b" "c b" "e b" "e d" "e x" "f f" "v v";}
+  html.v5 .hs > .hs-testa{grid-area:te;} html.v5 .hs > .hs-a{grid-area:a;} html.v5 .hs > .hs-b{grid-area:b;} html.v5 .hs > .hs-c{grid-area:c;} html.v5 .hs > .hs-d{grid-area:d;} html.v5 .hs > .hs-e{grid-area:e;} html.v5 .hs > .hs-f{grid-area:f;}
+  html.v5 .hs .installa-hint{grid-area:in;} html.v5 .hs > .hs-v{grid-area:v;}
+  html.v5 .hs-cerchi{margin:-10px auto 36px;transform:scale(1.09);transform-origin:top;}
+  html.v5 .hs-b{padding-top:14px;}
+  html.v5 .hs-gradino{height:56px;} html.v5 .hs-gradino i:after{height:38px;} html.v5 .hs-ora-qui{height:50px;}
+  html.v5 .hs-adesso{display:grid;grid-template-columns:minmax(0,1fr) 260px;column-gap:20px;align-items:start;} html.v5 .hs-adesso .hs-gradino{grid-column:1/-1;} html.v5 .hs-adesso h1{font-size:25px;}
+  html.v5 .hs-tasti{grid-column:2;grid-row:2/4;}
+  html.v5 .hs-d{margin-top:18px;}
+  html.v5 .hs-f{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;column-gap:40px;grid-auto-flow:column;margin-top:10px;}
+}

@@ -26,6 +26,7 @@ const APP_FILES = [
   'app/body.js',
   'app/nutrition.js',
   'app/home.js',
+  'app/home_scala.js',
   'app/training_generatore.js',
   'app/training.js',
   'app/pirsi.js',

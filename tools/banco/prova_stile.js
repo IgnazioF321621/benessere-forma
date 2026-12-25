@@ -1,6 +1,6 @@
 // Stile 010: ogni colore e carattere di app/stile.css ha un nome, e dare i nomi non ha cambiato l'aspetto.
 //  1. sempre: fuori da :root nessun colore scritto a mano (#…, rgb(…) coi numeri, hsl), caratteri solo
-//     var(--font-sans) / var(--font-mono) / inherit, ogni nome usato è dichiarato, i nomi si dichiarano solo in :root
+//     var(--font-sans) / var(--font-mono) / var(--font-casa) / inherit, ogni nome usato è dichiarato, i nomi si dichiarano solo in :root
 //  2. con lo stile di prima: ogni regola, coi nomi sostituiti dai valori, dice lo stesso di prima (colori confrontati
 //     come colori: #fff = #FFFFFF = rgb 255,255,255), più la controprova con un nome cambiato apposta
 //  3. con lo stile di prima, in Chrome vero: le schermate dell'app disegnate dal banco (accesso, onboarding, Home,
@@ -9,6 +9,7 @@
 //
 //   git show main:app/stile.css > /tmp/stile_prima.css
 //   node tools/banco/prova_stile.js [/tmp/stile_prima.css]
+//   SOLO=32,40 node tools/banco/prova_stile.js /tmp/stile_prima.css           # solo quelle schermate (per dividere il giro in parti)
 //   FOTO=/una/cartella node tools/banco/prova_stile.js /tmp/stile_prima.css   # tiene le foto, prima e nuova
 process.env.TZ = 'Europe/Rome';
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http');
@@ -21,12 +22,14 @@ const atteso = (nome, ok, dettaglio) => { if(!ok) ko++; console.log((ok ? '  OK 
 
 const senzaCommenti = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
 function dividi(css){
-  const t = senzaCommenti(css);
+  // i nomi della versione scura (25 dicembre 2026): lo stesso :root, dentro la sua @media, che non contiene altro
+  let scuro = '';
+  const t = senzaCommenti(css).replace(/@media\(prefers-color-scheme:dark\)\{\s*:root\{([^{}]*)\}\s*\}/, (m, d) => { scuro = d; return ''; });
   const i0 = t.indexOf(':root{'), i1 = t.indexOf('}', i0) + 1;
   const root = t.slice(i0, i1);
   const nomi = {};
   for(const m of root.matchAll(/--([\w-]+)\s*:\s*([^;}]*)/g)) nomi[m[1]] = m[2].trim();
-  return { root, fuori: t.slice(0, i0) + t.slice(i1), nomi };
+  return { root, scuro, fuori: t.slice(0, i0) + t.slice(i1), nomi };
 }
 // var(--x) e var(--x, ripiego) sostituiti dal valore, come fa il browser (anche annidati)
 function risolvi(testo, nomi){
@@ -53,15 +56,24 @@ const ora = fs.readFileSync(STILE, 'utf8');
 const N = dividi(ora);
 const aMano = [...N.fuori.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d[^)]*\)|hsla?\([^)]*\)/g)].map(m => m[0]);
 atteso('fuori da :root nessun colore scritto a mano', aMano.length === 0, aMano.slice(0, 8).join(' '));
-const caratteri = [...N.fuori.matchAll(/font-family\s*:\s*([^;}]*)/g)].map(m => m[1].trim()).filter(v => !/^(var\(--font-(sans|mono)\)|inherit)$/.test(v));
-atteso('caratteri solo per nome (var(--font-sans), var(--font-mono), inherit)', caratteri.length === 0, caratteri.slice(0, 5).join(' | '));
+const caratteri = [...N.fuori.matchAll(/font-family\s*:\s*([^;}]*)/g)].map(m => m[1].trim()).filter(v => !/^(var\(--font-(sans|mono|casa)\)|inherit)$/.test(v));
+atteso('caratteri solo per nome (var(--font-sans), var(--font-mono), var(--font-casa), inherit)', caratteri.length === 0, caratteri.slice(0, 5).join(' | '));
 const scorciatoie = [...N.fuori.matchAll(/(?:^|[;{\s])font\s*:\s*([^;}]*)/g)].map(m => m[1]);
 atteso('nessuna scorciatoia font: con un carattere dentro', scorciatoie.length === 0, scorciatoie.join(' | '));
 const usati = new Set([...ora.matchAll(/var\(\s*--([\w-]+)/g)].map(m => m[1]));
-const nonDichiarati = [...usati].filter(n => !(n in N.nomi));
-atteso('ogni nome usato è dichiarato in :root', nonDichiarati.length === 0, nonDichiarati.join(' '));
-const altrove = [...N.fuori.matchAll(/(?:^|[;{\s])--([\w-]+)\s*:/g)].map(m => m[1]);
-atteso('i nomi si dichiarano solo in :root (nessuno li ridefinisce più in basso)', altrove.length === 0, altrove.join(' '));
+// le misure di un singolo elemento (quanto è alta un'onda, dove sta un gradino) le scrive l'app nello style="--x:…": non sono colori né caratteri
+const misure = new Set(fs.readdirSync(path.join(REPO, 'app')).filter(f => f.endsWith('.js')).flatMap(f => [...fs.readFileSync(path.join(REPO, 'app', f), 'utf8').matchAll(/style="[^">]*/g)].flatMap(m => [...m[0].matchAll(/--([\w-]+):/g)].map(x => x[1]))));
+const nonDichiarati = [...usati].filter(n => !(n in N.nomi) && !misure.has(n));
+atteso('ogni nome usato è dichiarato in :root (o è una misura scritta dall\'app sull\'elemento)', nonDichiarati.length === 0, nonDichiarati.join(' '));
+// un blocco solo può ridefinire i nomi più in basso: quello che veste di verde unico le pagine già rifatte, e solo con altri nomi (mai un colore)
+const PONTE = /html\.v5 \.hs,[^{}]*\{((?:\s*--[\w-]+\s*:\s*[^;{}]*;?)+)\s*(?:[a-z][^{}]*)?\}/;
+const ponte = N.fuori.match(PONTE), senzaPonte = N.fuori.replace(PONTE, '');
+const altrove = [...senzaPonte.matchAll(/(?:^|[;{\s])--([\w-]+)\s*:/g)].map(m => m[1]);
+atteso('i nomi si dichiarano solo in :root (li ridefinisce solo il blocco del verde unico)', altrove.length === 0, altrove.join(' '));
+if(ponte){
+  const nomiScuri = [...N.scuro.matchAll(/--([\w-]+)\s*:/g)].map(m => m[1]), nomiCasa = Object.keys(N.nomi).filter(n => n.startsWith('h-'));
+  atteso(`versione scura: ridefinisce tutti e solo i ${nomiCasa.length} nomi --h-*`, JSON.stringify([...nomiScuri].sort()) === JSON.stringify([...nomiCasa].sort()), nomiCasa.filter(n => !nomiScuri.includes(n)).concat(nomiScuri.filter(n => !nomiCasa.includes(n))).join(' '));
+}
 
 if(!prima){
   console.log('  --  confronto con lo stile di prima e prova in Chrome saltati (nessun file di prima passato)');
@@ -73,12 +85,12 @@ const vecchio = fs.readFileSync(prima, 'utf8');
 const P = dividi(vecchio);
 const piatto = (d) => canonico(risolvi(d.fuori, Object.fromEntries(Object.entries(d.nomi).map(([k, v]) => [k, risolvi(v, d.nomi)]))));
 // la veste nuova (Giro 1): le sue regole stanno tutte sotto html.v5 (.set-veste era l'interruttore, uscito il 30 ottobre 2026: resta qui per confrontare gli stili di prima). A veste spenta non valgono:
-// si tolgono dallo stile nuovo, e quello che resta deve dire lo stesso di prima, regola per regola.
+// (e con loro i movimenti hs-*, che usa solo la Home del 25 dicembre 2026) si tolgono dallo stile nuovo, e quello che resta deve dire lo stesso di prima, regola per regola.
 // Stessa sorte per le regole tolte apposta (30 ottobre 2026: la pagina Crediti, .settings-credits*, e .ex-media-img della riserva
 // ExerciseDB/Wger uscita con Media 300): si mettono da parte
 // anche nello stile di prima, così il confronto parla solo di ciò che deve restare uguale
-const VESTE = /(^|[}])\s*[^{}@]*(html\.v5|\.set-veste|\.settings-credits|\.ex-media-img)[^{}]*\{[^{}]*\}/g;
-const senzaVeste = (d) => { let f = d.fuori, g; do { g = f; f = f.replace(VESTE, '$1'); } while(f !== g); return { ...d, fuori: f }; };
+const VESTE = /(^|[{}])\s*[^{}@]*(html\.v5|\.set-veste|\.settings-credits|\.ex-media-img)[^{}]*\{[^{}]*\}/g;
+const senzaVeste = (d) => { let f = d.fuori, g; do { g = f; f = f.replace(VESTE, '$1'); } while(f !== g); f = f.replace(/@media[^{}]*\{\s*\}/g, '').replace(/@keyframes hs-[\w-]+\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, ''); return { ...d, fuori: f }; };
 const regoleVeste = (N.fuori.match(VESTE) || []).length;
 const a = piatto(senzaVeste(P)), b = piatto(senzaVeste(N));   // anche dallo stile di prima, se la veste c'era già
 const primoDiverso = (x, y) => { let i = 0; while(i < x.length && x[i] === y[i]) i++; return i; };
@@ -211,11 +223,11 @@ document.documentElement.setAttribute('data-stile',JSON.stringify({n:els.length,
   const uguali = (x, y) => !!(x && y && x.n === y.n && x.h.every((h, i) => h === y.h[i]));
   try {
     let rotteViste = 0;
-    for(const n of Object.keys(pagine)){
-      const [p, q, r] = [await calcolato('prima', n), await calcolato('nuova', n), await calcolato('rotta', n)];
+    for(const n of Object.keys(pagine).filter(n => !process.env.SOLO || process.env.SOLO.split(',').some(x => n.startsWith(x)))){
+      const [p, q, r] = await Promise.all([calcolato('prima', n), calcolato('nuova', n), calcolato('rotta', n)]);
       const diversi = p && q ? p.h.map((h, i) => h === q.h[i] ? null : i).filter(i => i !== null) : [];
       let stessaFoto = false;
-      for(let giro = 0; giro < 3 && !stessaFoto; giro++){ const a = await foto('prima', n), b = await foto('nuova', n); stessaFoto = !!(a && b && a.equals(b)); }
+      for(let giro = 0; giro < 3 && !stessaFoto; giro++){ const [a, b] = await Promise.all([foto('prima', n), foto('nuova', n)]); stessaFoto = !!(a && b && a.equals(b)); }
       atteso(`${n.padEnd(18)} stile calcolato di ${p ? p.n : '?'} elementi uguale a prima, e stessi pixel`, uguali(p, q) && stessaFoto,
         !p || !q ? '(nessuna risposta da Chrome)' : (diversi.length ? `${diversi.length} elementi diversi: ${diversi.slice(0, 3).map(i => p.d[i]).join(', ')}` : (stessaFoto ? '' : 'pixel diversi')));
       if(p && r && !uguali(p, r)) rotteViste++;

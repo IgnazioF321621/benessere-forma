@@ -209,7 +209,10 @@ const PA_FASCE = [
   { slot:'pranzo',    da:12, a:15, nome:'il pranzo' },
   { slot:'cena',      da:19, a:22, nome:'la cena' },
 ];
-function getProssimaAzioneSimple(){
+// `rinviate` (Home «verde unico», 25 dicembre 2026): le azioni che la persona ha rimandato oggi ('seduta', 'check', 'misure', 'pesata',
+// 'pasto:<slot>'): si passa alla regola dopo. Senza, tutto come prima.
+function getProssimaAzioneSimple(rinviate){
+  const libera = (k) => !(rinviate || []).includes(k);
   const h = new Date().getHours();
   const hd = ST.trainHomeData;
   const tr = hasTraining() && hd && !hd.errore;
@@ -223,7 +226,7 @@ function getProssimaAzioneSimple(){
   }
 
   // 1. Seduta iniziata e non chiusa
-  if(tr && hd.inProgress && hd.lastSession){
+  if(tr && hd.inProgress && hd.lastSession && libera('seduta')){
     return { titolo: `Riprendi ${nomeSeduta(hd.lastSession)}`, dettaglio: 'La seduta è iniziata e non è ancora chiusa.',
       nextHint: null, azione: 'seduta', arg: hd.lastSession, pulsante: 'Riprendi' };
   }
@@ -231,35 +234,35 @@ function getProssimaAzioneSimple(){
   let rem = null, cp = null;
   try { rem = (typeof getBlockCheckReminder === 'function') ? getBlockCheckReminder() : null; } catch(e){}
   try { cp = getNextCheckpointInfo(); } catch(e){}
-  if(!pausaPesate && (rem || (cp && cp.hasCheck && cp.overdue))){
+  if(libera('check') && !pausaPesate && (rem || (cp && cp.hasCheck && cp.overdue))){
     return { titolo: 'È ora del check', dettaglio: 'Foto, misure ed esami: servono a calibrare il piano.',
       nextHint: null, azione: 'check', pulsante: 'Apri il check' };
   }
   // 2b. Report Fitdays letto e non salvato (Body 180): viene prima della pesata, a qualunque ora
   let daSalvare = null;
   try { daSalvare = (!pausaPesate && Array.isArray(ST.weightLogs) && ST.bodyLogs != null && typeof _fitdaysDaSalvare === 'function') ? _fitdaysDaSalvare() : null; } catch(e){}
-  if(daSalvare){
+  if(daSalvare && libera('misure')){
     return { titolo: 'Salva il report Fitdays', dettaglio: `L'hai letto il ${fmtDate(daSalvare.date)}: le misure sono nelle caselle, manca «Salva misure».`,
       nextHint: null, azione: 'misure', pulsante: 'Salva misure' };
   }
   // 3. Pesata dovuta, al mattino (frequenza scelta dalla persona; le pesate devono essere già lette)
   let pesata = false;
   try { pesata = !pausaPesate && h < 11 && Array.isArray(ST.weightLogs) && typeof _weightReminderShouldShow === 'function' && _weightReminderShouldShow(); } catch(e){}
-  if(pesata){
+  if(pesata && libera('pesata')){
     return { titolo: 'Pesati', dettaglio: 'Al mattino, prima di colazione: è il numero più fedele.',
       nextHint: null, azione: 'pesata', pulsante: 'Pesati' };
   }
   // 4. Seduta prevista oggi e non fatta (non nei giorni di riposo, non in pausa)
   const riposo = tr && !hd.doneToday && /^rest/.test(hd.nextSession || '');
-  if(tr && !pausaAll && !hd.doneToday && hd.nextSession && !riposo){
+  if(libera('seduta') && tr && !pausaAll && !hd.doneToday && !hd.inProgress && hd.nextSession && !riposo){
     return { titolo: `È ora di ${nomeSeduta(hd.nextSession)}`, dettaglio: 'Si parte con 5 minuti di preparazione.',
       nextHint: getPostWorkoutHint(), azione: 'seduta', arg: hd.nextSession, pulsante: 'Inizia' };
   }
-  // 5. Pasto della fascia oraria non ancora registrato (non in pausa col cibo)
-  const fascia = pausaCibo ? null : PA_FASCE.find(f => h >= f.da && h < f.a);
+  // 5. Pasto della fascia oraria non ancora registrato (non in pausa col cibo, non nei giorni di digiuno)
+  const fascia = pausaCibo || getDay(todayKey()).fasting ? null : PA_FASCE.find(f => h >= f.da && h < f.a);
   if(fascia){
     const pasti = (getDay(todayKey()).meals || []);
-    if(!pasti.some(m => m.slot === fascia.slot) && !saltatiOggi().includes('pasto:' + fascia.slot)){
+    if(!pasti.some(m => m.slot === fascia.slot) && !saltatiOggi().includes('pasto:' + fascia.slot) && libera('pasto:' + fascia.slot)){
       return { titolo: `Registra ${fascia.nome}`, dettaglio: 'Così i macro di oggi restano giusti.',
         nextHint: null, azione: 'pasto', arg: fascia.slot, pulsante: 'Registra' };
     }
@@ -1244,27 +1247,6 @@ function _anelloSerieV5(hd, tocco){
   const fatte = Object.keys(ST.trainLoggedSets || {}).filter(k => k.startsWith(sid + '_') && k.endsWith('_' + oggi)).length;
   return { fatte, tot, nome: sess.name, tocco };
 }
-function _anelliV5(cons, target, an){
-  const kq = target.kcal ? cons.kcal / target.kcal : 0, pq = target.protein ? cons.protein / target.protein : 0;
-  const sq = an.riposo ? 1 : (an.tot ? (an.fatte || 0) / an.tot : 0);
-  const pct = (q) => `${Math.round(q * 100)}%`;
-  const oltre = target.kcal > 0 && cons.kcal > target.kcal;   // oltre l'obiettivo: il numero nel colore «oltre», come la card di prima
-  const serie = an.riposo
-    ? `<b class="w5-num-serie">${an.testo}</b><span>allenamento · oggi</span>`
-    : an.tot != null
-      ? `<b class="w5-num-serie">${an.fatte}<small>/${an.tot} serie</small></b><span>${esc(an.nome)} · ${an.fatte >= an.tot ? 'fatta' : an.fatte ? 'in corso' : 'da fare'}</span>`
-      : `<b class="w5-num-serie">—</b><span>allenamento · ${an.testo}</span>`;
-  return `<div class="w5-card"><div class="w5-anelli">
-      <svg viewBox="0 0 132 132" aria-hidden="true"><g transform="rotate(-90 66 66)">
-        ${_w5Anello(58, kq, 'w5-kcal', 13)}${_w5Anello(42, pq, 'w5-prot', 13)}${_w5Anello(26, sq, an.riposo ? 'w5-riposo' : 'w5-serie', 13)}
-      </g></svg>
-      <div class="w5-valori">
-        <button class="w5-valore" onclick="showPage('oggi')"><b class="${oltre ? 'w5-num-oltre' : 'w5-num-kcal'}">${fmtNum(Math.round(cons.kcal))}<small>/${fmtNum(target.kcal)}</small></b><span>kcal · ${oltre ? 'oltre · ' : ''}${pct(kq)}</span></button>
-        <button class="w5-valore" onclick="showPage('oggi')"><b class="w5-num-prot">${fmtNum(Math.round(cons.protein))}<small>/${fmtNum(target.protein)} g</small></b><span>proteine · ${pct(pq)}</span></button>
-        <button class="w5-valore" onclick="${an.tocco}">${serie}</button>
-      </div>
-    </div>${_nutrExtraHTML()}</div>`;
-}
 // La settimana a barre: le kcal di ogni giorno registrato (da lunedì a oggi) rispetto all'obiettivo, la fascia del giorno in obiettivo,
 // il «!» sotto il 75% (giornoScarso, solo nei giorni finiti), sotto la parola della media del quadro (parolaSettimana). Il tocco apre il quadro.
 function _barreSettimanaV5(target){
@@ -1315,6 +1297,7 @@ function renderHomeV2(){
   // Quadro settimanale aperto: la Home mostra la vista completa al posto delle card.
   if(ST.homeView === 'quadro' && _wpUsable()){
     document.getElementById('page-home').innerHTML = `<div class="home-v2-wrap">${renderQuadroView()}${versionFooter()}</div>`;
+    coloreFascia();
     return;
   }
   return _renderHomeCards();
@@ -1332,6 +1315,12 @@ function _renderHomeCards(){
   const firstName = String(profile.first_name || '').trim();
   const lastName  = String(profile.last_name  || '').trim();
   const initials  = ((firstName.charAt(0) + lastName.charAt(0)).toUpperCase()) || (firstName.charAt(0) || '?').toUpperCase();
+  // La Home «verde unico» (25 dicembre 2026, app/home_scala.js): con la veste accesa la disegna lei. Sotto resta la Home di prima (?v5=0).
+  if(document.documentElement.classList.contains('v5')){
+    document.getElementById('page-home').innerHTML = homeScalaHTML({ iniziali: initials, installa: typeof installaHintHTML === 'function' ? installaHintHTML() : '' });
+    coloreFascia();
+    return;
+  }
   const now = new Date();
   const h = now.getHours();
   let salutoBase;
@@ -1413,7 +1402,6 @@ function _renderHomeCards(){
   // Nessun "totale assoluto" definito — si mostra la posizione nel ciclo corrente (N / 6).
   // Richiede ST.trainAllCompleted (caricato in showPage('home')).
   let trainingCard = '';
-  let anelloSerie = { testo:'nessun allenamento', tocco:"showPage('training')" };   // veste nuova: l'anello delle serie
   if(hasTraining()){
     const hd = ST.trainHomeData;
     // Fonte unica: getCycleWeekInfo() — il calcolo inline precedente aveva il
@@ -1462,7 +1450,6 @@ function _renderHomeCards(){
       if(!isRest) tocco = `apriSessioneDallaHome('${target}')`;
       stato = _statoGiornoTraining(hd);
     }
-    anelloSerie = _anelloSerieV5(hd, tocco);
     trainingCard = `
       <div class="home-v2-card" id="home-card-training" onclick="${tocco}">
         <span class="home-v2-card-dot" style="background:var(--mod-training);"></span>
@@ -1477,10 +1464,9 @@ function _renderHomeCards(){
   }
 
   // ── Card Body (peso da getWeighIns, Home 050) ──
-  let bodyCard, bodyRigaV5;   // veste nuova: il Body è una riga col peso (scelta di Ignazio, Home widget)
+  let bodyCard;
   const loadingBody = ST.bodyLogs === null || ST.bodyMeasurements === null;
   if(loadingBody){
-    bodyRigaV5 = `<div class="w5-gruppo"><button class="w5-riga" onclick="showPage('body')"><span class="w5-riga-testo">Peso<small>Caricamento…</small></span><span class="w5-freccia">›</span></button></div>`;
     bodyCard = `
       <div class="home-v2-card" onclick="showPage('body')">
         <span class="home-v2-card-dot" style="background:var(--mod-body);"></span>
@@ -1522,8 +1508,6 @@ function _renderHomeCards(){
     else if(cp.daysUntil === 0) cpLabel = 'Check fisico oggi';
     else if(cp.daysUntil < 0) cpLabel = 'Check fisico a fine blocco';
     else cpLabel = `Prossimo check fisico tra ${cp.daysUntil} giorn${cp.daysUntil === 1 ? 'o' : 'i'}`;
-    // giro 2 (30 ottobre 2026): il check fisico non sta più sotto il peso, è una riga «da fare» in Adesso (checkDaFareV5); qui resta il peso
-    bodyRigaV5 = `<div class="w5-gruppo"><button class="w5-riga" onclick="showPage('body')"><span class="w5-riga-testo">Peso</span><span class="w5-riga-val">${w != null ? `${_kgVirgola(w)} kg` : '—'}${deltaHTML ? `<small>${deltaHTML}</small>` : ''}</span><span class="w5-freccia">›</span></button>${pesataOggi ? '' : '<button class="w5-riga w5-azione" onclick="openWeighInSheet()">+ Pesata di oggi</button>'}</div>`;
     bodyCard = `
       <div class="home-v2-card" onclick="showPage('body')">
         <span class="home-v2-card-dot" style="background:var(--mod-body);"></span>
@@ -1554,12 +1538,6 @@ function _renderHomeCards(){
   // «Da confermare» (Notifiche 180): pasti e integratori mancanti stanno nel riquadro, non si ripetono fra le altre cose da fare
   const riquadroConferma = typeof confermaRiquadroHTML === 'function' ? confermaRiquadroHTML() : '';
   const daFare = getDaFareOggi(azione).filter(v => !riquadroConferma || (v.azione !== 'pasto' && v.azione !== 'integratori'));
-  // giro 2 (30 ottobre 2026, veste accesa): il check fisico è una cosa da fare, non un dato del corpo. Entra qui, col puntino del Body,
-  // solo quando c'è da farlo (primo check · in ritardo · oggi); «prossimo check tra N giorni» non si scrive più. Stessa getNextCheckpointInfo.
-  if(document.documentElement.classList.contains('v5') && !daFare.some(v => v.azione === 'check') && azione.azione !== 'check'){
-    const r = checkDaFareV5();
-    if(r) daFare.push({ etichetta: r, azione: 'check', tinta: 'var(--z-body)' });
-  }
   const daFareHTML = daFare.length ? `
       <div class="home-v2-dafare">
         <div class="home-v2-dafare-eb">Anche da fare oggi</div>
@@ -1588,33 +1566,6 @@ function _renderHomeCards(){
         </div>
         <button class="home-v2-avatar" onclick="openSettingsModal()" title="Impostazioni profilo">${esc(initials)}</button>
       </div>`;
-  // La veste nuova, Giro 1 della Home (schizzo approvato da Ignazio il 29/10/2026): con html.v5 le stesse card in un altro ordine,
-  // con i titoli di sezione scritti qui, fuori dai riquadri, così tastiera e lettore di schermo leggono quello che si vede.
-  // Adesso · Le tue zone · Come stai oggi · Pirsi propone · La tua settimana. A veste spenta l'HTML è quello di prima.
-  if(document.documentElement.classList.contains('v5')){
-    const sez = (titolo, destra) => `<h2 class="sez5"><span>${titolo}</span>${destra ? `<span class="sez5-dx">${destra}</span>` : ''}</h2>`;
-    document.getElementById('page-home').innerHTML = `
-    <div class="home-v2-wrap">
-      ${testaHome}
-      ${riquadroConferma}
-      ${sez('Oggi')}
-      ${_anelliV5(cons, target, anelloSerie)}
-      ${sez('La tua settimana', _wpRange(wpMonday()))}
-      ${_barreSettimanaV5(target)}
-      ${sez('I tuoi obiettivi della settimana')}
-      ${_cerchiSettimanaV5()}
-      ${sez('Adesso', oraStr)}
-      ${actionPanel}
-      ${sez('Body')}
-      ${bodyRigaV5}
-      ${sez('Come stai oggi')}
-      ${_comeStaiHTML()}
-      ${_cpHomeCardHTML()}
-      ${versionFooter()}
-    </div>
-  `;
-    return;
-  }
   document.getElementById('page-home').innerHTML = `
     <div class="home-v2-wrap">
       ${testaHome}
