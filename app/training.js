@@ -179,6 +179,7 @@ function _dovEDi(bl, exName){
 }
 // Dopo una serie salvata: il timer verso quello che tocca adesso (uno solo).
 function _dopoSerieBlocchi(sessionId, exName){
+  tsSegnaInizio(sessionId);
   const bl = blocchiDi(sessionId), poi = adessoDi(sessionId, bl);
   const { sec, prepara } = ZTRotazione.pausaVerso(bl, _dovEDi(bl, exName), poi);
   if(!poi || !(sec > 0)){ if(ST._countdownInterval){ clearInterval(ST._countdownInterval); ST._countdownInterval = null; } ST.trainCountdown = null; return; }
@@ -189,18 +190,6 @@ function _dopoSerieBlocchi(sessionId, exName){
     blocco: { tag: poi.voce.tag, serie: poi.serie, di: Number(poi.voce.ex.sets) || 0, prepara: prepara ? { lettera: poi.blocco.lettera, attrezzi: poi.blocco.attrezzi } : null } });
 }
 function _attrezziTesto(a){ return (a && a.length) ? a.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(' · ') : 'Niente: corpo libero'; }
-// La testata di un blocco: lettera, titolo, minuti, cosa preparare, il giro
-function _testaBloccoHTML(b, sel){
-  const tutti = b.voci.every(v => _serieFatteOggi(sel, v.ex.name) >= (Number(v.ex.sets) || 0));
-  const giro = b.voci.length > 1
-    ? `giro di ${restSecToCompact(b.giro)} · ${b.voci[0].pausa} s fra un esercizio e l'altro`
-    : `recupero ${restSecToCompact(b.voci[0].pausa)} fra le serie`;
-  return `<div class="blocco5${tutti ? ' finito' : ''}" id="blocco5-${b.lettera}">
-      <div class="blocco5-testa"><span class="blocco5-lettera">${b.lettera}</span><span class="blocco5-titolo">${esc(b.titolo)}</span><span class="blocco5-min">circa ${b.minuti} min</span></div>
-      <div class="blocco5-prepara"><b>Prepara</b>${esc(_attrezziTesto(b.attrezzi))}</div>
-      <div class="blocco5-giro">${giro}</div>
-    </div>`;
-}
 // Il valore proposto per la serie: le stesse regole del registro (openLogModal), senza aprirlo.
 function _valoriProposti(sessionId, exName, setNum){
   const today = todayKey();
@@ -243,7 +232,7 @@ function adessoCarico(verso){
   d.resist = RESIST_VALUES[Math.max(0, Math.min(RESIST_VALUES.length - 1, j === -1 ? 0 : j))];
   renderTraining();
 }
-// La riga «Adesso»: cosa tocca, coi numeri già scritti, e «Fatta».
+// La scheda «Adesso»: cosa tocca, la GIF, i numeri già scritti e «Fatta»; durante il recupero lascia il posto a «Poi» (_tsPoiHTML).
 // Training 411 (24 novembre 2026; Ignazio vedeva solo ripetizioni e RIR): il carico con − e + (o il colore dell'elastico
 // per gli esercizi a banda), i due lati negli esercizi per lato, l'attrezzo e la riga del surrogato, la volta prima o
 // la serie appena fatta col consiglio del coach, la nota dell'esercizio, il RIR della settimana. Il nome apre la scheda
@@ -251,7 +240,7 @@ function adessoCarico(verso){
 function _rigaAdessoHTML(sel, bl){
   const a = adessoDi(sel, bl);
   if(!a){
-    return `<div class="adesso5 finita" id="adesso5"><div class="adesso5-sopra">Fatto</div><div class="adesso5-nome">Tutte le serie sono fatte</div><div class="adesso5-serie">Tocca «Completa sessione» qui sotto</div></div>`;
+    return `<section class="hs-adesso ns-adesso ts-adesso finita" id="adesso5" aria-label="Adesso"><p class="ns-ora-qui adesso5-sopra"><b>Adesso</b>Hai finito</p><h2 class="adesso5-nome">Tutte le serie sono fatte</h2><p>Chiudi la seduta e guarda com'è andata rispetto all'ultima volta.</p><button class="hs-vai" onclick="completeSession('${sel}');">Finisci la seduta</button></section>`;
   }
   const ex = a.voce.ex, chiave = `${sel}|${ex.name}|${a.serie}`;
   if(!ST.trainAdesso || ST.trainAdesso.chiave !== chiave){
@@ -272,32 +261,36 @@ function _rigaAdessoHTML(sel, bl){
   } else {
     const fatta = getLastLoggedSetLabel(sel, ex.name);
     const consiglio = ST.aiSuggestions && ST.aiSuggestions[`${sel}_${ex.name}`];
-    riferimento = [fatta ? `Serie ${d.setNum - 1}: ${fatta}` : '', consiglio || ''].filter(Boolean).join(' · ');
+    riferimento = _tsParole([fatta ? `Serie ${d.setNum - 1}: ${fatta}` : '', consiglio || ''].filter(Boolean).join(' · '));
   }
+  const cd = _tsRecupero();
+  if(cd) return _tsPoiHTML(cd, sel, a, riferimento ? varianteFacileHTML(ex.name, sel, riferimento) : '');
   const nota = ST.trainNotes && ST.trainNotes[ex.name];
-  const passo = (dove, meno, piu, valore, etichetta, id) => `<div class="adesso5-campo"><button type="button" aria-label="${etichetta}: meno" onclick="${meno};renderTraining();">−</button><div><small>${etichetta}</small><b id="${id}">${valore}</b></div><button type="button" aria-label="${etichetta}: più" onclick="${piu};renderTraining();">+</button></div>`;
+  const passo = (meno, piu, valore, etichetta, id) => `<div class="ts-passo"><button type="button" aria-label="${etichetta}: meno" onclick="${meno}">−</button><span><b id="${id}">${valore}</b><small>${etichetta}</small></span><button type="button" aria-label="${etichetta}: più" onclick="${piu}">+</button></div>`;
   const carico = d.versoBanda
-    ? `<div class="adesso5-campo adesso5-bande"><small>${d.versoBanda === 'resistenza' ? 'Elastico' : 'Assistenza'}</small><div>${scalaBanda(d.versoBanda).map(c => `<button type="button" class="adesso5-banda${d.band === c ? ' on' : ''}" onclick="ST.trainAdesso.band='${c.replace(/'/g, "\\'")}';renderTraining();">${esc(c)}</button>`).join('')}</div></div>`
-    : d.conCarico ? `<div class="adesso5-campo adesso5-carico"><button type="button" aria-label="Carico: meno" onclick="adessoCarico(-1);">−</button><div><small>Carico (${unit})</small><b id="adesso5-carico">${d.resist != null ? d.resist : '—'}</b></div><button type="button" aria-label="Carico: più" onclick="adessoCarico(1);">+</button></div>` : '';
+    ? `<div class="ts-bande"><small>${d.versoBanda === 'resistenza' ? 'Elastico' : 'Quanto ti aiuta la banda'}</small><div>${scalaBanda(d.versoBanda).map(c => `<button type="button" class="adesso5-banda${d.band === c ? ' on' : ''}" aria-pressed="${d.band === c}" onclick="ST.trainAdesso.band='${c.replace(/'/g, "\\'")}';renderTraining();">${esc(c)}</button>`).join('')}</div></div>`
+    : d.conCarico ? passo('adessoCarico(-1);', 'adessoCarico(1);', d.resist != null ? d.resist : '—', `carico, ${unit}`, 'adesso5-carico') : '';
+  const giu = (k) => `ST.trainAdesso.${k}=Math.max(1,(ST.trainAdesso.${k}||1)-1);renderTraining();`, su = (k) => `ST.trainAdesso.${k}=(ST.trainAdesso.${k}||0)+1;renderTraining();`;
   const reps = d.dueLati
-    ? passo('dx', 'ST.trainAdesso.reps=Math.max(1,(ST.trainAdesso.reps||1)-1)', 'ST.trainAdesso.reps=(ST.trainAdesso.reps||0)+1', d.reps || '—', 'Destro', 'adesso5-reps')
-      + passo('sx', 'ST.trainAdesso.repsSx=Math.max(1,(ST.trainAdesso.repsSx||1)-1)', 'ST.trainAdesso.repsSx=(ST.trainAdesso.repsSx||0)+1', d.repsSx || '—', 'Sinistro', 'adesso5-reps-sx')
-    : passo('', 'ST.trainAdesso.reps=Math.max(1,(ST.trainAdesso.reps||1)-1)', 'ST.trainAdesso.reps=(ST.trainAdesso.reps||0)+1', d.reps || '—', 'Ripetizioni' + perLato, 'adesso5-reps');
-  const rirChip = (v) => `<button type="button" class="adesso5-rir${d.rir === v ? ' on' : ''}" onclick="ST.trainAdesso.rir=${v === null ? 'null' : v};renderTraining();">${v === null ? '—' : v}</button>`;
-  const attrezzo = String(ex.eq || '').toUpperCase();
-  return `<div class="adesso5" id="adesso5">
-      <div class="adesso5-sopra">Adesso · blocco ${a.blocco.lettera}${a.voce.riempitivo ? ' · riempitivo leggero' : ''} · serie ${a.serie} di ${ex.sets}</div>
-      <button type="button" class="adesso5-nome" onclick="openExerciseAI('${safe}','${sel}','','')"><span class="adesso5-tag">${a.voce.tag}</span>${esc(nomeCortoConTag(ex.name))} <span class="adesso5-info">ⓘ</span></button>
-      ${attrezzo ? `<div class="adesso5-attrezzo">${esc(attrezzo)}</div>` : ''}
-      ${_rigaSurrogatoHTML(rigaSurrogatoDi(ex), 12)}
-      ${riferimento ? `<div class="adesso5-riferimento" id="adesso5-riferimento">${esc(riferimento)}</div>` : ''}
-      ${nota ? `<div class="adesso5-nota">📝 ${esc(nota)}</div>` : ''}
-      <div class="adesso5-registro">${carico}${d.timed ? '' : reps}</div>
-      ${d.timed ? `<button class="adesso5-fatta" onclick="openTrainExec('${sel}','${safe}',${d.setNum});">▶ Inizia la tenuta · ${d.reps || ''} s${perLato}</button>` : `
-      <div class="adesso5-registro"><div class="adesso5-campo adesso5-rirs"><small>RIR${rirObiettivoOggi != null ? ` · obiettivo ${rirObiettivoOggi}` : ''}</small><div>${[null, 0, 1, 2, 3].map(rirChip).join('')}</div></div></div>
-      <button class="adesso5-fatta" id="adesso5-fatta" onclick="fattaAdesso();" ${ST.trainSaving ? 'disabled' : ''}>Fatta ✓</button>`}
-      <a href="#" class="adesso5-registro-pieno" onclick="event.preventDefault();openLogModal('${sel}','${safe}',${d.setNum});">Apri il registro completo</a>
-    </div>`;
+    ? passo(giu('reps'), su('reps'), d.reps || '—', 'destro', 'adesso5-reps') + passo(giu('repsSx'), su('repsSx'), d.repsSx || '—', 'sinistro', 'adesso5-reps-sx')
+    : passo(giu('reps'), su('reps'), d.reps || '—', 'ripetizioni' + perLato, 'adesso5-reps');
+  const rirChip = (v) => `<button type="button" class="${d.rir === v ? 'on' : ''}" aria-pressed="${d.rir === v}" onclick="ST.trainAdesso.rir=ST.trainAdesso.rir===${v}?null:${v};renderTraining();">${v === 3 ? '3+' : v}</button>`;
+  const attrezzo = String(ex.eq || '').toLowerCase(), registro = ST.trainLogOpen && ST.trainLogOpen.sessionId === sel && ST.trainLogOpen.exName === ex.name;
+  const campi = registro ? _tsRegistro(ex, sel, ST.trainLogOpen.setNum)
+    : d.timed ? `<button class="hs-vai adesso5-fatta" onclick="openTrainExec('${sel}','${safe}',${d.setNum});">Inizia la tenuta, ${d.reps || ''} secondi${perLato}</button>`
+    : `<div class="ts-passi">${carico}${reps}</div>
+      <div class="ts-rir"><span>Quante ne avevi ancora?${rirObiettivoOggi != null ? `<small>obiettivo ${rirObiettivoOggi}</small>` : ''}</span>${[0, 1, 2, 3].map(rirChip).join('')}</div>
+      <button class="hs-vai adesso5-fatta" id="adesso5-fatta" onclick="fattaAdesso();" ${ST.trainSaving ? 'disabled' : ''}>${ST.trainSaving ? 'Un momento…' : 'Fatta'}</button>`;
+  return `<section class="hs-adesso ns-adesso ts-adesso" id="adesso5" aria-label="Adesso">
+      <p class="ns-ora-qui adesso5-sopra"><b>Adesso</b>${a.voce.tag}, serie ${a.serie} di ${ex.sets}${a.voce.riempitivo ? ', riempitivo leggero' : ''}</p>
+      <h2><button type="button" class="adesso5-nome" onclick="openExerciseAI('${safe}','${sel}','','')">${nomeCortoConTag(ex.name)}</button></h2>
+      ${_tsGif(ex)}
+      ${riferimento ? `<p class="ts-riferimento" id="adesso5-riferimento">${varianteFacileHTML(ex.name, sel, riferimento)}</p>` : ''}
+      ${attrezzo ? `<p class="adesso5-attrezzo">${esc(_tsMaiuscola(attrezzo))}</p>` : ''}${_rigaSurrogatoHTML(rigaSurrogatoDi(ex), 14)}
+      ${ST.trainNoteEditing === ex.name ? _renderTrainNoteBlock(ex.name) : nota ? `<p class="adesso5-nota"><b>Nota:</b> ${esc(nota)}</p>` : ''}
+      ${campi}
+      <div class="hs-altri"><button onclick="openExerciseAI('${safe}','${sel}','','')">Come si fa</button><button onclick="apriCambioOggi('${sel}','${safe}')">Cambia</button><button onclick="openNoteEditor('${safe}')">Nota</button>${registro || d.timed ? '' : `<button class="adesso5-registro-pieno" onclick="openLogModal('${sel}','${safe}',${d.setNum});">Registro</button>`}</div>
+    </section>`;
 }
 // «Fatta»: salva la serie coi numeri della riga (carico o elastico, ripetizioni, i due lati, RIR).
 async function fattaAdesso(){
@@ -1031,6 +1024,7 @@ async function loadAllExerciseNamesWithLast(){
       .eq('user_id', ST.user.id)
       .order('date', {ascending: false})
       .order('id', {ascending: true}));
+    ST.tsStorico = data || [];   // per «chi cresce» (app/training_scala.js), senza una lettura in più
     const seen = new Set();
     ST.trainProgLastSet = {};
     const distinct = [];
@@ -1048,7 +1042,7 @@ async function loadAllExerciseNamesWithLast(){
     ST.allExerciseNamesCache = distinct;
   } catch(e){ ST.allExerciseNamesCache = []; ST.trainProgLastSet = {}; }
   // Re-render se dropdown e' aperto sulla tab Progressione
-  if(ST.page === 'training' && ST.trainProgDropdownOpen) renderTraining();
+  if(ST.page === 'training' && !ST.trainSession && (ST.trainProgDropdownOpen || (_tsVeste() && ST.trainTab === 'progressione'))) renderTraining();
   // Default selection: se nessun esercizio scelto e c'e' almeno un log, seleziona il primo alfabetico
   if(!ST.trainProgEx && ST.allExerciseNamesCache.length > 0
      && ST.page === 'training' && ST.trainTab === 'progressione'){
@@ -1062,6 +1056,7 @@ const loadAllExerciseNames = loadAllExerciseNamesWithLast;
 function invalidateAllExerciseNamesCache(){
   ST.allExerciseNamesCache = null;
   ST.trainProgLastSet = {};
+  ST.tsStorico = null; ST.tsSerie = null;   // la crescita e le serie della settimana (app/training_scala.js)
 }
 
 function toggleProgDropdown(){
@@ -1171,6 +1166,8 @@ function renderProgChart(points, byDate, selEx, misura){
   }
   const aBande = chartType === 'carico' && m.tipo === 'banda';
 
+  if(_tsVeste()) return tsLineaHTML({ valori: values, date: points.map(p => ({ data: p.date, breve: p.dateShort })), bande: aBande, max: aBande ? m.max : 0, testo: (v) => aBande ? _tsMaiuscola(m.testo(v)) : fmtNum(v) });
+
   const W = 340, H = 200;
   const padL = 32, padR = 16, padT = 28, padB = 32;
   const chartW = W - padL - padR;
@@ -1251,6 +1248,7 @@ function _renderZoneChart(points, byDate){
     return { date: p.date, dateShort: p.dateShort, forza, iper, res, total: forza+iper+res };
   });
 
+  if(_tsVeste()) return tsZoneHTML(zoneData);
   const maxTotal = Math.max(...zoneData.map(z => z.total), 1);
 
   const bars = zoneData.map((z,i) => {
@@ -1700,17 +1698,19 @@ async function ensureRestGif(exName, exCode) {
     const m = await fetchExerciseMedia(exName, exCode);
     ST.exerciseGifCache[cacheKey] = {
       url: m.cached_url || null,
-      status: m.status || 'missing'
+      status: m.status || 'missing',
+      quando: Date.now()
     };
   } catch(e) {
-    ST.exerciseGifCache[cacheKey] = { url: null, status: 'error' };
+    ST.exerciseGifCache[cacheKey] = { url: null, status: 'error', quando: Date.now() };
   }
   // Re-render se l'utente e' ancora sul countdown recupero (BLOCCO 2A) o sulla
   // schermata esecuzione (BLOCCO 2B) per QUESTO esercizio: arrivata la GIF, sostituisce
   // il placeholder. Negli altri casi il prefetch e' silenzioso (cache letta al prossimo render).
   if (ST.page === 'training' && (
         (ST.trainCountdown && ST.trainCountdown.exName === exName) ||
-        (ST.trainExecOpen  && ST.trainExecOpen.exName  === exName)
+        (ST.trainExecOpen  && ST.trainExecOpen.exName  === exName) ||
+        (ST.trainSession && ST.trainAdesso && ST.trainAdesso.exName === exName)   // la scheda «Adesso» ha la GIF (25 dicembre 2026)
       )) {
     renderTraining();
   }
@@ -1760,6 +1760,7 @@ function tickCountdown(){
       // Critico per preservare l'animazione della GIF: un full re-render ad ogni
       // secondo ricrea l'<img class="rest-hero-gif"> dal DOM resettando la GIF al
       // frame 1, facendola sembrare statica. Selector .rest-hero-cd-num (BLOCCO 2A).
+      if(tsTicRecupero()) return;   // veste nuova: cambia solo il cerchio
       const numEl  = document.querySelector('.rest-hero-cd-num') || document.querySelector('.rest-striscia-num');
       const ringEl = document.querySelector('.rest-ring-fill');
       if (numEl) {
@@ -1828,6 +1829,7 @@ function scrollToActiveExercise(){
   try {
     const sel = ST.trainSession;
     if(!sel) return;
+    if(sedutaABlocchi(sel)){ _tsInCima(); return; }   // veste nuova: quello che tocca è sempre in cima
     const sess = getTrainingSession(sel);
     if(!sess || !sess.exercises) return;
     const today = todayKey();
@@ -3528,7 +3530,8 @@ async function saveTrainingSet(valori){
       ST.trainLogOpen = null;
       ST.trainExecOpen = null;
       renderTraining();
-      requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }));
+      if(aBlocchi) _tsInCima();
+      else requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }));
       return;
     }
 
@@ -3556,8 +3559,7 @@ async function saveTrainingSet(valori){
     if(aBlocchi){
       _dopoSerieBlocchi(form.sessionId, form.exName);
       renderTraining();
-      const a = adessoDi(form.sessionId);
-      if(a) requestAnimationFrame(() => { const el = document.getElementById('adesso5'); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      _tsInCima();
       return;
     }
     // Scorri la card del prossimo esercizio in cima (dopo il repaint).
@@ -3586,6 +3588,7 @@ async function saveTrainingSet(valori){
   else { if(ST.aiSuggestions) delete ST.aiSuggestions[sKey]; delete ST.trainProssima[sKey]; }
   if(aBlocchi) _dopoSerieBlocchi(form.sessionId, form.exName);   // Training 410: un timer solo, verso chi tocca
   renderTraining();
+  if(aBlocchi) _tsInCima();
   loadTrainingHomeData(); // aggiorna tile Home in background
 }
 
@@ -3921,25 +3924,6 @@ function _ticTempoDOM(prefisso, remaining, durata, colore){
 // Quanto resta aperto il riquadro a tempo scaduto, perché prima suoni il bip e poi si chiuda (Training 397)
 const FINE_FLUSSO_MS = 1200;
 
-// Il menu «⋯» della card dell'esercizio (Training 396, 19 novembre 2026, feedback di Ignazio 0cd848bd: non si chiudeva).
-// Si chiude in tre modi: un altro tocco sui puntini, la riga «Chiudi» in fondo, un tocco fuori dal menu. Il nome
-// dell'esercizio passa da data-ex, non da una stringa dentro l'onclick: con un apostrofo nel nome il confronto falliva.
-function toggleMenuEx5(nome){
-  ST.ex5Menu = (ST.ex5Menu === nome) ? null : nome;
-  if(ST.page === 'training') renderTraining();
-}
-function chiudiMenuEx5(){
-  if(ST.ex5Menu == null) return;
-  ST.ex5Menu = null;
-  if(ST.page === 'training') renderTraining();
-}
-document.addEventListener('click', (ev) => {
-  if(ST.ex5Menu == null) return;
-  const t = ev.target;
-  if(t && t.closest && (t.closest('.ex5-menu') || t.closest('.ex5-piu'))) return;
-  chiudiMenuEx5();
-});
-
 // ── Renderer dedicato per il Blocco Attivazione (countdown ibrido 5 min, valido per tutte le sessioni) ──
 function _renderActivationSection(){
   if(!ST.trainActivationFlow) ST.trainActivationFlow = { active:false, currentIdx:0, remaining:0, running:false, _iv:null };
@@ -4083,6 +4067,15 @@ function _renderWarmupSection(s){
   const items = s.warmup;
   preparaGifRiscaldamento(items);   // Training 390: le immagini, una volta sola
   // Collasso a fine flow (riga compatta riapribile al tap) — come il Blocco Attivazione
+  // veste «verde unico»: prima di partire una riga sola con «Inizia», come il Blocco Attivazione; l'elenco al tocco
+  if(_tsVeste() && !ST.trainWarmupCollapsed && !(ST.trainWarmupFlow && ST.trainWarmupFlow.active && ST.trainWarmupFlow.sessionId === ST.trainSession)){
+    const altro = !!((ST.trainActivationFlow && ST.trainActivationFlow.running) || (ST.trainRecoveryFlow && ST.trainRecoveryFlow.running) || (ST.trainTabataFlow && ST.trainTabataFlow.active)), aperto = !!ST.tsRiscaldamento;
+    const spiegato = (w) => ['setup', 'execution', 'commonErrors', 'muscles'].some(k => Array.isArray(w[k]) && w[k].length);
+    const lista = aperto ? items.map((w, i) => `<div class="att5-voce">${gifAttivazione(w) ? `<img class="warm-gif-mini" src="${esc(gifAttivazione(w))}" alt="" loading="lazy">` : ''}<span>${esc(w.name)}${w.eq ? ` · ${esc(w.eq)}` : ''}${spiegato(w) ? `<button class="hs-link" onclick="openWarmupInfo(${i})">Come si fa</button>` : ''}</span><span class="att5-sec">${_warmupPerLato(w) ? `${WARMUP_ISO_SIDE_SEC}s per lato` : `${_warmupDurata(w)}s`}</span></div>`).join('') : '';
+    return `<div class="att5 att5-riga"><div class="att5-su"><span class="att5-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></span>
+      <button class="att5-testo" aria-expanded="${aperto}" onclick="ST.tsRiscaldamento=!ST.tsRiscaldamento;renderTraining();"><b>Riscaldamento specifico</b><small>${items.length} esercizi · ${_warmupMinuti(_warmupDurataTotale(items))} · ${aperto ? 'nascondi' : 'vedi'} l'elenco</small></button>
+      ${altro ? '<span class="att5-attesa">un altro blocco è in corso</span>' : '<button class="att5-inizia" onclick="warmupFlowStart()">Inizia</button>'}</div>${lista}</div>`;
+  }
   if(ST.trainWarmupCollapsed){
     return `
       <div onclick="toggleWarmupCollapsed()"
@@ -4517,10 +4510,7 @@ function renderTraining(){
 
       const today = todayKey();
       const isRecoverySession = s.type === 'Recupero';
-      // Giro 2 della Seduta (30 ottobre 2026), solo con html.v5: «Inizia» su ogni riga ma evidenziato sul prossimo esercizio
-      // (il primo con serie ancora da fare), i numeri in una riga, «Cambia per oggi» e la nota nel tasto ⋯
       const v5Seduta = !isRecoverySession && document.documentElement.classList.contains('v5');
-      const primoDaFare = v5Seduta ? s.exercises.findIndex(e => Object.keys(ST.trainLoggedSets).filter(k => k.startsWith(`${sel}_${e.name}_`) && k.endsWith(`_${today}`)).length < e.sets) : -1;
       // Training 410: a blocchi (veste nuova) le card stanno sotto la testata del loro blocco, col tag A1, A2…
       const bl5 = (!isRecoverySession && sedutaABlocchi(sel)) ? blocchiDi(sel) : null;
       const tag5 = {}, riemp5 = {};
@@ -4587,8 +4577,7 @@ function renderTraining(){
         const parsedReps = parseRepsRange(e.reps);
         // e.isTimed è il flag esplicito degli esercizi generati dal coach (durationBased)
         const isTimed = (parsedReps && parsedReps.kind === 'seconds') || !!e.isTimed;
-        // Training 410: a blocchi il registro si apre nella card (prima stava nel foglio del recupero, che lo copriva fino al bip)
-        const logForm = (isOpen && bl5) ? `<div class="ex5-registro-card">${_registroV5(e, nextSet, isTimed, parsedReps, bandaDi(e.name, sel, e), unitLbl, resistOptions)}</div>` : isOpen ? `
+        const logForm = isOpen ? `
           <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--s2);">
             <div style="font-size:11px;font-weight:700;color:var(--acc);font-family:var(--font-mono);margin-bottom:8px;">SERIE ${nextSet}</div>
             ${_tlRigaRepsRir(isTimed, parsedReps, _exPerLato(e, parsedReps), _contaPerLato(e, parsedReps))}
@@ -4641,21 +4630,24 @@ function renderTraining(){
         const cardClasses = ['exercise-card'];
         if(allDone) cardClasses.push('done');
         if(isOpen) cardClasses.push('logging');
-        if(v5Seduta && exIdx === primoDaFare) cardClasses.push('ex5-prossimo');
         // il RIR della seduta sta in testata (giro 2): sulla riga resta solo se l'esercizio ne ha uno suo (Training 460)
         const rirRiga = rirObiettivo(e, s) != null ? rirDiOggi(e, s) : null;   // Training 380: quello della settimana
         const mostraRir = rirRiga != null && !isTimed && (!v5Seduta || rirRiga !== rirSedutaOggi(s));
         const safeSel = String(sel).replace(/'/g, "\\'");
-        const menu5 = (v5Seduta && ST.ex5Menu === e.name) ? `
-            <div class="ex5-menu" role="menu">
-              ${!allDone ? `<button role="menuitem" onclick="event.stopPropagation();ST.ex5Menu=null;apriCambioOggi('${safeSel}','${safeName}')">Cambia per oggi</button>` : ''}
-              <button role="menuitem" onclick="event.stopPropagation();ST.ex5Menu=null;openNoteEditor('${safeName}')">Aggiungi una nota</button>
-              <button role="menuitem" onclick="event.stopPropagation();ST.ex5Menu=null;openExerciseAI('${safeName}','${safeSel}')">Scheda dell'esercizio</button>
-              <button role="menuitem" class="ex5-menu-chiudi" onclick="event.stopPropagation();chiudiMenuEx5()">Chiudi</button>
-            </div>` : '';
-        const piu5 = (v5Seduta && !isOpen) ? `<button class="ex5-piu" aria-label="Altro" aria-expanded="${ST.ex5Menu === e.name}" data-ex="${esc(e.name)}" onclick="event.stopPropagation();toggleMenuEx5(this.dataset.ex);">⋯</button>` : '';
         // la nota: a veste accesa il blocco si vede solo se c'è (o si sta scrivendo), «Aggiungi una nota» sta nel ⋯
         const notaHTML = (v5Seduta && !ST.trainNotes[e.name] && ST.trainNoteEditing !== e.name) ? '' : _renderTrainNoteBlock(e.name);
+        if(v5Seduta){   // la riga della veste «verde unico»: chiusa dice i numeri, aperta ha tutto il resto
+          const riga = (t) => t ? `<p>${t}</p>` : '', inizio = loggedKeys.length === 0, banda = bandaDi(e.name, sel, e), adesso5 = adessoDi(sel, bl5);
+          const dettagli = (suggestion && !allDone ? (inizio ? _rigaNumeriHTML(e.name, sel) : riga(varianteFacileHTML(e.name, sel, _tsParole(suggestion)))) : '')
+            + riga([mostraRir ? `margine ${rirRiga} ripetizioni` : '', `recupero ${restCompact}`, muscles ? esc(muscles.toLowerCase()) : ''].filter(Boolean).join(' · ')) + _rigaSurrogatoHTML(rigaSurrogatoDi(e), 14)
+            + (cycleWk.isScarico && inizio ? riga(`<b>Scarico:</b> ${banda ? (banda === 'resistenza' ? 'elastico un livello più leggero' : 'banda un livello più facile') : `resistenza −${unitLbl === 'kg' ? '5 kg' : '20 lbs'} rispetto all'ultima seduta`}, almeno 3 ripetizioni di margine.`) : '')
+            + (softRet && inizio ? riga(`<b>Rientro:</b> ${banda ? (banda === 'resistenza' ? 'elastico un livello più leggero' : 'banda un livello più facile') : _softReturnRowText(e.name, sel)}, ${ZTQuadro.RIENTRO.RIR_PIU} ripetizione in più di margine.`) : '')
+            + (e.oggiAlPostoDi && inizio ? `<button class="hs-link" onclick="annullaCambioOggi('${sel}','${safeName}')">Torna a ${esc(e.oggiAlPostoDi.name)}</button>` : '');
+          const inCorso = adesso5 && adesso5.voce.ex.name === e.name;
+          return tsEsercizioHTML({ ex:e, sel, tag: tag5[e.name] || exIdx + 1, riemp: riemp5[e.name], serie: badges, qui: inCorso, dettagli, note: inCorso && !_tsRecupero() && ST.trainNoteEditing === e.name ? '' : notaHTML,
+            registro: ST.trainLogOpen && ST.trainLogOpen.sessionId === sel && ST.trainLogOpen.exName === e.name && !inCorso ? _tsRegistro(e, sel, ST.trainLogOpen.setNum) : '',
+            aperto: (ST.trainLogOpen && ST.trainLogOpen.exName === e.name && !inCorso) || (ST.editLogKey || '').startsWith(`${sel}_${e.name}_`) || (ST.trainNoteEditing === e.name && (!inCorso || !!_tsRecupero())) });
+        }
         return `
           <div class="${cardClasses.join(' ')}" id="excard-${e.name.replace(/[^a-zA-Z0-9]/g,'_')}">
             <!-- HEADER cliccabile (apre modal scheda esercizio) -->
@@ -4667,8 +4659,7 @@ function renderTraining(){
                 <span class="ex-params-top">${e.sets} × ${esc(_bersaglioReps(e))}</span>
               </div>
               ${_rigaSurrogatoHTML(rigaSurrogatoDi(e), 12)}
-              ${riemp5[e.name] ? `<div class="ex-riempitivo-riga">Riempitivo leggero: si fa nel recupero degli altri due</div>` : ''}
-              ${equipmentUpper ? `<div class="ex-equipment-eyebrow">${equipmentUpper}</div>` : ''}
+                ${equipmentUpper ? `<div class="ex-equipment-eyebrow">${equipmentUpper}</div>` : ''}
               ${muscles?`<div class="ex-muscles">${muscles}</div>`:''}
               <div class="ex-meta-row">
                 ${mostraRir?`<span class="ex-rir-pill">RIR ${rirRiga}</span>`:''}
@@ -4678,28 +4669,23 @@ function renderTraining(){
             ${(cycleWk.isScarico && loggedKeys.length === 0) ? `<div class="ex-suggestion" style="color:${SALVIA_SCARICO};"><b>SCARICO</b> · ${bandaDi(e.name, sel, e) ? (bandaDi(e.name, sel, e) === 'resistenza' ? 'elastico un livello più leggero' : 'banda un livello più facile') : `resistenza −${unitLbl === 'kg' ? '5 kg' : '20 lbs'} rispetto all’ultima sessione`} · RIR 3+</div>` : ''}
             ${(softRet && loggedKeys.length === 0) ? `<div class="ex-suggestion" style="color:${RIENTRO_BLU};"><b>RIENTRO</b> · ${bandaDi(e.name, sel, e) ? (bandaDi(e.name, sel, e) === 'resistenza' ? 'elastico un livello più leggero' : 'banda un livello più facile') : _softReturnRowText(e.name, sel)} · RIR +${ZTQuadro.RIENTRO.RIR_PIU}</div>` : ''}
             ${e.oggiAlPostoDi ? `<div class="ex-suggestion" style="color:var(--t3);">🔁 OGGI AL POSTO DI ${esc(e.oggiAlPostoDi.name)}${loggedKeys.length === 0 ? ` · <a href="#" onclick="event.preventDefault();event.stopPropagation();annullaCambioOggi('${sel}','${safeName}')" style="color:var(--acc);font-weight:700;">torna a quello ›</a>` : ''}</div>` : ''}
-            ${suggestion ? ((v5Seduta && loggedKeys.length === 0) ? _rigaNumeriHTML(e.name, sel) : `<div class="ex-suggestion">${varianteFacileHTML(e.name, sel, suggestion)}</div>`) : ''}
+            ${suggestion ? `<div class="ex-suggestion">${varianteFacileHTML(e.name, sel, suggestion)}</div>` : ''}
             ${(badges || emptyBadges) ? `<div class="ex-set-pills-row">${badges}${emptyBadges}</div>` : ''}
             <!-- ACTION ROW: progress + bottone +S{n} o badge DONE -->
             <div class="ex-action-row">
               <span class="ex-progress${allDone?' done':''}">${loggedKeys.length}/${e.sets} serie${allDone?' ✓':''}</span>
-              ${(!allDone && !isOpen && !v5Seduta) ? `<button class="ex-cambia-oggi" onclick="event.stopPropagation();apriCambioOggi('${sel}','${safeName}')" style="background:none;border:none;color:var(--acc);font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:.04em;cursor:pointer;padding:4px 6px;margin-left:auto;">Cambia per oggi ›</button>` : ''}
-              ${piu5}
+              ${(!allDone && !isOpen) ? `<button class="ex-cambia-oggi" onclick="event.stopPropagation();apriCambioOggi('${sel}','${safeName}')" style="background:none;border:none;color:var(--acc);font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:.04em;cursor:pointer;padding:4px 6px;margin-left:auto;">Cambia per oggi ›</button>` : ''}
               ${allDone
                 ? `<span class="ex-done-badge">✓ DONE</span>`
                 : !isOpen
                   ? `<button class="ex-add-set-btn" onclick="openTrainExec('${sel}','${safeName}',${nextSet});">▶ Inizia S${nextSet}</button>`
                   : ''}
             </div>
-            ${menu5}
             ${notaHTML}
             ${logForm}
           </div>`;
       });
-      const cardDi = {};
-      if(exerciseCardList) s.exercises.forEach((e, i) => { cardDi[e.name] = exerciseCardList[i]; });
       const exerciseCards = isRecoverySession ? _renderRecoverySection(s, sel)
-        : bl5 ? _rigaAdessoHTML(sel, bl5) + bl5.map(b => _testaBloccoHTML(b, sel) + b.voci.map(v => cardDi[v.ex.name] || '').join('')).join('')
         : exerciseCardList.join('');
 
       const audioBanner = ST.audioBlocked
@@ -4745,45 +4731,45 @@ function renderTraining(){
           </div>`;
       }
 
-      // La veste nuova, Giro 1 del Training (schizzo della Seduta approvato da Ignazio il 29/10/2026): con html.v5 la seduta
-      // comincia con la testata della zona Training (_testaSedutaV5) e ha i titoli di sezione veri; i dati e i tasti sono questi.
-      const v5 = v5Seduta;
-      if(v5) heroBlock = _testaSedutaV5(s, sel, subnav, tabs);
-      body = `
-        <div style="padding:16px 16px calc(96px + env(safe-area-inset-bottom));"${v5 ? ' class="t5-seduta"' : ''}>
-          ${v5 ? '' : `<button onclick="closeTrainingSession();"
+      const finisherHTML = (s.finisher && s.finisher.exercises && s.finisher.exercises.length > 0 && tabataInCoda()) ? (() => {
+        const fin = s.finisher;
+        const durMin = Math.round(fin.totalRounds ? fin.totalRounds*(fin.work_sec+fin.rest_sec)/60 : fin.round*(fin.work_sec+fin.rest_sec)/60);
+        const exList = fin.exercises.map((e,i)=>`<li style="padding:4px 0;">${i+1}. ${e.name}</li>`).join('');
+        return `
+        <div style="margin-top:20px;padding:14px;border-radius:12px;background:var(--s1);border:1px solid var(--s2);">
+          <div style="font-size:10px;font-weight:700;color:var(--t2);font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;">🔥 TABATA FINALE · ~${durMin} MIN</div>
+          <div style="font-size:14px;color:var(--t2);font-family:var(--font-sans);margin-bottom:4px;">${fin.round} round · ${fin.work_sec}s lavoro / ${fin.rest_sec}s recupero · 4 esercizi alternati</div>
+          <ul style="margin:8px 0 12px 0;padding-left:16px;font-size:13px;color:var(--t2);font-family:var(--font-sans);list-style:none;">${exList}</ul>
+          <button onclick="tabataFlowStart();"
+            style="width:100%;padding:12px;background:var(--err);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">
+            ▶ Start Finisher
+          </button>
+        </div>` ;
+      })() : '';
+      if(document.documentElement.classList.contains('v5')){
+        const righe = {};
+        if(exerciseCardList) s.exercises.forEach((e, i) => { righe[e.name] = exerciseCardList[i]; });
+        body = tsSedutaHTML({ s, sel, blocchi: bl5 || [], righe, avvisi: audioBanner + softReturnBanner, prima: activationSection + warmupSection, finisher: finisherHTML,
+          scarico: !!scaricoBadge, rientro: !!softRet, recupero: isRecoverySession ? exerciseCards : '' });
+      } else body = `
+        <div style="padding:16px 16px calc(96px + env(safe-area-inset-bottom));">
+          <button onclick="closeTrainingSession();"
             style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;color:var(--t2);font-size:13px;font-family:var(--font-sans);font-weight:600;padding:0;margin-bottom:16px;">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
             I tuoi giorni
-          </button>`}
-          ${v5 ? heroBlock : ''}
+          </button>
           ${audioBanner}
           ${_renderRestStriscia()}
-          ${v5 ? '' : heroBlock}
+          ${heroBlock}
 
           ${softReturnBanner}
-          ${v5 ? '<h2 class="sez5">Prima di iniziare</h2>' : ''}
           ${activationSection}
 
           ${warmupSection}
 
-          ${v5 ? `<h2 class="sez5">${bl5 ? `${bl5.length} blocchi · ${bl5.reduce((a, b) => a + b.serie, 0)} serie · circa ${minutiSeduta(s)} min` : `Esercizi · ${s.exercises.length}`}</h2>` : `<div style="font-size:12px;font-weight:700;color:var(--t3);font-family:var(--font-mono);letter-spacing:.06em;margin-bottom:12px;">ESERCIZI</div>`}
+          <div style="font-size:12px;font-weight:700;color:var(--t3);font-family:var(--font-mono);letter-spacing:.06em;margin-bottom:12px;">ESERCIZI</div>
           ${exerciseCards}
-          ${(s.finisher && s.finisher.exercises && s.finisher.exercises.length > 0 && tabataInCoda()) ? (() => {
-            const fin = s.finisher;
-            const durMin = Math.round(fin.totalRounds ? fin.totalRounds*(fin.work_sec+fin.rest_sec)/60 : fin.round*(fin.work_sec+fin.rest_sec)/60);
-            const exList = fin.exercises.map((e,i)=>`<li style="padding:4px 0;">${i+1}. ${e.name}</li>`).join('');
-            return `
-            <div style="margin-top:20px;padding:14px;border-radius:12px;background:var(--s1);border:1px solid var(--s2);">
-              <div style="font-size:10px;font-weight:700;color:var(--t2);font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;">🔥 TABATA FINALE · ~${durMin} MIN</div>
-              <div style="font-size:14px;color:var(--t2);font-family:var(--font-sans);margin-bottom:4px;">${fin.round} round · ${fin.work_sec}s lavoro / ${fin.rest_sec}s recupero · 4 esercizi alternati</div>
-              <ul style="margin:8px 0 12px 0;padding-left:16px;font-size:13px;color:var(--t2);font-family:var(--font-sans);list-style:none;">${exList}</ul>
-              <button onclick="tabataFlowStart();"
-                style="width:100%;padding:12px;background:var(--err);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">
-                ▶ Start Finisher
-              </button>
-            </div>` ;
-          })() : ''}
+          ${finisherHTML}
           ${Object.keys(ST.trainLoggedSets).some(k=>k.startsWith(sel+'_')&&k.endsWith('_'+today)) ? `
           <button onclick="completeSession('${sel}');"
             style="width:100%;margin-top:8px;padding:14px;background:var(--acc);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">
@@ -4791,6 +4777,9 @@ function renderTraining(){
           </button>` : ''}
         </div>`;
 
+
+  } else if(subnav === 'piano' && _tsVeste()){
+    body = tsProgrammaHTML();
   } else if(subnav === 'piano'){
     // ── Piano tab ───────────────────────────────────────────
     const DAY_SPLIT = [
@@ -5269,12 +5258,13 @@ function renderTraining(){
       // chip grafico — usa classi CSS; il 1RM solo con un carico
       const activeChart = (ST.trainProgChart === '1rm' && misura.tipo !== 'carico') ? 'carico' : (ST.trainProgChart || 'carico');
       const chipMisura = { carico:'Carico', banda:'Banda', sec:'Tenuta', reps:'Ripetizioni' }[misura.tipo];
-      const chartChips = [
+      const scelteGrafico = [
         ['carico', chipMisura],
         ...(misura.tipo === 'carico' ? [['1rm','1RM Stimato']] : []),
         ['volume','Volume Totale'],
         ['zone','Zone'],
-      ].map(([v,lbl]) =>
+      ];
+      const chartChips = scelteGrafico.map(([v,lbl]) =>
         `<button class="prog-chip${activeChart===v?' active':''}" onclick="ST.trainProgChart='${v}';renderTraining();">${lbl}</button>`
       ).join('');
 
@@ -5344,7 +5334,13 @@ function renderTraining(){
         <div style="font-size:13px;line-height:1.6;color:var(--t1);font-family:var(--font-sans);">${insightText}</div>
       </div>`;
 
-      contentHTML = `
+      const nudo = (h) => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/\breps\b/, 'ripetizioni').trim();
+      contentHTML = _tsVeste() ? tsEsercizioGrafico({ attiva: activeChart, grafico: chartSvg, frase: insightText,
+        scelte: scelteGrafico.map(([v, l]) => [v, { '1rm':'Massimale', volume:'Volume' }[v] || l]),
+        numeri: [[(bestV || misura.tipo === 'banda') ? nudo(conUnita(bestV)) : '—', 'migliore'],
+          misura.tipo === 'carico' ? [best1rm ? `${best1rm} ${u}` : '—', 'massimale stimato'] : [nudo(conUnita(ultimaV)), 'ultima volta'],
+          [sessioni, sessioni === 1 ? 'seduta' : 'sedute'],
+          [diffTrend == null ? '—' : `${diffTrend > 0 ? '+' : diffTrend < 0 ? '−' : ''}${String(Math.abs(Math.round(diffTrend * 10) / 10)).replace('.', ',')}${u && diffTrend ? ' ' + nudo(u) : ''}`, diffTrend == null ? 'andamento, da 4 sedute' : 'le ultime 2 sulle 2 prima']] }) : `
         <div class="prog-chip-row">${chartChips}</div>
         <div style="background:#fff;border-radius:16px;padding:16px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
           ${chartSvg}
@@ -5353,7 +5349,7 @@ function renderTraining(){
         ${coachInsight}`;
     }
 
-    body = `
+    body = _tsVeste() ? tsProgressioneHTML(dropdownHTML, contentHTML) : `
       <div style="padding:16px;">
         ${calStripHTML}
         ${dropdownHTML}
@@ -5429,7 +5425,9 @@ function renderTraining(){
   let countdownHTML = '';
   // Foglio ridotto (Training 370, scelta di Ignazio del 14 ottobre 2026): niente foglio, la striscia in
   // cima alla seduta tiene il tempo; il foglio torna da solo quando il recupero finisce (PRONTO!)
-  if(ST.trainCountdown && ST.trainCountdown.ridotto && !ST.trainCountdown.done){
+  if(ST.trainCountdown && ST.trainCountdown.blocco && _tsVeste()){
+    // veste nuova: il recupero sta nella seduta stessa, col cerchio che scende e la scheda «Poi» (app/training_scala.js)
+  } else if(ST.trainCountdown && ST.trainCountdown.ridotto && !ST.trainCountdown.done){
     countdownHTML = '';
   } else if(ST.trainCountdown){
     const cd = ST.trainCountdown;
@@ -5692,7 +5690,7 @@ function renderTraining(){
         <div class="train-exec-header">
           <div class="train-exec-eyebrow">
             <span class="train-exec-eyebrow-dot"></span>
-            <span>SERIE ${ex2.setNum} ${v5e ? 'DI' : '/'} ${tot}${v5e ? ((rirVal != null && !isTimed) ? ` · RIR ${rirVal}` : '') : ' · IN CORSO'}</span>
+            <span>${v5e ? 'Serie' : 'SERIE'} ${ex2.setNum} ${v5e ? 'di' : '/'} ${tot}${v5e ? ((rirVal != null && !isTimed) ? `, margine ${rirVal}` : '') : ' · IN CORSO'}</span>
           </div>
           <button class="train-exec-back" onclick="trainExecBack()" aria-label="Indietro">‹ Indietro</button>
         </div>
@@ -5931,10 +5929,11 @@ function renderTraining(){
     </div>`;
   }
 
-  // veste nuova: con la seduta aperta le linguette stanno nella sua testata; fuori dalla seduta (Programma, Progressione)
-  // c'è la testata della zona Training con le stesse linguette (_testaTrainingV5)
-  const navSopra = body.includes('class="t5-testa"') ? '' : (document.documentElement.classList.contains('v5') ? _testaTrainingV5(subnav, tabs) : navHTML);
-  document.getElementById('page-training').innerHTML = navSopra + body + versionFooter() + modalHTML + countdownHTML + execHTML + dayDetailHTML + deleteSetConfirmHTML + deleteWorkoutConfirmHTML + tabataHTML + warmupInfoHTML + _renderCambioOggiSheet() + _renderRiepilogoSessione();
+  const v5 = _tsVeste(), fogli = modalHTML + countdownHTML + execHTML + dayDetailHTML + deleteSetConfirmHTML + deleteWorkoutConfirmHTML + tabataHTML + warmupInfoHTML + _renderCambioOggiSheet() + _renderRiepilogoSessione();
+  const pagina = document.getElementById('page-training');
+  // veste «verde unico» (app/training_scala.js): i fogli stanno dentro il contenitore, così prendono gli stessi colori
+  if(v5) _tsTieniGif(pagina, `<div class="hs ns ts">${body}${versionFooter()}${fogli}</div>`);
+  else pagina.innerHTML = navHTML + body + versionFooter() + fogli;
 }
 
 // openExerciseAI — apre modal scheda esercizio con sezioni structured + AI Coach
@@ -6397,6 +6396,7 @@ function execTimerStartPause(sec, _baseMs){
 }
 
 function openTrainExec(sessionId, exName, setNum){
+  tsSegnaInizio(sessionId);
   const _exDef = findExercise(exName, sessionId);
   const _pr = (_exDef && _exDef.reps && typeof parseRepsRange === 'function') ? parseRepsRange(_exDef.reps) : null;
   const _isTimed = _pr && _pr.kind === 'seconds';
@@ -6538,42 +6538,6 @@ function _tlRirSelect(){
                 </select>`;
 }
 
-// ── La veste nuova, Giro 1 del Training (schizzo approvato da Ignazio il 29/10/2026), solo con html.v5 ──
-// La testata della seduta nel blu della zona: il ritorno, il tipo, il nome, serie e tempo (#train-work-display, lo stesso che
-// il cronometro aggiorna), Programma · Progressione. Giro 2 (31 ottobre 2026, scelta di Ignazio): fuoco, peso, ⚙ ed Esci non stanno
-// più nelle testate di Nutrition, Training e Body (sono in Home e nelle Impostazioni).
-function _testaSedutaV5(s, sel, subnav, tabs){
-  const today = todayKey();
-  const totalSets = (s.exercises || []).reduce((acc, ex) => acc + (Number(ex.sets) || 0), 0);
-  const doneSets = Object.keys(ST.trainLoggedSets).filter(k => k.startsWith(sel + '_') && k.endsWith('_' + today)).length;
-  const pct = totalSets > 0 ? Math.min(100, Math.round((doneSets / totalSets) * 100)) : 0;
-  const tipo = [s.type ? s.type.toUpperCase() : '', s.rir != null ? 'RIR ' + rirSedutaOggi(s) : ''].filter(Boolean).join(' · ');
-  return `
-    <div class="t5-testa">
-      <div class="t5-su"><button class="t5-indietro" onclick="closeTrainingSession();">‹ I tuoi giorni</button></div>
-      <div class="t5-sopra">Oggi${tipo ? ' · ' + tipo : ''}${s.rir != null ? ' <span class="info-icon" onclick="showInfoModal(\'rir\')">i</span>' : ''}</div>
-      <h1 class="t5-titolo">${esc(s.name)}</h1>
-      <div class="t5-dati">
-        <div><b>${doneSets}/${totalSets}</b><small>serie</small></div>
-        <div><b id="train-work-display">${workTimeFormat(workTimeCurrent(sel))}</b><small>tempo</small></div>
-        <div><b>${(s.exercises || []).length}</b><small>esercizi</small></div>
-      </div>
-      <div class="t5-barra"><i style="width:${pct}%"></i></div>
-      <nav class="t5-seg">${tabs.map(t => `<button class="${subnav === t.id ? 'on' : ''}" onclick="ST.trainTab='${t.id}';if(ST.trainSession)closeTrainingSession();else renderTraining();">${t.label}</button>`).join('')}</nav>
-    </div>`;
-}
-// La testata del Training fuori dalla seduta (Programma e Progressione): la data, il titolo e le due linguette con gli stessi
-// tocchi di prima.
-function _testaTrainingV5(subnav, tabs){
-  const oggi = new Date();
-  const data = `${['DOM','LUN','MAR','MER','GIO','VEN','SAB'][oggi.getDay()]} ${oggi.getDate()} ${['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'][oggi.getMonth()]}`;
-  return `
-    <div class="t5-testa t5-pagina">
-      <div class="t5-su"><span class="n5-sopra">${data}</span></div>
-      <h1 class="t5-titolo">Training</h1>
-      <nav class="t5-seg">${tabs.map(t => `<button class="${subnav === t.id ? 'on' : ''}" onclick="ST.trainTab='${t.id}';if(ST.trainSession)closeTrainingSession();else renderTraining();">${t.label}</button>`).join('')}</nav>
-    </div>`;
-}
 // Il registro della serie nel recupero come tre domande numerate, una sotto l'altra: ripetizioni, carico, RIR.
 // Le tendine sono quelle di sempre (_tlRepsSelect, _tlRirSelect, bandPickerHTML, #tl-resist), «Salva» e ✕ anche.
 function _registroV5(ex, setNum, isTimed, parsedReps, isPullUp, unitLbl, resistOptions){
@@ -6810,6 +6774,7 @@ function _activationFlowTick(){
   renderTraining();
 }
 function activationFlowStart(){
+  if(ST.trainSession) tsSegnaInizio(ST.trainSession);
   // Mutual exclusion: non avviare se recovery / warm-up flow è running
   if(ST.trainRecoveryFlow && ST.trainRecoveryFlow.running) return;
   if(ST.trainWarmupFlow && ST.trainWarmupFlow.running) return;
@@ -7554,6 +7519,7 @@ function _warmupFlowTick(){
   renderTraining();
 }
 function warmupFlowStart(){
+  if(ST.trainSession) tsSegnaInizio(ST.trainSession);
   const sess = getTrainingSession(ST.trainSession);
   if(!sess || !Array.isArray(sess.warmup) || sess.warmup.length === 0){
     showToast('Nessun riscaldamento specifico in questa sessione', 'ℹ️');

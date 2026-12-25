@@ -61,25 +61,25 @@ const atteso = (nome, got, exp) => {
   W.renderTraining();
   const PIE = 'Piegamenti assistiti elastico', REM = 'Rematore manubri presa inversa panca inclinata';
   const riga = () => [(doc.querySelector('.adesso5-nome') || {}).textContent.replace(' ⓘ', '').trim(), ((doc.querySelector('.adesso5-sopra') || {}).textContent.match(/serie \d+ di \d+/) || [''])[0]];
-  atteso('in cima la riga «Adesso»: A1 Piegamenti, serie 1 di 3', riga(), ['A1' + W.nomeCortoConTag(PIE), 'serie 1 di 3']);
-  atteso('le testate dei blocchi, con «Prepara»', [...doc.querySelectorAll('.blocco5-lettera')].map(x => x.textContent).join('') + ' · ' + doc.querySelector('.blocco5-prepara').textContent, 'ABCD · PreparaElastico · Panca');
-  atteso('sulle card il tag del blocco al posto del numero', doc.querySelector('#excard-Piegamenti_assistiti_elastico .ex-num-box').textContent.trim(), 'A1');
-  atteso('il titolo della lista dice blocchi, serie e minuti', doc.querySelector('.t5-seduta h2.sez5:last-of-type') && [...doc.querySelectorAll('h2.sez5')].map(x => x.textContent).find(x => /blocchi/.test(x)), '4 blocchi · 30 serie · circa 85 min');
+  atteso('in cima la riga «Adesso»: A1 Piegamenti, serie 1 di 3', riga(), [W.nomeCortoConTag(PIE), 'serie 1 di 3']);
+  atteso('le testate dei blocchi, con «Prepara»', [...doc.querySelectorAll('.ts-blocco')].map(x => x.id.slice(-1)).join('') + ' · ' + doc.querySelector('.ts-blocco p').textContent.split('.')[0], 'ABCD · Prepara elastico, panca');
+  atteso('sulle card il tag del blocco al posto del numero', doc.querySelector('#excard-Piegamenti_assistiti_elastico .ts-tag').textContent.trim(), 'A1');
+  atteso('il titolo della lista dice blocchi, serie e minuti', doc.querySelector('#ts-elenco .ns-sotto').textContent.split('.')[0], '4 blocchi, 30 serie, circa 85 minuti');
   atteso('le ripetizioni sono già scritte', doc.getElementById('adesso5-reps').textContent, '4');
   // ── Training 411: il carico nella riga «Adesso», con − e +, e quello scelto è quello salvato ──
   atteso('411 · il carico c\'è (esercizio con l\'elastico in libbre), vuoto la prima volta', [!!doc.getElementById('adesso5-carico'), doc.getElementById('adesso5-carico').textContent], [true, '—']);
   W.adessoCarico(1); W.adessoCarico(1); W.adessoCarico(1); W.adessoCarico(1); W.adessoCarico(-1);
   atteso('411 · + e − vanno coi passi del registro (10 lbs): — → 10 → 20 → 30 → 40 → 30', doc.getElementById('adesso5-carico').textContent, '30');
-  atteso('411 · l\'attrezzo e «Apri il registro completo»', [doc.querySelector('.adesso5-attrezzo').textContent, !!doc.querySelector('.adesso5-registro-pieno')], ['ELASTICO', true]);
+  atteso('411 · l\'attrezzo e «Registro»', [doc.querySelector('.adesso5-attrezzo').textContent, !!doc.querySelector('.adesso5-registro-pieno')], ['Elastico', true]);
   await W.fattaAdesso();
   atteso('411 · la serie è salvata col carico scelto', [t.training_logs[0].resistance, t.training_logs[0].reps], ['30', 4]);
   const cd = () => ST.trainCountdown ? [ST.trainCountdown.exName, ST.trainCountdown.total, ST.trainCountdown.blocco && ST.trainCountdown.blocco.tag] : null;
   atteso('«Fatta»: la serie è salvata e parte UN timer, 60 s, verso A2 Rematore', [Object.keys(ST.trainLoggedSets).length, t.training_logs.length, cd()], [1, 1, [REM, 60, 'A2']]);
   W.renderTraining();
-  atteso('il timer dice «Poi A2 · serie 1 di 3» e si può correggere la serie appena fatta', [/POI A2 · SERIE 1 DI 3/.test(doc.body.innerHTML), !!doc.querySelector('.rest-hero-correggi')], [true, true]);
+  atteso('il timer dice «Poi A2 · serie 1 di 3» e si può correggere la serie appena fatta', [doc.querySelector('.ns-ora-qui').textContent, !!doc.querySelector('.ts-correggi'), !!doc.querySelector('.rest-modal-overlay')], ['PoiA2, serie 1 di 3', true, false]);
   W.skipCountdown();
   W.renderTraining();
-  atteso('dopo il timer, «Adesso» è A2 Rematore', riga(), ['A2' + W.nomeCortoConTag(REM), 'serie 1 di 3']);
+  atteso('dopo il timer, «Adesso» è A2 Rematore', riga(), [W.nomeCortoConTag(REM), 'serie 1 di 3']);
   // (il riferimento della seconda serie si prova più sotto, a A1 serie 2)
   // la strada di sempre: «Inizia» → «Fine serie» → registro → «Salva»
   W.openTrainExec('upperA', REM, 1);

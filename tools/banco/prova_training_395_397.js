@@ -1,7 +1,7 @@
 // Training 395 · 396 · 397 (19 novembre 2026, tre feedback di Ignazio dalla seduta).
 //   395 · nel recupero «Salta» e «riduci» stanno sulla stessa riga, uguali fra le serie e fra due esercizi, a sinistra
 //         dell'insetto «Invia Feedback» (che copriva «riduci»).
-//   396 · il menu «⋯» della card si chiude: un altro tocco sui puntini, la riga «Chiudi», un tocco fuori.
+//   396 · la riga dell'esercizio si apre e si chiude al tocco (fino al 25 dicembre 2026 era il menu «⋯»).
 //   397 · negli esercizi a tempo (attivazione, riscaldamento) la GIF non si ridisegna a ogni secondo; il riquadro non si
 //         chiude a metà; alla fine prima suona il bip, poi si chiude.
 //   node tools/banco/prova_training_395_397.js
@@ -52,21 +52,12 @@ const scheda = { sessioni: [ { id:'upperA', name:'Upper A', type:'Ipertrofia', r
   doc.querySelector('.rest-hero-skip').click();
   atteso('395 · «Salta» chiude il recupero', [!!ST.trainCountdown, !!doc.querySelector('.rest-modal-overlay')], [false, false]);
 
-  // ── 396 · il menu «⋯» ──
-  const menu = () => !!doc.querySelector('.ex5-menu');
-  const puntini = (nome) => [...doc.querySelectorAll('.ex5-piu')].find(x => x.dataset.ex === nome);
-  puntini(APO).click();
-  atteso('396 · il tocco sui puntini apre il menu, anche con un apostrofo nel nome', [menu(), ST.ex5Menu], [true, APO]);
-  puntini(APO).click();
-  atteso('396 · un altro tocco sui puntini lo chiude', [menu(), ST.ex5Menu], [false, null]);
-  puntini(APO).click();
-  doc.querySelector('.ex5-menu-chiudi').click();
-  atteso('396 · la riga «Chiudi» lo chiude', [menu(), ST.ex5Menu], [false, null]);
-  puntini(APO).click();
-  doc.querySelector('.ex5-menu').dispatchEvent(new W.MouseEvent('click', { bubbles:true }));
-  atteso('396 · un tocco dentro il menu non lo chiude', menu(), true);
-  doc.body.dispatchEvent(new W.MouseEvent('click', { bubbles:true }));
-  atteso('396 · un tocco fuori lo chiude', [menu(), ST.ex5Menu], [false, null]);
+  // ── 396 · dal 25 dicembre 2026 al posto del menu «⋯» la riga dell'esercizio si apre e si chiude al tocco ──
+  const testa = () => [...doc.querySelectorAll('.ts-es-testa')].find(x => x.dataset.ex === APO), voci = () => [...doc.querySelectorAll('.ts-es-tasti button')].map(x => x.textContent.trim());
+  testa().click();
+  atteso('396 · il tocco apre la riga, anche con un apostrofo nel nome, con tutte le azioni', [testa().getAttribute('aria-expanded'), voci()], ['true', ['Inizia la serie 1', 'Come si fa', 'Cambia per oggi', 'Nota']]);
+  testa().click();
+  atteso('396 · un altro tocco la chiude', [testa().getAttribute('aria-expanded'), voci()], ['false', []]);
 
   // ── 397 · attivazione: la GIF resta, il riquadro non si chiude a metà, prima il bip poi la chiusura ──
   ST.attivazioneGif = { 'slug:vacuum-addominale': { url:'https://esempio.test/vacuum.gif', status:'cached' } };

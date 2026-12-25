@@ -248,10 +248,10 @@ document.documentElement.setAttribute('data-misura',JSON.stringify(r));},300));<
     ST.trainAnticipato = 'upperA'; W.openTrainingSession('upperA'); await attendi(500);
     momenti[v5 ? 'seduta' : 'seduta_spenta'] = fotografa(W);
     if(v5){
-      // giro 2: il ⋯ apre le tre voci; il foglio dell'esercizio ha la frase sui carichi indicativi
-      ST.ex5Menu = 'Rematore elastico'; W.renderTraining(); await attendi(100);
+      // la riga aperta: tutte le azioni dell'esercizio (veste «verde unico», 25 dicembre 2026); il foglio dell'esercizio ha la frase sui carichi indicativi
+      W.tsApri('Rematore elastico'); await attendi(100);
       momenti.seduta_menu = fotografa(W);
-      ST.ex5Menu = null;
+      ST.tsAperto = null;
       ST.exerciseAIOpen = { exName:'Panca elastico', sessionId:'upperA', setup:[], execution:[], commonErrors:[], muscles:[], content:'', loading:false, executionLoading:false }; W.renderTraining(); await attendi(100);
       unita.foglio = (W.document.querySelector('.ex5-nota-carico') || {}).textContent || null;
       ST.exerciseAIOpen = null; W.renderTraining(); await attendi(100);
@@ -291,15 +291,15 @@ const alti=s=>[...document.querySelectorAll(s)].filter(vis).map(e=>({t:(e.getAtt
 const g=(s,p)=>{const e=document.querySelector(s);return e?getComputedStyle(e)[p]:null;};
 const r={header:g('#header','display'),testa:g('.t5-testa','backgroundColor'),chipSeduta:document.querySelectorAll('.t5-testa :is(.t5-chip,.t5-tondo,.t5-dx,[onclick^="openSettingsModal"],[onclick^="openWeighInSheet"],[onclick^="logout"])').length,serieTesta:g('.train-exec-header','backgroundColor'),recupero:g('.rest-hero','backgroundColor'),
 cronometro:document.querySelectorAll('#train-work-display').length,linguetteSopra:!!document.querySelector('.nutrition-subnav'),vecchioEsercizi:[...document.querySelectorAll('#page-training div')].some(d=>d.textContent.trim()==='ESERCIZI'),
-sezioni:[...document.querySelectorAll('#page-training .sez5')].map(e=>e.textContent.trim()),
-testi:testi('.t5-testa,.train-exec-header,.train-exec-ex-name,.train-exec-badges,.rest-hero,.tl5-registro,.t5-seduta .ex5-riga,.t5-seduta .ex5-menu,.att5-riga,.te5-numeri,.te5-senza-gif').filter(x=>x.c<4.5),
-tasti:alti('.t5-testa button,.t5-seduta .ex-add-set-btn,.train-exec-back,.train-exec-finish-btn,.rest-hero-skip,.tl5-salva,.tl5-chiudi,.ex5-piu,.ex5-menu button,button.ex5-riga,.att5-inizia,.att5-testo').filter(x=>x.h<44),
-nTasti:alti('.t5-testa button,.t5-seduta .ex-add-set-btn,.train-exec-back,.train-exec-finish-btn,.rest-hero-skip,.tl5-salva,.tl5-chiudi,.ex5-piu,.ex5-menu button,button.ex5-riga,.att5-inizia,.att5-testo').length,
-righe:[...document.querySelectorAll('.t5-seduta .ex5-riga')].map(e=>e.textContent.trim()),rirPillole:document.querySelectorAll('#page-training .ex-rir-pill').length,
+sezioni:[...document.querySelectorAll('#page-training :is(.sez5,.ns-sez h2)')].map(e=>e.textContent.trim()),
+testi:testi('.ts,.t5-testa,.train-exec-header,.train-exec-ex-name,.train-exec-badges,.rest-hero,.tl5-registro,.att5-riga,.te5-numeri,.te5-senza-gif').filter(x=>x.c<4.5),
+tasti:alti('.ts button,.train-exec-back,.train-exec-finish-btn,.rest-hero-skip,.tl5-salva,.tl5-chiudi').filter(x=>x.h<44),
+nTasti:alti('.ts button,.train-exec-back,.train-exec-finish-btn,.rest-hero-skip,.tl5-salva,.tl5-chiudi').length,
+riferimento:(document.getElementById('adesso5-riferimento')||{}).textContent,gifQui:!!document.querySelector('#adesso5 .ts-gif'),righe:[...document.querySelectorAll('.t5-seduta .ex5-riga')].map(e=>e.textContent.trim()),rirPillole:document.querySelectorAll('#page-training .ex-rir-pill').length,
 cambia:[...document.querySelectorAll('.ex-cambia-oggi')].filter(vis).length,inizia:[...document.querySelectorAll('#page-training .ex-add-set-btn')].map(e=>e.textContent.trim()),
 prossimo:[...document.querySelectorAll('#page-training .exercise-card')].map(c=>c.classList.contains('ex5-prossimo')),piu:document.querySelectorAll('.ex5-piu').length,
 attivazione:{righe:document.querySelectorAll('.att5-riga').length,voci:document.querySelectorAll('.att5-voce').length,tasti:[...document.querySelectorAll('.att5 button')].map(b=>b.textContent.trim().replace(/\\s+/g,' ').slice(0,20))},
-menu:[...document.querySelectorAll('.ex5-menu button')].map(e=>e.textContent.trim()),
+menu:[...document.querySelectorAll('.ts-es-tasti button')].map(e=>e.textContent.trim()),
 placeholder:!!document.querySelector('.train-exec-gif-placeholder'),badges:document.querySelectorAll('.train-exec-badge').length,eyebrow:((document.querySelector('.train-exec-eyebrow')||{}).textContent||'').trim().replace(/\\s+/g,' '),
 numeri:(e=>e?[e.querySelector('b').textContent.trim(),((e.querySelector('span')||{}).textContent||'').trim(),e.classList.contains('te5-grande')]:null)(document.querySelector('.te5-numeri')),
 senzaGif:((document.querySelector('.te5-senza-gif')||{}).textContent||'').trim()||null,gifAlta:(e=>e?Math.round(e.getBoundingClientRect().height):0)(document.querySelector('.train-exec-gif')),
@@ -322,31 +322,29 @@ document.documentElement.setAttribute('data-misura',JSON.stringify(r));},300));<
       // giro 2 (30 ottobre 2026): una riga per i numeri, il RIR solo in testata, ⋯ al posto di «Cambia per oggi» e «+ Nota»,
       // «Inizia» su ogni riga ed evidenziato sul prossimo, l'attivazione in una riga; a veste spenta tutto com'era
       atteso('seduta spenta: niente righe nuove, «Cambia per oggi» su ogni esercizio, l\'attivazione di prima', [sp.righe, sp.cambia, sp.piu, sp.attivazione.righe, sp.rirPillole], [[], 2, 0, 0, 2]);
-      atteso('seduta accesa: i numeri di oggi in UNA riga («Come l\'ultima volta» se uguali, «Si parte da» la prima volta)', se.righe, ['Come l\'ultima volta · 40 lbs × 10', 'Si parte da 8 ripetizioni']);
+      atteso('seduta accesa: in «Adesso» i numeri di oggi in una riga, e il posto della GIF', [se.riferimento, se.gifQui], ['Come l\'ultima volta · 40 lbs × 10', true]);
       atteso('seduta accesa: il RIR della seduta solo in testata, «Cambia per oggi» non più sulle righe', [se.rirPillole, se.cambia], [0, 0]);
-      atteso('seduta accesa: «Inizia» su ogni riga, evidenziato sul prossimo esercizio, un ⋯ per riga', [se.inizia, se.prossimo, se.piu], [['▶ Inizia S1', '▶ Inizia S1'], [true, false], 2]);
       atteso('seduta accesa: il Blocco Attivazione è una riga con «Inizia», l\'elenco chiuso', [se.attivazione.righe, se.attivazione.voci, se.attivazione.tasti.some(t => t === 'Inizia'), se.attivazione.tasti.some(t => /Start/.test(t))], [1, 0, true, false]);
-      atteso('seduta accesa: il ⋯ apre tre voci e «Chiudi» (Training 396)', sm.menu, ['Cambia per oggi', 'Aggiungi una nota', 'Scheda dell\'esercizio', 'Chiudi']);
+      atteso('seduta accesa: la riga aperta ha tutte le azioni', sm.menu, ['Inizia la serie 1', 'Come si fa', 'Cambia per oggi', 'Nota']);
       atteso('la riga dei numeri: uguale, sale, scende (scarico), una ripetizione in più, la banda, la prima volta, senza obiettivo',
         [unita.uguale.testo, unita.uguale.ultima, unita.sale.testo, unita.sale.ultima, unita.scende.testo, unita.ripetizione, unita.banda, unita.prima, unita.senzaObiettivo],
         ['Come l\'ultima volta · 40 lbs × 10', null, '45 lbs × 10 · +5 lbs rispetto all\'ultima volta', 'Ultima volta · 40 lbs × 10 · RIR 2', '30 lbs × 8 · scarico, −10 lbs, −2 ripetizioni rispetto all\'ultima volta',
           '40 lbs × 11 · +1 ripetizione rispetto all\'ultima volta', 'banda Nera × 8 · banda più dura rispetto all\'ultima volta', 'Si parte da 8 ripetizioni', 'L\'ultima volta · 40 lbs × 10 · RIR 2']);
       atteso('la serie in corso e la grande della serie dicono la stessa cosa', [unita.uguale.grande, unita.uguale.piccolo, unita.sale.piccolo], ['40 lbs × 10', 'come l\'ultima volta', '+5 lbs rispetto all\'ultima volta']);
       atteso('serie in corso senza GIF: niente riquadro grigio, i numeri grandi e «Immagine non ancora pronta»', [sr.placeholder, sr.numeri, sr.senzaGif], [false, ['40 lbs × 10', 'come l\'ultima volta', true], 'Immagine non ancora pronta per questo esercizio']);
-      atteso('serie in corso: il RIR nella riga sopra il nome, niente pillole', [sr.eyebrow, sr.badges], ['SERIE 1 DI 3 · RIR 2', 0]);
+      atteso('serie in corso: il RIR nella riga sopra il nome, niente pillole', [sr.eyebrow, sr.badges], ['Serie 1 di 3, margine 2', 0]);
       atteso('serie in corso con la GIF: la GIF alta almeno 300 px e sotto la riga dei numeri, non grande', [sg.gifAlta >= 300, sg.numeri, sg.senzaGif], [true, ['40 lbs × 10', 'come l\'ultima volta', false], null]);
       atteso('registro: niente frase sugli elastici, «Chiudi senza salvare» scritto; la frase sta nel foglio dell\'esercizio', [rg.aiuto, rg.chiudi, unita.foglio], [false, 'Chiudi senza salvare', 'Carichi in lbs indicativi · scarto ±15% per gli elastici a tubo']);
-      for(const [nome, m] of [['seduta con il menu', sm], ['serie con la GIF', sg]]){
+      for(const [nome, m] of [['seduta con una riga aperta', sm], ['serie con la GIF', sg]]){
         atteso(`${nome}: ogni testo almeno 4,5:1`, m.testi, []);
         atteso(`${nome}: ogni tasto alto almeno 44 px (${m.nTasti} tasti)`, m.tasti, []);
       }
       atteso('seduta spenta: niente testata nuova, l\'intestazione dell\'app, le linguette in alto, «ESERCIZI» di prima', [sp.testa, sp.header !== 'none', sp.linguetteSopra, sp.vecchioEsercizi, sp.sezioni], [null, true, true, true, []]);
-      atteso('seduta accesa: testata della zona Training (#2E6DA4) al posto dell\'intestazione dell\'app', [se.testa, se.header], ['rgb(46, 109, 164)', 'none']);
-      atteso('seduta accesa: le linguette dentro la testata, un cronometro solo', [se.linguetteSopra, se.cronometro], [false, 1]);
-      atteso('seduta accesa: i titoli di sezione nell\'HTML, nell\'ordine (dal Training 410 la seduta è a blocchi)', se.sezioni, ['Prima di iniziare', '2 blocchi · 6 serie · circa 20 min']);
+      atteso('seduta accesa: niente intestazione dell\'app, niente linguette sopra', [se.testa, se.header, se.linguetteSopra], [null, 'none', false]);
+      atteso('seduta accesa: i titoli di sezione nell\'HTML, nell\'ordine', se.sezioni, ['Prima di iniziare', 'La seduta']);
       atteso('seduta accesa, giro 2: nella testata della seduta niente fuoco, peso, ⚙ ed Esci (solo «‹ I tuoi giorni»)', se.chipSeduta, 0);
       // dal Training 410 «Fine serie» non apre il recupero: il registro sta nella card e il timer parte dopo il salvataggio
-      atteso('serie in corso nel blu della zona; dopo «Fine serie» nessun recupero sopra il registro (Training 410)', [sr.serieTesta, rg.recupero], ['rgb(46, 109, 164)', null]);
+      atteso('dopo «Fine serie» nessun recupero sopra il registro (Training 410)', rg.recupero, null);
       for(const [nome, m] of [['seduta', se], ['serie in corso', sr], ['recupero e registro', rg]]){
         atteso(`${nome}: ogni testo della testata (e del registro) almeno 4,5:1`, m.testi, []);
         atteso(`${nome}: ogni tasto alto almeno 44 px (${m.nTasti} tasti)`, m.tasti, []);
@@ -489,7 +487,7 @@ header`);
       atteso('Body Misure: i titoli di sezione nell\'HTML, nell\'ordine (Stile 040: le registrazioni in fondo)', bm.sezioniB, ['Il peso', 'Le misure', 'Le ultime registrazioni']);
       // Stile 040: a veste accesa il peso sta solo nel progresso; con le sole pesate dei dati di prova «Evoluzione del corpo» non ha card e non compare
       atteso('Body Tendenza: i titoli di sezione nell\'HTML (solo il progresso: il peso non si ripete in «Evoluzione del corpo»)', bt.sezioniB, ['Progresso verso l\'obiettivo']);
-      atteso('dopo il Body, il Training (Programma) ha la sua testata blu', [tb.header, tb.testa], ['none', 'rgb(46, 109, 164)']);
+      atteso('dopo il Body, il Training (Programma) non ha l\'intestazione dell\'app né la testata del Body', [tb.header, tb.testa], ['none', null]);
     }
     if(process.env.FOTO){
       fs.mkdirSync(process.env.FOTO, { recursive:true });
@@ -585,7 +583,7 @@ header`);
     return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')) : null; };
   try {
     const attese = { integratori:['verde unico', 'Integratori'], analisi:['verde unico', 'Analisi'], piano:['verde unico', 'Piano'],
-      training_piano:['rgb(46, 109, 164)', 'Programma'], training_progressione:['rgb(46, 109, 164)', 'Progressione'] };
+      training_piano:['verde unico', 'Programma'], training_progressione:['verde unico', 'Progressione'] };
     for(const [n, [colore, scheda]] of Object.entries(attese)){
       const sp = await misuraR('spenta_' + n), m = await misuraR(n);
       if(!sp || !m){ atteso(`${n}: Chrome ha risposto`, false, true); continue; }

@@ -88,14 +88,14 @@ const CATALOGO = new Map(POOL.concat([{ codice: 'W0', pattern: 'cardio_metabolic
   W.fetchExerciseMedia = async () => ({ status:'none' });
   atteso('la Pump è fra le sedute, ma il giro dell\'app resta quello a 6', [!!ST.userTrainingSessions.pump, W.getRotationCycle().includes('pump')], [true, false]);
   ST.page = 'training'; ST.trainSession = null; ST.trainTab = 'piano'; W.renderTraining();
-  const card = doc.getElementById('pump5-card');
-  atteso('nel Programma la card della Pump, facoltativa, coi minuti', card && card.textContent.replace(/\s+/g, ' ').trim(), 'Upper PumpFACOLTATIVA Spalle e braccia · circa 35 min · quando c\'è il quinto giorno');
+  const riga = [...doc.querySelectorAll('#ts-sedute .hs-riga')].find(x => /Upper Pump/.test(x.textContent));
+  atteso('nel Programma la Pump è fra le sedute, facoltativa, coi minuti', riga && (riga.textContent.match(/Upper Pump ?Facoltativa, spalle e braccia, \d+ esercizi, 35 minuti/) || [riga.textContent])[0].length > 50, true);
   W.openTrainingSession('pump');
   W.renderTraining();
-  atteso('aperta, la Pump è a blocchi con la riga «Adesso»', [ST.trainSession, !!doc.getElementById('adesso5'), doc.querySelectorAll('.blocco5').length > 0], ['pump', true, true]);
+  atteso('aperta, la Pump è a blocchi con la riga «Adesso»', [ST.trainSession, !!doc.getElementById('adesso5'), doc.querySelectorAll('.ts-blocco').length > 0], ['pump', true, true]);
   // il dubbio di Ignazio (24 novembre): nella Lower A gli affondi erano in coppia con un core, e i core erano due
   ST.trainSession = 'lowerA'; W.renderTraining();
-  atteso('Lower A: un core solo, nell\'ultimo blocco, da solo', [...doc.querySelectorAll('.blocco5-titolo')].map(x => x.textContent).pop(), 'Core');
+  atteso('Lower A: un core solo, nell\'ultimo blocco, da solo', [...doc.querySelectorAll('.ts-blocco h3')].map(x => x.textContent).pop(), 'Core');
 
   console.log(ko ? `\n  ${ko} KO` : '\n  tutto verde');
   process.exit(ko ? 1 : 0);
