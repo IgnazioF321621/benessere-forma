@@ -96,7 +96,7 @@ Scelte di Ignazio sul Passo 0 (tavola in `docs/prototipi/passo0/` sul ramo `clau
 
 ## Il verde unico (dal 25 dicembre 2026)
 
-Scelta di Ignazio: un colore solo per tutta l'app, in più sfumature, e il corallo riservato a ciò che conta adesso. Si estende una pagina alla volta; la prima è la Home (`app/home_scala.js`, classi `hs-`).
+Scelta di Ignazio: un colore solo per tutta l'app, in più sfumature, e il corallo riservato a ciò che conta adesso. Si estende una pagina alla volta; la prima è la Home (`app/home_scala.js`, classi `hs-`), la seconda Nutrition (`app/nutrition_scala.js`, classi `ns-`, dentro un contenitore `hs ns`: `hs` porta i colori).
 
 - **Nomi `--h-*` in `:root`**, 17, due volte: chiari in `:root`, scuri nello stesso `:root` dentro `@media(prefers-color-scheme:dark)`. Ogni nome va dato in tutt'e due (lo controlla `prova_stile.js`; i contrasti `prova_home_scala.js`, almeno 4,5:1).
 - `--h-ci` Nutrition · `--h-tr` Training · `--h-co` Body: tre sfumature dello stesso verde. `--h-ora` è il corallo: solo il tasto e il pezzo di «Adesso». `--h-ora-testo` è il corallo che si legge come scritta.
