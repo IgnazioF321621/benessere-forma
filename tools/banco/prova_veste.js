@@ -1,7 +1,7 @@
 // La veste nuova, Giro 1 (Passo 0, scelte di Ignazio del 29/10/2026): l'interruttore html.v5.
 // Spento (il default) la pagina non ha la classe e l'aspetto è quello di prima (lo misura prova_stile.js in Chrome, pixel per pixel);
 // acceso con ?v5=1 (l'interruttore delle Impostazioni è uscito il 30 ottobre 2026, giro 2), la classe c'è, resta sul telefono (zt_v5) e in Chrome vero la barra sta in basso,
-// la testata della Home è del colore della zona Home, i riquadri di Nutrition, Training e Body dei loro colori e i campi a 16 px.
+// la Home è quella «verde unico» del 25 dicembre 2026 (app/home_scala.js) e i campi sono a 16 px.
 //   node tools/banco/prova_veste.js
 //   FOTO=/una/cartella node tools/banco/prova_veste.js     # tiene le foto della Home a 390 px, spenta e accesa
 process.env.TZ = 'Europe/Rome';
@@ -119,7 +119,7 @@ function fotografa(win){
     if(sc === 'giu') b.win.eval('ST').comeStaiAperta = OGGI;   // Come stai compilato e ancora aperto: c'è «Fatto»
     if(sc !== 'base'){ b.win._nutrProssimoDalPiano = () => ({ slot:'cena', piatto:'Salmone e patate', descrizione:'Salmone e patate' }); b.win._nutrOreDallUltimo = () => 5; }
     // accesa: la classe come la mette lo script in testa, poi la Home ridisegnata (la settimana a righe la disegna home.js)
-    b.win.document.documentElement.classList.add('v5'); b.win.renderHomeV2();
+    b.win.document.documentElement.classList.add('v5'); if(sc === 'base') b.win.eval('ST').homePirsiAperto = true; b.win.renderHomeV2();   // la card di Pirsi sta dietro «Vedi»
     if(sc === 'base'){   // giro 2, Pirsi a righe: una aperta alla volta, il tocco apre l'altra e chiude la prima, il tocco sull'aperta chiude tutto
       const D = b.win.document, ST2 = b.win.eval('ST');
       const aperte = () => [...D.querySelectorAll('.cp-item.cp5-aperta')].map(e => e.dataset.cp);
@@ -152,7 +152,13 @@ const W='.home-v2-card[onclick*="showPage(\\'oggi\\')"],#home-card-training,.hom
 const testi=[...document.querySelectorAll(W+',.home-v2-header')].flatMap(c=>[...c.querySelectorAll('*')]).filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&e.offsetParent!==null);
 const tutti=testi.map(e=>({t:e.textContent.trim().slice(0,30),c:Math.round(contrasto(e)*100)/100}));
 const di=s=>{const e=document.querySelector(s);return e&&e.offsetParent!==null?Math.round(contrasto(e)*100)/100:null;};
-const r={barra:g('#bottom-nav','display'),nav:g('#nav','display'),testa:g('.home-v2-header','backgroundColor'),nutr:g('.home-v2-card[onclick*="showPage(\\'oggi\\')"]','backgroundColor'),
+const tts=s=>[...document.querySelectorAll(s)];
+const hsT=tts('.hs *').filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&e.offsetParent!==null&&!e.closest('.hs-testi,svg')&&!/^[\\p{Extended_Pictographic}\\uFE0F\\s]+$/u.test(e.textContent));
+const r={hs:{testi:hsT.length,bassi:hsT.map(e=>({t:e.textContent.trim().slice(0,24),c:Math.round(contrasto(e)*100)/100})).filter(x=>x.c<4.5),
+tasti:tts('.hs button').filter(e=>e.offsetParent!==null).map(e=>({t:e.textContent.trim().slice(0,20),h:Math.round(e.getBoundingClientRect().height)})).filter(x=>x.h<44),
+cerchi:tts('.hs-tocco').length,adesso:tts('.hs-adesso').length,vai:tts('.hs-vai').length,vaiFondo:g('.hs-vai','backgroundColor'),fondo:g('#app','backgroundColor'),righe:tts('.hs-riga-testo b').map(e=>e.textContent.trim()),
+oltre:tts('.hs-fine').some(e=>/ oltre/.test(e.textContent)),ultimo:tts('.hs-fine').some(e=>/Ultimo pasto 5 h fa/.test(e.textContent)),
+ordine:['.hs-testa','.hs-cerchi','.hs-scala','.hs-scorciatoie','.hs-sett','.hs-riga','.w5-settimana','.w5-cerchi'].map(x=>tts('*').indexOf(document.querySelector(x)))},barra:g('#bottom-nav','display'),nav:g('#nav','display'),testa:g('.home-v2-header','backgroundColor'),nutr:g('.home-v2-card[onclick*="showPage(\\'oggi\\')"]','backgroundColor'),
 train:g('#home-card-training','backgroundColor'),body:g('.home-v2-card[onclick*="showPage(\\'body\\')"]','backgroundColor'),
 voce:g('#bottom-nav .nav-btn.active','color'),spenta:g('#bottom-nav .nav-btn:not(.active)','color'),insetto:g('#segnala','bottom'),
 campi:[...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),select,textarea')].map(e=>parseFloat(getComputedStyle(e).fontSize)).filter(x=>x<16).length,
@@ -160,19 +166,9 @@ trainW:(document.querySelector('#home-card-training')||{}).offsetWidth||0,riga:(
 testi:tutti.length,peggiori:tutti.filter(x=>x.c<4.5),pesata:di('.home-v2-body-pesata'),registra:di('.home-v2-nutr-btn'),oltre:di('.home-v2-donut-num[style*="B45309"]'),
 macroOltre:document.querySelectorAll('.home-v2-macro-value[style*="B45309"]').length,macroOltreC:di('.home-v2-macro-value[style*="B45309"]'),delta:di('.home-v2-body-delta'),
 deltaColore:g('.home-v2-body-delta','color'),
-ordine:(()=>{const tutti=[...document.querySelectorAll('*')];return ['.home-v2-header','.w5-anelli','.w5-settimana','.w5-cerchi','.home-v2-action','.w5-gruppo','.cs-card','.cp-card'].map(x=>{const e=document.querySelector(x);return e?tutti.indexOf(e):null;});})(),
-sez5:[...document.querySelectorAll('.sez5 > span:first-child')].map(e=>e.textContent.trim()),
-valori:[...document.querySelectorAll('.w5-valore')].map(e=>e.textContent.replace(/\\s+/g,' ').trim()),kcalColore:g('.w5-valore b','color'),
-archi:[...document.querySelectorAll('.w5-anelli .w5-arco')].map(e=>e.getAttribute('class').replace('w5-arco ','')),
 barre:document.querySelectorAll('.w5-barra').length,esclamativi:document.querySelectorAll('.w5-barra em').length,parola:(document.querySelector('.w5-parola b')||{}).textContent||null,
 cerchi:[...document.querySelectorAll('.w5-cerchio b')].map(e=>e.textContent.trim()),
-testiW:[...document.querySelectorAll('.w5-card,.w5-gruppo')].flatMap(c=>[...c.querySelectorAll('*')]).filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&e.offsetParent!==null&&!/^[\\p{Extended_Pictographic}\\uFE0F\\s]+$/u.test(e.textContent)).map(e=>({t:e.textContent.trim().slice(0,24),c:Math.round(contrasto(e)*100)/100})).filter(x=>x.c<4.5),
-tastiW:[...document.querySelectorAll('.w5-card button,.w5-gruppo button')].filter(e=>e.offsetParent!==null).map(e=>({t:e.textContent.trim().slice(0,20),h:Math.round(e.getBoundingClientRect().height)})).filter(x=>x.h<44),
-pesataW:(()=>{const e=[...document.querySelectorAll('.w5-azione')].find(x=>/Pesata/.test(x.textContent));return e?{c:Math.round(contrasto(e)*100)/100,h:Math.round(e.getBoundingClientRect().height)}:null;})(),
-registraW:di('.w5-card .home-v2-nutr-btn'),avvisoW:di('.w5-card .home-v2-nutr-avviso'),
-testaAzione:g('.home-v2-action-head','display'),
 dafare:[...document.querySelectorAll('.home-v2-dafare-voce')].map(e=>({t:e.firstElementChild.textContent.trim().slice(0,30),h:Math.round(e.getBoundingClientRect().height),pt:!!e.querySelector('.home-v2-dafare-pt')})),
-bodyTesto:(document.querySelector('.w5-riga .w5-riga-testo')||{}).textContent||null,
 cp5:{righe:document.querySelectorAll('.cp-item').length,aperte:document.querySelectorAll('.cp5-aperta').length,testa:(document.querySelector('.cp-title-main')||{}).textContent||null,velo:g('.cp5-aperta','backgroundColor'),
 tasti:[...document.querySelectorAll('.cp-card button')].filter(e=>e.offsetParent!==null).map(e=>({t:e.textContent.trim().slice(0,20),h:Math.round(e.getBoundingClientRect().height)})).filter(x=>x.h<44),
 testi:[...document.querySelectorAll('.cp-card *')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&e.offsetParent!==null).map(e=>({t:e.textContent.trim().slice(0,24),c:Math.round(contrasto(e)*100)/100})).filter(x=>x.c<4.5),
@@ -202,43 +198,30 @@ document.documentElement.setAttribute('data-misura',JSON.stringify(r));},300));<
     if(s && a && su && giu){
       atteso('spenta: niente testata colorata (la Home di prima)', s.testa, 'rgba(0, 0, 0, 0)');
       atteso('accesa: la barra in basso c\'è, quella in alto no', [a.barra, a.nav], ['flex', 'none']);
-      atteso('accesa: testata della zona Home (--z-home #2A7A6F)', a.testa, 'rgb(42, 122, 111)');
-      atteso('widget: i tre anelli del giorno, con le kcal e le proteine già mangiate', [a.archi.includes('w5-kcal'), a.archi.includes('w5-prot'), a.valori.length], [true, true, 3]);
-      atteso('accesa: voce aperta della barra nello scuro di Home, le altre in --t2', [a.voce, a.spenta], ['rgb(31, 92, 83)', 'rgb(85, 80, 71)']);
       atteso('accesa: nessuno scorrimento in orizzontale', a.largo <= a.finestra, true);
       atteso(`accesa: nessun campo sotto i 16 px (spenta: ${s.campi})`, a.campi, 0);
       atteso('accesa: l\'insetto del feedback sopra la barra (72 px dal fondo)', a.insetto, '72px');
-      for(const [nome, m] of [['dentro l\'obiettivo', a], ['oltre l\'obiettivo, peso su', su], ['peso giù', giu]]){
-        atteso(`widget, ${nome}: ogni testo dei widget e della riga Body almeno 4,5:1`, m.testiW, []);
-        atteso(`widget, ${nome}: ogni tasto dei widget alto almeno 44 px`, m.tastiW, []);
+      // la Home «verde unico» (25 dicembre 2026): cosa fa ogni tasto lo prova prova_home_scala.js
+      atteso('Home: tre cerchi, una cosa sola in Adesso, un solo tasto pieno', [a.hs.cerchi, a.hs.adesso, a.hs.vai], [3, 1, 1]);
+      atteso('Home: il corallo è del tasto, il fondo è quello della veste', [a.hs.vaiFondo, a.hs.fondo], ['rgb(255, 119, 89)', 'rgb(242, 240, 230)']);
+      const crescente = (v) => v.every(x => x >= 0) && v.every((x, i) => !i || x > v[i - 1]);
+      atteso('Home, ordine: testa · cerchi · scala · tasti rapidi · proteine · righe · calorie · obiettivi', crescente(a.hs.ordine), true);
+      for(const [nome, m] of [['dentro l\'obiettivo', a], ['oltre l\'obiettivo, peso su', su], ['peso giù, Come stai aperto', giu], ['riposo', rip]]){
+        atteso(`Home, ${nome}: ogni testo (${m.hs.testi}) almeno 4,5:1`, m.hs.bassi, []);
+        atteso(`Home, ${nome}: ogni tasto alto almeno 44 px`, m.hs.tasti, []);
       }
-      atteso('widget: la settimana ha 7 barre e la parola della media', [a.barre, ['In linea', 'Sopra', 'Sotto'].includes(a.parola)], [7, true]);
-      atteso('widget: il «!» sui giorni finiti sotto il 75% (da lunedì a sabato a 650 kcal su 2.300)', a.esclamativi, 6);
-      atteso('widget: quattro cerchi (allenamenti, pesate, giorni in obiettivo, integratori)', a.cerchi.length, 4);
-      atteso('widget, oltre l\'obiettivo: il numero delle kcal nel colore «oltre», e la parola «oltre»', [su.kcalColore, /oltre/.test(su.valori[0])], ['rgb(180, 83, 9)', true]);
-      atteso('widget, dentro l\'obiettivo: il numero delle kcal nell\'ambra della zona', a.kcalColore, 'rgb(163, 95, 0)');
-      atteso('widget: senza pesata di oggi c\'è «+ Pesata di oggi», leggibile e alto almeno 44 px', su.pesataW && [su.pesataW.c >= 4.5, su.pesataW.h >= 44], [true, true]);
-      atteso('widget: il pasto dal piano («Registra») resta, leggibile', su.registraW >= 4.5, true);
-      atteso('widget: «Ultimo pasto N h fa» resta, leggibile', su.avvisoW >= 4.5, true);
-      atteso('peso che sale via dall\'obiettivo: rosso (--err), leggibile', [su.deltaColore, su.delta >= 4.5], ['rgb(184, 76, 42)', true]);
-      atteso('peso che scende verso l\'obiettivo: verde (--acc), leggibile', [giu.deltaColore, giu.delta >= 4.5], ['rgb(42, 122, 111)', true]);
-      atteso('widget, giorno di riposo: l\'anello dentro grigio pieno e la parola «riposo»', rip && [rip.archi.includes('w5-riposo'), rip.valori.some(v => /riposo/.test(v))], [true, true]);
-      const crescente = (v) => v.every(x => x != null) && v.every((x, i) => !i || x > v[i - 1]);
-      atteso('widget, ordine nel DOM: testata · anelli · settimana · cerchi · Adesso · Body · Come stai · Pirsi', crescente(a.ordine), true);
-      atteso('spenta: l\'ordine di prima (Come stai prima della prossima azione), niente widget', [s.ordine[6] < s.ordine[4], s.ordine[1], s.barre], [true, null, 0]);
-      atteso('accesa: i titoli di sezione scritti nell\'HTML', a.sez5, ['Oggi', 'La tua settimana', 'I tuoi obiettivi della settimana', 'Adesso', 'Body', 'Come stai oggi']);
-      atteso('accesa: «PROSSIMA AZIONE» dentro il riquadro non c\'è più (non si legge due volte)', a.testaAzione, 'none');
-      atteso(`accesa: ogni pezzo dei titoli di sezione (${a.etichette.length}, anche le date e l'ora) almeno 4,5:1`, a.etichette.filter(x => x.c < 4.5), []);
-      atteso('giro 1, Come stai compilato: «Fatto» alto almeno 44 px', giu.fatto >= 44, true);
-      // giro 2 (30 ottobre 2026): il check fisico in Adesso come riga «da fare» col puntino del Body, la riga Body col peso e basta
-      atteso('giro 2, accesa: «Primo check fisico da fare» è una riga da fare in Adesso, col puntino, alta almeno 44 px', a.dafare.filter(x => /check/.test(x.t)).map(x => [x.t, x.pt, x.h >= 44]), [['Primo check fisico da fare', true, true]]);
-      atteso('giro 2, accesa: la riga Body dice solo «Peso»', a.bodyTesto, 'Peso');
-      atteso('giro 2, spenta: nessuna riga del check in più (la Home di prima)', s.dafare.filter(x => /check/.test(x.t)), []);
-      // giro 2: Pirsi a righe, una aperta sul velo della zona Home, tutto leggibile e toccabile
-      atteso('giro 2, accesa: Pirsi, tre righe e una aperta, titolo col numero, velo della zona Home (#E6F4F2)', [a.cp5.righe, a.cp5.aperte, a.cp5.testa, a.cp5.velo], [3, 1, 'Pirsi propone · 3', 'rgb(230, 244, 242)']);
-      atteso('giro 2, accesa: ogni testo della card di Pirsi almeno 4,5:1', a.cp5.testi, []);
-      atteso('giro 2, accesa: ogni tasto della card di Pirsi (righe, Perché?, Accetto, Non ora) alto almeno 44 px', a.cp5.tasti, []);
-      atteso('giro 2, spenta: la card di Pirsi di prima, tre proposte aperte, nessuna riga', [s.cp5.righe, s.cp5.aperte, s.cp5.testa], [3, 0, 'Pirsi propone']);
+      atteso('Home: la settimana ha 7 barre e la parola della media', [a.barre, ['In linea', 'Sopra', 'Sotto'].includes(a.parola)], [7, true]);
+      atteso('Home: il «!» sui giorni finiti sotto il 75% (da lunedì a sabato a 650 kcal su 2.300)', a.esclamativi, 6);
+      atteso('Home: quattro cerchi (allenamenti, pesate, giorni in obiettivo, integratori)', a.cerchi.length, 4);
+      atteso('Home: oltre l\'obiettivo delle calorie lo dice', [a.hs.oltre, su.hs.oltre], [false, true]);
+      atteso('Home: «Ultimo pasto N h fa» resta', su.hs.ultimo, true);
+      atteso('Home: check, allenamento, peso, come stai e Pirsi hanno la loro riga', [/check/, /Upper|riposo|Inizia/, /^Peso/, /Come stai|Sonno/, /^Pirsi/].map(r => a.hs.righe.some(x => r.test(x))), [true, true, true, true, true]);
+      atteso('spenta: nessun pezzo della Home nuova, nessuna riga del check in più', [s.hs.cerchi, s.barre, s.dafare.filter(x => /check/.test(x.t)).length], [0, 0, 0]);
+      atteso('Come stai compilato: un «Fatto» solo, quello della riga (quello della card è nascosto)', !giu.fatto, true);
+      atteso('Pirsi aperto: tre righe e una aperta, titolo col numero', [a.cp5.righe, a.cp5.aperte, a.cp5.testa], [3, 1, 'Pirsi propone · 3']);
+      atteso('Pirsi aperto: ogni testo almeno 4,5:1', a.cp5.testi, []);
+      atteso('Pirsi aperto: ogni tasto alto almeno 44 px', a.cp5.tasti, []);
+      atteso('spenta: la card di Pirsi di prima, tre proposte aperte, nessuna riga', [s.cp5.righe, s.cp5.aperte, s.cp5.testa], [3, 0, 'Pirsi propone']);
     }
     if(process.env.FOTO){
       fs.mkdirSync(process.env.FOTO, { recursive:true });
