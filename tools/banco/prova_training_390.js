@@ -188,7 +188,9 @@ async function nuovo(logs){
     await new Promise(r => setTimeout(r, 30));
     b.W.renderTraining();
     const pg = b.doc.getElementById('page-training');
-    atteso('8 · la card: «3 esercizi · 2 min 50 s in tutto»', /3 esercizi · 2 min 50 s in tutto/.test(pg.textContent.replace(/\s+/g, ' ')), true);
+    // veste «verde unico» (25 dicembre 2026): il riscaldamento è una riga, l'elenco con le immagini al tocco
+    [...pg.querySelectorAll('.att5-testo')].find(x => /Riscaldamento/.test(x.textContent)).click();
+    atteso('8 · la riga: «3 esercizi · 2 min 50 s»', /3 esercizi · 2 min 50 s/.test(pg.textContent.replace(/\s+/g, ' ')), true);
     atteso('8 · nella lista ogni voce ha la sua immagine, letta una volta sola col suo codice', [[...pg.querySelectorAll('.warm-gif-mini')].map(i => i.getAttribute('src')), pg.querySelectorAll('.ex-adattamento').length], [['https://esempio.test/EX605.gif', 'https://esempio.test/EX717.gif', 'https://esempio.test/EX416.gif'], 0]);
     b.W.warmupFlowStart(); b.W.renderTraining();
     const grande = b.doc.querySelector('.warm-gif');

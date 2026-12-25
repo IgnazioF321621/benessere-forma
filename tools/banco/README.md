@@ -97,6 +97,7 @@ node tools/banco/prova_ultimi_log.js  # Body 170: «Ultimi log» da Body › Mis
 node tools/banco/prova_prossima_azione.js  # Home 010: «Prossima azione», sette regole per ora e per ciò che è fatto, il pulsante apre seduta, check, pesata o form del pasto
 node tools/banco/prova_home_scala.js  # Home «verde unico»: una cosa sola in Adesso, Più tardi · Salta · Rimetti, conferma con un tocco, senza dati, digiuno e pausa, contrasti chiari e scuri
 node tools/banco/prova_nutrition_scala.js  # Nutrition «verde unico»: quattro schede, un cerchio per scheda, ogni funzione di prima raggiungibile, digiuno e pausa, senza dati, veste spenta
+node tools/banco/prova_training_scala.js  # Training «verde unico»: un cerchio per schermata, una seduta intera coi tasti veri con la GIF sempre in vista, recupero ±15, Progressione, senza dati, pausa, blocco nuovo che parte lunedì, veste spenta
 node tools/banco/prova_da_fare_oggi.js  # Home 060: «Anche da fare oggi» sotto Prossima azione: integratori passati non presi, pesata, pasti delle fasce passate, check; ogni voce apre il suo passo
 node tools/banco/prova_card_nutrition.js  # Home 040: card Nutrition: piatto del piano per il prossimo pranzo o cena con «Registra» già compilato, «Ultimo pasto N h fa»; il piano dalla Home si chiede al massimo una volta al giorno
 node tools/banco/prova_card_body.js  # Home 050: card Body: peso da getWeighIns con la virgola, variazione «da domenica», tocco sul peso = Pesati ora, «+ pesata di oggi», check in parole semplici

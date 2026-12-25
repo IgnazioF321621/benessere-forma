@@ -39,7 +39,7 @@ body{color:var(--t1);font-family:var(--font-sans);-webkit-font-smoothing:antiali
   /* Canali per le trasparenze: rgba(var(--acc-rgb),.25) */
   --nero-rgb:0,0,0;--bianco-rgb:255,255,255;--ombra-rgb:20,15,5;--t1-rgb:26,26,26;--bg-rgb:245,243,238;--acc-rgb:42,122,111;--err-rgb:184,76,42;--warn-rgb:196,136,10;--ambra-rgb:217,119,6;--arancio-rgb:255,165,0;--mod-nutrition-rgb:250,199,117;--saltato-rgb:139,111,111;--badge-testo-rgb:122,64,0;
   /* La veste «verde unico» (25 dicembre 2026, scelta di Ignazio): un verde solo in tre sfumature, il corallo solo per ciò che conta adesso.
-     Qui la versione chiara; la scura è nel blocco @media qui sotto, con gli stessi nomi. Le usano la Home e Nutrition (.hs) */
+     Qui la versione chiara; la scura è nel blocco @media qui sotto, con gli stessi nomi. Le usano la Home, Nutrition e Training (.hs) */
   --h-bg:#F2F0E6;--h-s:#FFFFFF;--h-l:#CFCDBF;--h-t:#12302D;--h-t2:#4B625E;--h-vu:#E2E5DA;--h-solco:#E2E5DA;--h-ci:#45AB89;--h-tr:#7CC4A8;--h-co:#B0DAC8;--h-bordo:#2F8A6C;
   --h-ora:#FF7759;--h-ora-2:#F2694A;--h-ora-testo:#B8361A;--h-ink:#0F2422;--h-ink-ora:#2A0B03;--h-testa:#1F5C53;
   --font-casa:'Archivo','Helvetica Neue',Arial,sans-serif;
@@ -2752,63 +2752,15 @@ html.v5 .wp5-riga:first-child .wp5-val{font-size:17px;color:var(--t1);}
 html.v5 .wp5-freccia{color:var(--t3);font-size:20px;line-height:1;}
 html.v5 .wp5 .wp-go-inline{margin:0;}
 
-/* ── Giro 1 del Training, la Seduta (schizzo approvato da Ignazio il 29/10/2026, docs/prototipi/giro1_seduta/) ──
-   La testata e i titoli di sezione li disegna training.js solo con html.v5 (_testaSedutaV5, _registroV5); qui l'aspetto. */
-/* la testata della seduta prende il posto dell'intestazione dell'app (i suoi tasti sono dentro la testata) */
-html.v5 body:has(#page-training.active .t5-testa) #header{display:none;}   /* solo con la seduta davanti: le altre pagine tengono l'intestazione */
-html.v5 #page-training:has(.t5-testa){padding-top:0;}
-html.v5 .t5-seduta{padding-top:0!important;}
+/* ── La testata colorata con le linguette (.t5-*): dal 25 dicembre 2026 la usa solo il Body; il Training è nella veste «verde unico», classi ts- ── */
 html.v5 .t5-testa{margin:0 -32px 6px;padding:calc(env(safe-area-inset-top) + 12px) 32px 18px;background:var(--z-training);color:var(--z-testo);border-radius:0 0 26px 26px;}
 html.v5 .t5-su{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;}
-html.v5 .t5-indietro{min-height:44px;white-space:nowrap;padding:0;border:0;background:none;color:var(--z-testo);font-family:var(--font-sans);font-size:15px;font-weight:700;cursor:pointer;}
-html.v5 .t5-sopra{margin-top:6px;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
-html.v5 .t5-sopra .info-icon{background:rgba(var(--bianco-rgb),.2);color:var(--z-testo);border-color:transparent;}
 html.v5 .t5-titolo{margin:4px 0 12px;font-family:var(--font-sans);font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.1;}
-html.v5 .t5-dati{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-html.v5 .t5-dati > div{background:rgba(var(--bianco-rgb),.14);border-radius:12px;padding:8px 10px;}
-html.v5 .t5-dati b{display:block;font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--z-testo)!important;font-variant-numeric:tabular-nums;}
-html.v5 .t5-dati small{font-family:var(--font-sans);font-size:12px;}
-html.v5 .t5-barra{height:6px;margin:12px 0 14px;border-radius:999px;background:rgba(var(--bianco-rgb),.25);overflow:hidden;}
-html.v5 .t5-barra i{display:block;height:100%;background:var(--z-testo);border-radius:999px;transition:width .35s ease;}
 html.v5 .t5-seg{display:flex;padding:4px;border-radius:12px;background:rgba(var(--bianco-rgb),.18);}
 html.v5 .t5-seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--z-testo);font-family:var(--font-sans);font-size:14px;font-weight:700;cursor:pointer;}
 html.v5 .t5-seg button.on{background:var(--bianco);color:var(--z-training-scuro);}
 /* il Blocco Attivazione: un gruppo bianco come gli altri */
 html.v5 .att5{border-radius:14px!important;box-shadow:none!important;}
-/* gli esercizi: righe di un gruppo bianco, il numero tondo, «Inizia» nel blu della zona */
-html.v5 .t5-seduta .exercise-card{margin:0;border:0;border-top:1px solid var(--s3);border-radius:0;box-shadow:none;background:var(--s1);}
-html.v5 .t5-seduta .sez5 + .exercise-card{border-top:0;border-radius:14px 14px 0 0;}
-html.v5 .t5-seduta .exercise-card:not(:has(+ .exercise-card)){border-radius:0 0 14px 14px;margin-bottom:18px;}
-html.v5 .t5-seduta .sez5 + .exercise-card:not(:has(+ .exercise-card)){border-radius:14px;}
-html.v5 .t5-seduta .ex-num-box{border:0;border-radius:50%;background:var(--z-training-velo);color:var(--z-training-scuro);}
-html.v5 .t5-seduta .ex-suggestion{display:inline-block;padding:4px 8px;border-radius:8px;background:var(--z-training-velo);color:var(--z-training-scuro);}
-html.v5 .t5-seduta .ex-add-set-btn{min-height:44px;white-space:nowrap;padding-left:16px;padding-right:16px;border-radius:999px;background:var(--z-training);color:var(--z-testo);}
-html.v5 .t5-seduta .ex-cambia-oggi{min-height:44px;color:var(--z-training-scuro)!important;}
-html.v5 .t5-seduta .ex-rir-pill{background:var(--z-training-velo);color:var(--z-training-scuro);}
-/* la serie in corso: la testata blu con il pallino «in corso», il nome e le pillole; «Fine serie» nel blu */
-html.v5 .train-exec-header{background:var(--z-training);border-bottom:0;}
-html.v5 :is(.train-exec-eyebrow,.train-exec-back){color:var(--z-testo);}
-html.v5 .train-exec-back{min-height:44px;}
-html.v5 .train-exec-eyebrow-dot{background:var(--z-testo);box-shadow:0 0 0 3px rgba(var(--bianco-rgb),.25);}
-html.v5 .train-exec-body{justify-content:flex-start;gap:0;padding-top:0;}
-html.v5 .train-exec-body > * + *{margin-top:18px;}
-html.v5 .train-exec-body > .train-exec-badges{margin-top:0;}
-html.v5 :is(.train-exec-ex-name,.train-exec-badges){align-self:stretch;margin-left:-20px;margin-right:-20px;padding:0 20px;background:var(--z-training);color:var(--z-testo);text-align:left;justify-content:flex-start;}
-html.v5 .train-exec-ex-name{padding-top:6px;font-size:24px;letter-spacing:-.5px;}
-html.v5 .train-exec-badges{padding-top:10px;padding-bottom:22px;border-radius:0 0 26px 26px;}
-html.v5 .train-exec-badge{background:rgba(var(--bianco-rgb),.2);color:var(--z-testo);}
-html.v5 .train-exec-finish-btn{min-height:52px;border-radius:16px;background:var(--z-training);color:var(--z-testo);}
-/* il recupero nella testata blu: l'anello bianco, «Salta» e «riduci» */
-html.v5 .rest-hero{background:var(--z-training);border-bottom:0;border-radius:0 0 26px 26px;}
-html.v5 .rest-ring-track{stroke:rgba(var(--bianco-rgb),.3);}
-html.v5 .rest-ring-fill{stroke:var(--z-testo)!important;}
-html.v5 :is(.rest-hero-cd-label,.rest-hero-skip){color:var(--z-testo);}
-/* il numero: bianco; negli ultimi 10 secondi l'app lo scalda verso il rosso (colore scritto nell'HTML, rgb(…)): resta quel colore, su una pastiglia bianca */
-html.v5 .rest-hero-cd-num[style*="var(--acc)"]{color:var(--z-testo)!important;}
-html.v5 .rest-hero-cd-num[style*="rgb("]{padding:2px 8px;border-radius:10px;background:var(--bianco);}
-html.v5 .rest-hero-skip{min-height:44px;padding:4px 12px;border-radius:999px;background:rgba(var(--bianco-rgb),.2);}
-html.v5 .rest-hero-riduci{min-height:44px;background:rgba(var(--bianco-rgb),.2)!important;color:var(--z-testo)!important;border-color:transparent!important;}
-html.v5 .rest-hero-gif-placeholder{background:rgba(var(--bianco-rgb),.14);color:var(--z-testo);}
 /* il registro: tre domande numerate, campi bianchi, «Salva serie» a tutta larghezza nel blu */
 html.v5 .tl5-registro .sez5{margin:4px 2px 0;}
 html.v5 .tl5-domanda{margin:16px 2px 7px;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);}
@@ -2820,24 +2772,9 @@ html.v5 .tl5-tasti{display:flex;gap:10px;margin-top:16px;}
 html.v5 .tl5-salva{flex:1;min-height:52px;border:0;border-radius:16px;background:var(--z-training);color:var(--z-testo);font-family:var(--font-sans);font-size:17px;font-weight:700;cursor:pointer;}
 html.v5 .tl5-salva:disabled{background:var(--b2);cursor:default;}
 html.v5 .tl5-chiudi{width:58px;min-height:52px;border:0;border-radius:16px;background:var(--s3);color:var(--t2);font-size:18px;cursor:pointer;}
-html.v5 .rest-coach-card{border-radius:14px;}
 /* ── Giro 2 della Seduta (schizzo approvato da Ignazio il 30/10/2026, docs/prototipi/giro2_seduta/): meno testo, una riga per i
    numeri, la GIF grande. Le righe, il tasto ⋯, il Blocco Attivazione in una riga e i numeri della serie li disegna training.js
    solo con html.v5 (_rigaNumeriHTML, rigaNumeriV5); qui l'aspetto. */
-html.v5 .t5-seduta .ex-info-icon{display:none;}   /* la scheda dell'esercizio sta nel ⋯; il nome resta toccabile */
-html.v5 .t5-seduta .ex5-riga{display:inline-block;margin-top:8px;padding:5px 8px;border:0;border-radius:8px;background:var(--z-training-velo);color:var(--z-training-scuro);font-family:var(--font-mono);font-size:12px;font-weight:600;line-height:1.35;text-align:left;}
-html.v5 .t5-seduta button.ex5-riga{min-height:44px;cursor:pointer;}
-html.v5 .t5-seduta .ex5-ultima{margin-top:6px;font-family:var(--font-mono);font-size:12px;color:var(--t2);}
-html.v5 .t5-seduta .ex5-piu{width:44px;height:44px;margin-left:auto;border:0;border-radius:50%;background:none;color:var(--t2);font-size:20px;font-weight:700;line-height:1;cursor:pointer;}
-html.v5 .t5-seduta .ex5-menu{display:flex;flex-direction:column;margin:0 0 10px 40px;border:1px solid var(--b1);border-radius:14px;background:var(--s1);box-shadow:0 8px 24px rgba(var(--nero-rgb),.12);overflow:hidden;}
-html.v5 .t5-seduta .ex5-menu button{min-height:48px;padding:0 16px;border:0;border-top:1px solid var(--s3);background:none;color:var(--t1);font-family:var(--font-sans);font-size:15px;font-weight:600;text-align:left;cursor:pointer;}
-html.v5 .t5-seduta .ex5-menu button:first-child{border-top:0;}
-/* «Inizia» su ogni riga, leggero; pieno e la riga velata sul prossimo esercizio */
-html.v5 .t5-seduta .ex-add-set-btn{background:var(--s1);color:var(--z-training-scuro);box-shadow:inset 0 0 0 1.5px var(--z-training);}
-html.v5 .t5-seduta .ex5-prossimo{background:var(--z-training-velo);}
-html.v5 .t5-seduta .ex5-prossimo .ex-add-set-btn{background:var(--z-training);color:var(--z-testo);box-shadow:none;}
-html.v5 .t5-seduta .ex5-prossimo .ex5-riga{background:var(--bianco);}
-html.v5 .t5-seduta .ex5-prossimo .ex-num-box{background:var(--z-training);color:var(--z-testo);}
 /* il Blocco Attivazione prima di partire: una riga, «Inizia», l'elenco al tocco */
 html.v5 .att5-riga{padding:0!important;margin-bottom:20px;background:var(--s1);}
 html.v5 .att5-su{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;}
@@ -2852,8 +2789,6 @@ html.v5 .att5-voce.fatta span:first-child{color:var(--t2);text-decoration:line-t
 html.v5 .att5-sec{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--t2);}
 /* la serie in corso: niente pillole (il RIR è nella riga sopra il nome), la GIF a tutta larghezza, i numeri in una riga;
    senza GIF i numeri grandi e una riga che dice che l'immagine manca */
-html.v5 .train-exec-ex-name{padding-bottom:22px;border-radius:0 0 26px 26px;}
-html.v5 .train-exec-gif{max-width:none;max-height:58vh;border-radius:18px;}
 html.v5 .te5-numeri{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:14px;background:var(--s1);}
 /* Training 390: i numeri vanno a capo invece di uscire dallo schermo («S3: elastico più duro: 170 lb…» era su una riga
    sola); la frase della PROSSIMA (.te5-frase) è una frase, non due numeri: più piccola, a sinistra */
@@ -2864,8 +2799,6 @@ html.v5 .te5-numeri.te5-frase b{font-size:17px;line-height:1.35;}
 html.v5 .te5-numeri.te5-grande.te5-frase b{font-size:20px;}
 html.v5 .te5-numeri.te5-grande{padding:22px 16px;}
 html.v5 .te5-numeri.te5-grande b{font-size:30px;}
-html.v5 .te5-senza-gif{display:flex;align-items:center;gap:8px;width:100%;font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--t2);}
-html.v5 .te5-senza-gif::before{content:'';width:8px;height:8px;flex:none;border-radius:2px;background:var(--b1);}
 /* il registro: «Salva serie» a tutta larghezza e sotto, scritto, «Chiudi senza salvare» */
 html.v5 .tl5-tasti{flex-direction:column;gap:6px;}
 html.v5 .tl5-chiudi{width:100%;min-height:44px;border-radius:12px;background:none;color:var(--t2);font-family:var(--font-sans);font-size:14px;font-weight:600;}
@@ -2973,15 +2906,6 @@ html.v5 #settings-modal .set-pagina :is([style*="color:var(--t3)"],[style*="colo
 html.v5 #settings-modal #set-elimina-btn{color:var(--err-scuro)!important;border-color:var(--err-scuro)!important;}
 html.v5 #settings-modal .set-pagina button:not(.set-voce){min-height:44px;min-width:44px;}
 
-/* ── Il Training fuori dalla seduta: Programma e Progressione con la testata blu della zona (_testaTrainingV5) ── */
-html.v5 #page-training:has(.t5-pagina){padding-top:0;}
-html.v5 .t5-testa.t5-pagina{margin:0 -16px 6px;padding-left:16px;padding-right:16px;}
-html.v5 #page-training:has(.t5-pagina) :is([style*="color:var(--t3)"],[style*="color: var(--t3)"]){color:var(--t2)!important;}
-html.v5 #page-training:has(.t5-pagina) button{min-height:44px;}
-/* Programma: le scritte bianche velate sul verde pieno in bianco pieno, il verde salvia dell'Ipertrofia nel verde scuro, «Segna oggi» su --t2 */
-html.v5 #page-training:has(.t5-pagina) :is([style*="255,255,255,.7)"],[style*="255,255,255,.75)"],[style*="255,255,255,.85)"],[style*="255,255,255,.9)"]){color:var(--z-testo)!important;}
-html.v5 #page-training:has(.t5-pagina) span[style*="6FA99B;text-transform"]{color:var(--acc-scuro)!important;}
-html.v5 #page-training:has(.t5-pagina) button[onclick="markRestChosen();"]{background:var(--t2)!important;}
 /* ── La Home come i widget dell'iPhone (schizzo approvato da Ignazio il 29/10/2026, docs/prototipi/home_widget/) ──
    L'HTML lo disegna home.js solo con html.v5 (_barreSettimanaV5, _cerchiSettimanaV5); qui l'aspetto. */
 html.v5 .w5-card{background:var(--s1);border-radius:18px;padding:16px;}
@@ -3135,48 +3059,9 @@ html.v5 #page-body :is(.an-pan-sotto,.an-pan-num small,.an-val-nome small,.an-va
 
 /* ── Training 410 (23 novembre 2026): la seduta a blocchi. La riga «Adesso» ferma in alto, la testata di ogni blocco
    con «Prepara», il riempitivo, «Correggi» nel timer. Solo colori con nome. ── */
-.adesso5{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bianco);border:2px solid var(--acc);border-radius:14px;padding:12px 14px;margin:0 0 14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-md);}
-.adesso5.finita{border-color:var(--s3);box-shadow:none;position:static;}
-.adesso5-sopra{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700;}
-.adesso5-nome{font-family:var(--font-sans);font-size:17px;font-weight:800;color:var(--t1);line-height:1.2;}
-.adesso5-tag{font-family:var(--font-mono);font-size:13px;color:var(--acc);margin-right:6px;}
-.adesso5-serie{font-family:var(--font-mono);font-size:12px;color:var(--t2);}
-.adesso5-serie a{color:var(--acc);font-weight:700;}
-.adesso5-registro{display:flex;gap:8px;flex-wrap:wrap;}
-.adesso5-campo{flex:1;min-width:130px;background:var(--s1);border-radius:10px;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;}
-.adesso5-campo small{display:block;font-family:var(--font-mono);font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;}
-.adesso5-campo b{font-family:var(--font-mono);font-size:20px;color:var(--t1);}
-.adesso5-campo > div{text-align:center;}
-.adesso5-campo > button{border:none;background:transparent;color:var(--acc);font-size:22px;font-weight:800;width:34px;height:34px;cursor:pointer;font-family:var(--font-mono);}
-.adesso5-rirs{flex-direction:column;align-items:stretch;}
-.adesso5-rirs > div{display:flex;gap:4px;justify-content:space-between;}
-.adesso5-rir{flex:1;border:1px solid var(--s3);background:var(--bianco);color:var(--t1);border-radius:8px;padding:5px 0;font-family:var(--font-mono);font-size:13px;font-weight:700;cursor:pointer;}
-.adesso5-rir.on{background:var(--acc);border-color:var(--acc);color:var(--bianco);}
-.adesso5-fatta{border:none;border-radius:12px;background:var(--acc);color:var(--bianco);font-family:var(--font-sans);font-weight:800;font-size:17px;padding:13px;cursor:pointer;}
-.adesso5-fatta:disabled{opacity:.6;}
-.blocco5{margin:18px 0 8px;padding:10px 12px;border-radius:12px;background:var(--z-training-velo);}
-.blocco5.finito{opacity:.6;}
-.blocco5-testa{display:flex;align-items:baseline;gap:8px;}
-.blocco5-lettera{font-family:var(--font-sans);font-size:22px;font-weight:800;color:var(--acc);}
-.blocco5-titolo{flex:1;min-width:0;font-family:var(--font-sans);font-size:15px;font-weight:800;color:var(--t1);}
-.blocco5-min{font-family:var(--font-mono);font-size:11px;color:var(--t2);white-space:nowrap;}
-.blocco5-prepara{margin-top:6px;font-family:var(--font-sans);font-size:13px;color:var(--t1);line-height:1.35;}
-.blocco5-prepara b{display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);}
-.blocco5-giro{margin-top:4px;font-family:var(--font-mono);font-size:11px;color:var(--t3);}
-.ex-riempitivo-riga{font-size:12px;color:var(--warn);font-family:var(--font-sans);font-weight:600;line-height:1.3;margin-top:2px;}
 .rest-hero-correggi{border:none;background:none;padding:0;margin:4px 0;color:var(--acc);font-family:var(--font-mono);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;text-align:left;}
 
 /* Training 411: nella riga «Adesso» il carico, l'elastico, i due lati, l'attrezzo, il riferimento e la nota */
-.adesso5 button.adesso5-nome{border:none;background:none;padding:0;text-align:left;cursor:pointer;}
-.adesso5-info{font-size:13px;color:var(--t3);}
-.adesso5-attrezzo{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:var(--t3);}
-.adesso5-riferimento{font-family:var(--font-mono);font-size:12px;color:var(--t1);background:var(--s1);border-radius:8px;padding:6px 8px;line-height:1.35;}
-.adesso5-nota{font-family:var(--font-sans);font-size:12px;color:var(--t2);line-height:1.35;}
-.adesso5-bande{flex-direction:column;align-items:stretch;flex-basis:100%;}
-.adesso5-bande > div{display:flex;gap:4px;flex-wrap:wrap;}
-.adesso5-banda{flex:1;min-width:56px;min-height:36px;border:1px solid var(--s3);background:var(--bianco);color:var(--t1);border-radius:8px;font-family:var(--font-sans);font-size:13px;font-weight:700;cursor:pointer;}
-.adesso5-banda.on{background:var(--acc);border-color:var(--acc);color:var(--bianco);}
-.adesso5-registro-pieno{font-family:var(--font-mono);font-size:11px;color:var(--acc);text-align:center;}
 
 /* Training 420: la Upper Pump facoltativa nel Programma */
 .pump5-card{background:var(--s1);border:1px dashed var(--s3);border-radius:10px;padding:12px 13px;margin:0 0 10px;cursor:pointer;}
@@ -3200,7 +3085,7 @@ html.v5:has(.page.active .hs) #bottom-nav{border-top-color:var(--h-l);border-rad
 html.v5:has(.page.active .hs) #bottom-nav .nav-btn.active .bn-pill{background:none;}
 html.v5:has(.page.active .hs) .segnala-bottone:not(.in-foglio){background:var(--h-s);border-color:var(--h-l);color:var(--h-t2);}
 html.v5 body:has(.page.active .hs) #header{display:none;}
-html.v5 :is(#page-home,#page-oggi,#page-integratori,#page-analisi,#page-piano):has(.hs){padding:0;}
+html.v5 :is(#page-home,#page-oggi,#page-integratori,#page-analisi,#page-piano,#page-training):has(.hs){padding:0;}
 html.v5 .hs{color-scheme:light dark;background:var(--h-bg);color:var(--h-t);font-family:var(--font-casa);font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums;padding:calc(env(safe-area-inset-top) + 16px) 18px 0;}
 html.v5 .hs :is(button){font-family:var(--font-casa);color:inherit;}
 html.v5 .hs button:focus-visible{outline:3px solid var(--h-t);outline-offset:2px;}
@@ -3434,3 +3319,68 @@ html.v5 .ns-leva[aria-checked="true"]:before{border-color:var(--h-ci);background
   html.v5 .ns-grafico{height:240px;}
 }
 @media(prefers-reduced-motion:reduce){html.v5 .ns-leva i{transition:none;}}
+
+/* ── Training «verde unico» (25 dicembre 2026; lo disegna app/training_scala.js, classi ts- dentro .hs.ns) ── */
+html.v5 .ts-p-ora{fill:url(#ns-righe-ts);} html.v5 #ts-hero .ts-p-ora{fill:url(#ns-righe-tf);} html.v5 #ts-hero svg:has(#ns-righe-tr) .ts-p-ora{fill:url(#ns-righe-tr);}
+html.v5 .ts-poi{background:none!important;border:2px dashed var(--h-bordo);border-left:0;}
+html.v5 .ts-frase{margin-top:12px;} html.v5 .ts-spiega{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--h-s);font-size:15px;color:var(--h-t2);} html.v5 .ts-spiega b{color:var(--h-t);}
+html.v5 .ts-spiega p{padding-bottom:8px;} html.v5 .ts-spiega ol{margin:0;padding:0;list-style:none;} html.v5 .ts-spiega li{display:flex;gap:10px;padding-bottom:10px;}
+html.v5 .ts :is(.ns-sez-testa,.ns-sotto) + .hs-riga{border-top:0;} html.v5 .ts-avvisi button{min-height:44px;letter-spacing:0!important;text-transform:none!important;font-size:16px!important;}
+/* la settimana, le serie per muscolo, il blocco */
+html.v5 .ts-sett{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:14px;}
+html.v5 .ts-sett:before{content:"";position:absolute;left:7%;right:7%;top:27px;border-top:2px solid var(--h-l);}
+html.v5 .ts-sett button{position:relative;align-self:start;opacity:1;padding:0;border:0;background:none;text-align:center;font-size:14px;font-weight:600;line-height:1.25;cursor:pointer;} html.v5 .ts-sett button:disabled{cursor:default;color:var(--h-t2);}
+html.v5 .ts-sett span{display:grid;place-items:center;height:56px;margin-bottom:6px;} html.v5 .ts-sett i{display:block;box-sizing:border-box;outline:4px solid var(--h-bg);} html.v5 .ts-sett .ns-d:not(.ns-ades,.ns-poi){background:var(--h-tr);} html.v5 .ts-sett .ns-d.ts-no{background:var(--h-l);}
+html.v5 .ts-sett small{font-size:12px;letter-spacing:-.02em;} html.v5 .ts-sett .ts-oggi{color:var(--h-ora-testo);font-weight:800;}
+html.v5 .ts-mu{position:relative;margin-top:36px;}
+html.v5 .ts-mu:before{content:"";position:absolute;z-index:1;left:calc(102px + (100% - 146px)*var(--m));top:-8px;bottom:0;border-left:2px dashed var(--h-t2);}
+html.v5 .ts-mu u{position:absolute;left:calc(102px + (100% - 146px)*var(--m));top:-30px;transform:translateX(-50%);text-decoration:none;font-size:14px;color:var(--h-t2);white-space:nowrap;}
+html.v5 .ts-m{display:grid;grid-template-columns:102px minmax(0,1fr) 44px;align-items:center;min-height:36px;font-weight:600;} html.v5 .ts-m em{display:flex;height:20px;} html.v5 .ts-m i{box-sizing:border-box;background:var(--h-tr);} html.v5 .ts-m i:last-child{border-radius:0 4px 4px 0;} html.v5 .ts-m b{text-align:right;font-size:17px;font-weight:700;}
+html.v5 .ts :is(.ts-m,.ts-bl) .ns-striscia{background:repeating-linear-gradient(-55deg,var(--h-ora) 0 7px,var(--h-ora-2) 7px 11px);}
+html.v5 .ts-bl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:end;margin-top:14px;text-align:center;font-size:13px;font-weight:600;color:var(--h-t2);}
+html.v5 .ts-bl i{display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;margin-bottom:4px;box-sizing:border-box;border-radius:4px 4px 0 0;background:var(--h-solco);font-size:15px;font-style:normal;font-weight:700;color:var(--h-t);} html.v5 .ts-bl .ts-fatta i{background:var(--h-tr);color:var(--h-ink);} html.v5 .ts-bl .ts-qui{color:var(--h-ora-testo);font-weight:800;} html.v5 .ts-bl .ts-qui i{color:var(--h-ink-ora);}
+/* la seduta: testata, cerchio piccolo, «Adesso» con la GIF */
+html.v5 .ts-sopra{position:relative;z-index:2;display:flex;align-items:flex-start;gap:2px;margin-left:-14px;} html.v5 .ts-sopra h1{padding-top:6px;} html.v5 .ts-sopra p{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;color:var(--h-t2);font-weight:600;} html.v5 .ts-sopra .hs-link{color:var(--h-t);}
+html.v5 .ts-indietro{flex:none;width:44px;height:44px;padding:0 0 4px;border:0;background:none;font-size:34px;line-height:1;cursor:pointer;}
+html.v5 .ts-piccolo .ns-hero{height:176px;margin:0;} html.v5 .ts-piccolo .ns-cerchio{zoom:.66;right:-14px;} html.v5 .ts-piccolo .ns-lato{top:30px;width:150px;font-size:16px;}
+html.v5 .ts-piccolo .hs-testi{font-size:21px;} html.v5 .ts .ts-adesso{display:block;margin-bottom:6px;} html.v5 .ts-adesso h2{display:block;} html.v5 .ts-adesso h2 button{min-height:44px;padding:0;border:0;background:none;font-family:inherit;font-size:inherit;font-weight:inherit;font-stretch:inherit;line-height:inherit;text-align:left;cursor:pointer;}
+html.v5 .ts-gif{display:block;width:100%;height:212px;margin:6px 0 10px;box-sizing:border-box;border-radius:14px;background:var(--bianco);object-fit:contain;}
+html.v5 .ts-gif-senza{display:grid;place-items:center;height:96px;padding:0 20px;border:2px dashed var(--h-bordo);background:none;text-align:center;font-size:15px;color:var(--h-t2);}
+html.v5 .ts-adesso .ts-riferimento{color:var(--h-t);font-weight:600;} html.v5 .ts-adesso .adesso5-attrezzo{padding-bottom:10px;font-size:14px;} html.v5 .ts-adesso .ts-attento{color:var(--h-ora-testo);font-weight:600;}
+html.v5 .ts-passi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;} html.v5 .ts-passo{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;padding:6px 0;border-radius:14px;background:var(--h-bg);text-align:center;}
+html.v5 .ts-passo button{height:56px;padding:0;border:0;background:none;font-size:28px;font-weight:600;cursor:pointer;} html.v5 .ts-passo b{display:block;font-size:26px;font-weight:800;font-stretch:108%;line-height:1.1;} html.v5 .ts-passo small{font-size:13px;}
+html.v5 .ts-bande{grid-column:1/-1;} html.v5 .ts-bande > div{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 4px;}
+html.v5 .ts-bande button,html.v5 .ts-rir button{min-height:46px;padding:0 12px;border:0;border-radius:12px;background:var(--h-bg);font-size:16px;font-weight:700;cursor:pointer;} html.v5 .ts :is(.ts-bande,.ts-rir) .on{background:var(--h-tr);color:var(--h-ink);}
+html.v5 .ts-rir{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:12px;} html.v5 .ts-rir span{font-size:14px;line-height:1.2;color:var(--h-t2);}
+html.v5 .ts-correggi{display:block;margin:0 auto 6px;} html.v5 #ts-elenco > .ns-sotto{margin-bottom:0;}
+/* l'elenco: blocchi ed esercizi */
+html.v5 .ts-blocco{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px;padding:20px 0 8px;} html.v5 .ts-blocco h3{font-size:17px;font-weight:800;font-stretch:108%;color:var(--h-t);} html.v5 .ts-blocco p{grid-column:1/-1;font-size:14px;color:var(--h-t2);}
+html.v5 .ts .ts-es{margin:0;padding:0;border:0;border-top:1px solid var(--h-l);border-radius:0;background:none;box-shadow:none;opacity:1;} html.v5 .ts .ts-es-qui{margin:0 -8px;padding:0 8px;border:0;border-radius:14px;background:var(--h-s);} html.v5 .ts .ts-es-qui + .ts-es{border-top:0;}
+html.v5 .ts-es-testa{display:flex;align-items:center;gap:10px;width:100%;min-height:66px;padding:10px 0;border:0;background:none;text-align:left;font-size:16px;line-height:1.35;cursor:pointer;} html.v5 .ts-es-testa > span{flex:1;min-width:0;} html.v5 .ts-es-testa span b{font-weight:600;} html.v5 .ts-tag{flex:none;width:32px;font-size:17px;font-weight:800;color:var(--h-t2);} html.v5 .ts-es.done .ts-es-testa b{color:var(--h-t2);}
+html.v5 .ts-pallini{display:flex;gap:7px;margin-top:6px;} html.v5 .ts-pallini i{width:13px;height:13px;box-sizing:border-box;border:2px solid var(--h-bordo);border-radius:50%;} html.v5 .ts-pallini .ts-f{border-color:var(--h-tr);background:var(--h-tr);} html.v5 .ts-pallini .ts-o{border-color:var(--h-ora);background:var(--h-ora);}
+html.v5 .ts-es-dentro{padding:0 0 14px 42px;} html.v5 .ts-es-dentro > p{padding-bottom:6px;font-size:15px;color:var(--h-t2);} html.v5 .ts-es-dentro > p b{color:var(--h-t);} html.v5 .ts .ex5-riga{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:15px;font-weight:600;color:var(--h-t);} html.v5 .ts .ex5-ultima{padding-bottom:6px;font-size:15px;color:var(--h-t2);} html.v5 .ts-serie{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px;} html.v5 .ts-es-tasti{display:flex;flex-wrap:wrap;gap:8px;} html.v5 .ts-es-tasti .hs-btn{padding:0 11px;font-size:15px;} html.v5 .ts-fine{display:block;width:100%;min-height:52px;margin-top:22px;}
+html.v5 .ts-serie > *{min-height:44px;font-size:14px!important;} html.v5 .ts-prima > :not(.ns-sez-testa){margin-top:10px;}
+/* il registro completo e i pezzi di sempre (attivazione, riscaldamento, Tabata, avvisi) dentro la veste */
+html.v5 .ts .tl5-registro .sez5{margin:10px 0 0;font-size:18px;text-transform:none;letter-spacing:0;} html.v5 .ts .tl5-domanda{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--h-t2);}
+html.v5 .ts .picker-select{min-width:0;background:var(--h-bg);color:var(--h-t);border-color:var(--h-l)!important;} html.v5 .ts .tl5-salva{background:var(--h-ora);color:var(--h-ink-ora);font-weight:800;} html.v5 .ts .tl5-chiudi{font-size:16px;}
+html.v5 .ts :is(.att5-ico,.att5-inizia){background:none;color:var(--h-t);border:2px solid var(--h-t2);border-radius:12px;font-size:16px;} html.v5 .ts .att5-ico{border:0;width:26px;} html.v5 .ts :is(.att5-riga,.att5-su){margin:0;padding-left:0!important;padding-right:0!important;background:none;border-radius:0!important;} html.v5 .ts .att5-voce .warm-gif-mini{flex:none;width:44px;height:44px;margin:4px 10px 4px 0;border-radius:8px;background:var(--bianco);object-fit:cover;} html.v5 .ts .att5-voce > span:first-of-type{flex:1;} html.v5 .ts .att5-voce .hs-link{display:block;margin:0;} html.v5 .ts .att5-voce{gap:0;padding:0;font-size:15px;} html.v5 .ts :is(.att5-testo small,.att5-attesa,.att5-sec){font-size:14px;}
+html.v5 .ts-avvisi > *{margin:0 0 10px!important;} html.v5 .ts :is([style*="font-size:9px"],[style*="font-size:10px"],[style*="font-size:11px"],[style*="font-size:12px"]){font-size:13px!important;letter-spacing:0!important;} html.v5 .ts [style*="color:var(--t3)"]{color:var(--h-t2)!important;}
+html.v5 .ts :is(#att-tempo,#warm-tempo,#rec-tempo){font-size:36px!important;}
+html.v5:has(.page.active .ts) .info-modal{background:var(--h-s);font-family:var(--font-casa);} html.v5:has(.page.active .ts) .info-modal :is(h3,p){font-family:var(--font-casa);color:var(--h-t);font-size:16px;line-height:1.45;} html.v5:has(.page.active .ts) .info-modal h3{font-size:19px;font-weight:800;} html.v5:has(.page.active .ts) .info-modal-close{min-height:48px;border-radius:12px;background:var(--h-testa);color:var(--h-bg);font-family:var(--font-casa);font-size:16px;}
+html.v5 .ts :is(.modal-ai-section,.modal-alert,.rest-coach-card){background:var(--h-solco);color:var(--h-t);border-color:var(--h-l);} html.v5 .ts :is(.modal-ai-section,.modal-alert,.rest-coach-card,.modal-section) :is(h4,p,li,div){color:var(--h-t);}
+/* la serie a tutto schermo */
+html.v5 .ts :is(.train-exec-overlay,.train-exec-container,.train-exec-header,.train-exec-body,.train-exec-footer){background:var(--h-bg);color:var(--h-t);} html.v5 .ts .train-exec-header{border-bottom:0;}
+html.v5 .ts .train-exec-eyebrow{font-size:15px;font-weight:700;letter-spacing:0;color:var(--h-ora-testo);} html.v5 .ts .train-exec-eyebrow-dot{background:var(--h-ora);box-shadow:none;} html.v5 .ts .train-exec-back{min-height:44px;font-size:16px;letter-spacing:0;color:var(--h-t);}
+html.v5 .ts :is(.train-exec-eyebrow,.train-exec-back){text-transform:none;} html.v5 .ts .train-exec-body{justify-content:flex-start;padding-top:4px;} html.v5 .ts .train-exec-ex-name{font-size:26px;font-weight:800;font-stretch:110%;} html.v5 .ts .train-exec-gif{max-width:none;max-height:58vh;border-radius:18px;background:var(--bianco);object-fit:contain;}
+html.v5 .ts .train-exec-finish-btn{min-height:58px;border-radius:14px;background:var(--h-ora)!important;color:var(--h-ink-ora)!important;font-size:18px;font-weight:800;letter-spacing:0;}
+html.v5 .ts .te5-numeri{background:var(--h-s);} html.v5 .te5-senza-gif{padding:16px;border:2px dashed var(--h-bordo);border-radius:14px;text-align:center;font-size:15px;color:var(--h-t2);}
+/* la Progressione */
+html.v5 .ts-cr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 0;border:0;border-top:1px solid var(--h-l);background:none;text-align:left;font-size:16px;line-height:1.35;cursor:pointer;} html.v5 .ns-h3 + .ts-cr{border-top:0;} html.v5 .ts-cr span b{font-weight:600;} html.v5 .ts-cr em{max-width:150px;font-style:normal;font-weight:700;text-align:right;}
+html.v5 .ts-linea{display:block;width:100%;height:auto;margin-top:6px;} html.v5 .ts-linea text{font-family:var(--font-casa);font-size:13px;fill:var(--h-t2);} html.v5 .ts-linea .ts-val{font-size:15px;font-weight:700;fill:var(--h-t);} html.v5 .ts-asse{stroke:var(--h-l);} html.v5 .ts-tratto{fill:none;stroke:var(--h-bordo);stroke-width:2.5;stroke-linejoin:round;} html.v5 .ts-linea circle{fill:var(--h-bordo);stroke:var(--h-bg);stroke-width:2;} html.v5 .ts-linea .ts-ult{fill:var(--h-ora);} html.v5 .ts-linea rect{fill:transparent;cursor:pointer;}
+html.v5 .ts-zone{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;align-items:end;margin-top:14px;} html.v5 .ts-zone button{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-width:0;height:182px;padding:0;border:0;background:none;cursor:pointer;} html.v5 .ts-zone i{display:block;max-width:44px;width:100%;margin:0 auto;} html.v5 .ts-zone small{min-height:19px;text-align:center;font-size:13px;white-space:nowrap;}
+html.v5 .ts-zone .ts-z1,html.v5 .ts-leg .ts-z1:before{background:var(--h-bordo);} html.v5 .ts-zone .ts-z2,html.v5 .ts-leg .ts-z2:before{background:var(--h-tr);} html.v5 .ts-zone .ts-z3,html.v5 .ts-leg .ts-z3:before{box-sizing:border-box;border:2px solid var(--h-bordo);}
+html.v5 .ts-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px;color:var(--h-t2);} html.v5 .ts-leg span:before{content:"";display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px;}
+html.v5 .ts-numeri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;font-size:14px;color:var(--h-t2);} html.v5 .ts-numeri b{display:block;font-size:21px;font-weight:800;font-stretch:108%;color:var(--h-t);}
+html.v5 .ts-mese{margin-top:12px;font-weight:700;} html.v5 .ts-cal{display:grid;grid-template-columns:32px repeat(7,minmax(0,1fr)) 32px;align-items:center;margin:0 -6px;} html.v5 .ts-cal button{min-height:62px;padding:0;border:0;background:none;font-size:16px;font-weight:700;cursor:pointer;} html.v5 .ts-cal > button:is(:first-child,:last-child){font-size:26px;} html.v5 .ts-cal button:disabled{color:var(--h-t2);opacity:.6;cursor:default;} html.v5 .ts-cal i{display:block;width:8px;height:8px;margin:5px auto 0;border-radius:50%;} html.v5 .ts-cal .ts-f{background:var(--h-tr);} html.v5 .ts-cal .ts-oggi{color:var(--h-ora-testo);} html.v5 .ts-cal small{font-size:14px;} html.v5 .ts-uno > div:first-of-type > button{min-height:56px;margin-top:10px;border-color:var(--h-l)!important;box-shadow:none!important;}
+@media(max-width:374px){ html.v5 .ts .ns-lato{width:98px;} html.v5 .ts .ns-lato b{font-size:16px;} html.v5 .ts .ts-piccolo .ns-lato{width:140px;} html.v5 .ts-mu:before,html.v5 .ts-mu u{left:calc(94px + (100% - 130px)*var(--m));} html.v5 .ts-m{grid-template-columns:94px minmax(0,1fr) 36px;} html.v5 .ts-sett small{font-size:11px;} html.v5 .ts-piccolo .ns-cerchio{zoom:.6;right:-24px;} html.v5 .ts-es-dentro{padding-left:0;} html.v5 .ts-passo{grid-template-columns:42px minmax(0,1fr) 42px;} }
+@media(min-width:900px){ html.v5 .ts-piccolo .ns-cerchio{right:0;} html.v5 .ts-gif{height:270px;} html.v5 .ts-numeri{grid-template-columns:repeat(4,minmax(0,1fr));} html.v5 .ts-linea{max-width:560px;} html.v5 .ts-mu:before,html.v5 .ts-mu u{left:calc(130px + (100% - 174px)*var(--m));} html.v5 .ts-m{grid-template-columns:130px minmax(0,1fr) 44px;} html.v5 .ts-sett small{font-size:14px;} }
