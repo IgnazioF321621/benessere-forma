@@ -3287,7 +3287,7 @@ html.v5 .hs-testa{position:relative;z-index:2;display:flex;justify-content:space
 html.v5 .hs-io{width:44px;height:44px;border:0;border-radius:50%;background:var(--h-s);color:var(--h-t);font-size:16px;font-weight:700;cursor:pointer;}
 html.v5 .hs-v [aria-hidden]{display:none;}
 /* i tre cerchi */
-html.v5 .hs-cerchi{position:relative;width:310px;height:300px;margin:-28px auto 6px;}
+html.v5 .hs-cerchi{position:relative;width:310px;height:300px;margin:-28px auto 2px;zoom:.88;}
 html.v5 .hs-cerchi svg{position:absolute;inset:0;width:310px;height:300px;overflow:visible;}
 html.v5 .hs-vuoto{fill:var(--h-vu);}
 html.v5 .hs-bordo{fill:none;stroke-width:2.5;}
@@ -3297,7 +3297,7 @@ html.v5 .hs-r1{fill:var(--h-ora);} html.v5 .hs-r2{fill:var(--h-ora-2);}
 html.v5 .hs-sale{animation:hs-sale .7s cubic-bezier(.2,.8,.3,1) both;}
 @keyframes hs-sale{from{transform:translateY(var(--su));}to{transform:none;}}
 @media(prefers-reduced-motion:reduce){html.v5 .hs-sale{animation:none;}}
-html.v5 .hs-testi{position:absolute;top:0;height:300px;text-align:center;font-size:14px;font-weight:600;line-height:1.15;pointer-events:none;}
+html.v5 .hs-testi{position:absolute;top:0;height:300px;text-align:center;font-size:15px;font-weight:600;line-height:1.15;pointer-events:none;}
 html.v5 .hs-testi span{position:absolute;left:0;right:0;}
 html.v5 .hs-testi b{display:block;font-weight:800;font-stretch:116%;letter-spacing:-.045em;line-height:.9;}
 html.v5 .hs-testi small{font-size:16px;letter-spacing:0;}
@@ -3374,7 +3374,7 @@ html.v5 .hs .w5-parola span{font-size:14px;font-weight:500;} html.v5 .hs .w5-gio
 html.v5 .hs :is(.w5-parola b,.w5-cerchio b){color:var(--h-t);font-stretch:112%;}
 html.v5 .hs .w5-cerchi{grid-template-columns:repeat(4,minmax(0,1fr));align-self:start;} html.v5 .hs .w5-cerchio svg{max-width:100%;}
 html.v5 .hs .w5-fascia{border-top-color:var(--h-bordo);}
-@media(max-width:349px){html.v5 .hs-cerchi{zoom:.9;}}
+@media(max-width:349px){html.v5 .hs-cerchi{zoom:.84;}}
 /* Schermo largo: la barra passa di lato, in tutte le pagine; la Home su due colonne */
 @media(min-width:900px){
   html.v5 #app{padding-left:104px;}
@@ -3382,10 +3382,10 @@ html.v5 .hs .w5-fascia{border-top-color:var(--h-bordo);}
   html.v5 #bottom-nav{right:auto!important;top:0;width:104px;flex-direction:column;justify-content:flex-start;gap:20px;padding-top:96px;border-radius:0;border-top:0!important;border-right:1px solid var(--s3);box-shadow:none!important;}
   html.v5 #bottom-nav .nav-btn{flex:none;}
   html.v5 .segnala-bottone:not(.in-foglio){bottom:16px;}
-  html.v5 .hs{max-width:1240px;margin:0 auto;padding:20px 40px 0;display:grid;grid-template-columns:372px minmax(0,1fr);column-gap:52px;align-items:start;grid-template-rows:auto auto 336px 76px auto auto 1fr auto auto;grid-template-areas:"in in" "te te" "a b" "c b" "e b" "e d" "e x" "f f" "v v";}
+  html.v5 .hs{max-width:1240px;margin:0 auto;padding:20px 40px 0;display:grid;grid-template-columns:372px minmax(0,1fr);column-gap:52px;align-items:start;grid-template-rows:auto auto 304px 76px auto auto 1fr auto auto;grid-template-areas:"in in" "te te" "a b" "c b" "e b" "e d" "e x" "f f" "v v";}
   html.v5 .hs > .hs-testa{grid-area:te;} html.v5 .hs > .hs-a{grid-area:a;} html.v5 .hs > .hs-b{grid-area:b;} html.v5 .hs > .hs-c{grid-area:c;} html.v5 .hs > .hs-d{grid-area:d;} html.v5 .hs > .hs-e{grid-area:e;} html.v5 .hs > .hs-f{grid-area:f;}
   html.v5 .hs .installa-hint{grid-area:in;} html.v5 .hs > .hs-v{grid-area:v;}
-  html.v5 .hs-cerchi{margin:-10px auto 36px;transform:scale(1.09);transform-origin:top;}
+  html.v5 .hs-cerchi{margin:-10px auto 14px;zoom:1;}
   html.v5 .hs-b{padding-top:14px;}
   html.v5 .hs-gradino{height:56px;} html.v5 .hs-gradino i:after{height:38px;} html.v5 .hs-ora-qui{height:50px;}
   html.v5 .hs-adesso{display:grid;grid-template-columns:minmax(0,1fr) 260px;column-gap:20px;align-items:start;} html.v5 .hs-adesso .hs-gradino{grid-column:1/-1;} html.v5 .hs-adesso h1{font-size:25px;}
