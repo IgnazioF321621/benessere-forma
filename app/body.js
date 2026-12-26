@@ -1520,7 +1520,7 @@ function direzioneBuona(metrica, delta, profilo, pesoAttuale){
     default: return 'neutra';
   }
 }
-function coloreDirezione(esito){ return esito === 'bene' ? '#2A7A6F' : esito === 'male' ? '#B84C2A' : 'var(--t3)'; }
+function coloreDirezione(esito){ return esito === 'bene' ? 'var(--acc)' : esito === 'male' ? 'var(--err)' : 'var(--t3)'; }
 
 // Body 030 (13 ottobre 2026): quanto manca all'obiettivo si conta solo nella direzione giusta.
 // Partendo da 72 con obiettivo 68, a 74 non è «50% completato»: è 0%. Lo usano Misure e Tendenza.
@@ -1563,15 +1563,15 @@ function trendRangeSuffix(range, firstDateStr){
 // Le misure della Tendenza: una lista sola per le due vesti
 function _bodyMetriche(H){
   return [
-    { name:'Peso',            unit:'kg', col:'#854F0B', get: r => r.weight_kg, metrica:'peso', precise: true },
-    { name:'Vita',            unit:'cm', col:'#854F0B', get: r => r.waist_cm,  metrica:'vita', precise: true },
-    { name:'BF%',             unit:'%',  col:'#854F0B', get: r => r.bf_pct,    metrica:'bf' },
-    { name:'Massa magra',     unit:'kg', col:'#2A7A6F', get: r => (r.weight_kg!=null && r.bf_pct!=null) ? r.weight_kg*(1-r.bf_pct/100) : null, metrica:'magra' },
-    { name:'Massa grassa',    unit:'kg', col:'#854F0B', get: r => (r.weight_kg!=null && r.bf_pct!=null) ? r.weight_kg*(r.bf_pct/100) : null,   metrica:'grassa' },
-    { name:'Fianchi',         unit:'cm', col:'#854F0B', get: r => r.hip_cm,    metrica:'fianchi', precise: true },
-    { name:'Petto',           unit:'cm', col:'#854F0B', get: r => r.chest_cm,  metrica:'petto', precise: true },
-    { name:'Grasso viscerale',unit:'',   col:'#854F0B', get: r => r.visceral_fat, metrica:'viscerale' },
-    { name:'BMI',             unit:'',   col:'#854F0B', get: r => (H && r.weight_kg!=null) ? r.weight_kg/((H/100)**2) : null, metrica:'bmi' },
+    { name:'Peso',            unit:'kg', col:'var(--ocra-2)', get: r => r.weight_kg, metrica:'peso', precise: true },
+    { name:'Vita',            unit:'cm', col:'var(--ocra-2)', get: r => r.waist_cm,  metrica:'vita', precise: true },
+    { name:'BF%',             unit:'%',  col:'var(--ocra-2)', get: r => r.bf_pct,    metrica:'bf' },
+    { name:'Massa magra',     unit:'kg', col:'var(--acc)', get: r => (r.weight_kg!=null && r.bf_pct!=null) ? r.weight_kg*(1-r.bf_pct/100) : null, metrica:'magra' },
+    { name:'Massa grassa',    unit:'kg', col:'var(--ocra-2)', get: r => (r.weight_kg!=null && r.bf_pct!=null) ? r.weight_kg*(r.bf_pct/100) : null,   metrica:'grassa' },
+    { name:'Fianchi',         unit:'cm', col:'var(--ocra-2)', get: r => r.hip_cm,    metrica:'fianchi', precise: true },
+    { name:'Petto',           unit:'cm', col:'var(--ocra-2)', get: r => r.chest_cm,  metrica:'petto', precise: true },
+    { name:'Grasso viscerale',unit:'',   col:'var(--ocra-2)', get: r => r.visceral_fat, metrica:'viscerale' },
+    { name:'BMI',             unit:'',   col:'var(--ocra-2)', get: r => (H && r.weight_kg!=null) ? r.weight_kg/((H/100)**2) : null, metrica:'bmi' },
   ];
 }
 // I check completati con le misure, dal primo, e la coppia da confrontare: quella dentro il periodo se ce ne sono due, altrimenti il primo e l'ultimo
@@ -1610,7 +1610,7 @@ function renderBodyTrend(){
   if(timeline.length === 0){
     return `<div style="padding:60px 20px;text-align:center;">
       <div style="color:var(--t3);font-size:13px;font-family:var(--font-mono);line-height:1.8;margin-bottom:16px;">Nessun dato ancora.<br>Inizia a tracciare per vedere il tuo andamento qui.</div>
-      <button onclick="ST.bodyTab='misure';renderBody();" style="padding:10px 20px;background:#854F0B;color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Vai a Misure →</button>
+      <button onclick="ST.bodyTab='misure';renderBody();" style="padding:10px 20px;background:var(--ocra-2);color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Vai a Misure →</button>
     </div>`;
   }
 
@@ -1650,7 +1650,7 @@ function renderBodyTrend(){
         const startW = wPts.length ? wPts[wPts.length-1].weight_kg : w;
         const done  = percentualeVersoObiettivo(startW, w, goalW);   // Body 030: solo nella direzione giusta
         barHTML = `<div style="height:7px;background:var(--s2);border-radius:var(--r-pill);overflow:hidden;margin-top:10px;">
-          <div style="height:100%;width:${done}%;background:#854F0B;border-radius:var(--r-pill);"></div>
+          <div style="height:100%;width:${done}%;background:var(--ocra-2);border-radius:var(--r-pill);"></div>
         </div>
         <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:3px;">${done}% completato</div>`;
       }
@@ -1746,7 +1746,7 @@ function renderBodyTrend(){
     } else if(checks.length === 1){
       sec3 = `<div class="trend-card" style="text-align:center;">
         <div style="font-size:13px;color:var(--t2);font-family:var(--font-sans);line-height:1.5;margin-bottom:12px;">Fai un nuovo check fisico per vedere come stai cambiando.</div>
-        <button onclick="m2EntryIntro();" style="padding:10px 20px;background:#2A7A6F;color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Nuovo check fisico →</button>
+        <button onclick="m2EntryIntro();" style="padding:10px 20px;background:var(--acc);color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Nuovo check fisico →</button>
       </div>`;
     }
     // checks.length === 0 → sec3 resta '' (card non mostrata)
@@ -1789,14 +1789,14 @@ function getBlockCheckReminder(opts){
 function _bodyCheckCtaHTML(){
   const inCorso = (ST.bodyChecks || []).some(c => c.status === 'in_progress');
   const label = inCorso ? 'Riprendi check fisico →' : 'Nuovo check fisico →';
-  const btn = (full) => `<button onclick="m2EntryIntro();" style="${full ? 'width:100%;margin-top:10px;' : ''}padding:10px 16px;background:#5E4A7A;color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;white-space:nowrap;">${label}</button>`;
+  const btn = (full) => `<button onclick="m2EntryIntro();" style="${full ? 'width:100%;margin-top:10px;' : ''}padding:10px 16px;background:var(--mod-body-forte);color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;white-space:nowrap;">${label}</button>`;
   const rem = getBlockCheckReminder();
   if(rem){
     const quando = rem.giorniDaUltimo === null
       ? 'Non ne hai ancora fatto uno.'
       : `L'ultimo è di ${rem.giorniDaUltimo} giorni fa.`;
-    return `<div style="margin:12px 16px 0;background:#EDE9F8;border:1px solid #AFA9EC;border-radius:var(--r-lg);padding:14px 16px;">
-      <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);letter-spacing:.06em;color:#5E4A7A;text-transform:uppercase;margin-bottom:4px;">Fine blocco</div>
+    return `<div style="margin:12px 16px 0;background:var(--body-velo);border:1px solid var(--mod-body);border-radius:var(--r-lg);padding:14px 16px;">
+      <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);letter-spacing:.06em;color:var(--mod-body-forte);text-transform:uppercase;margin-bottom:4px;">Fine blocco</div>
       <div style="font-size:14px;font-weight:700;color:var(--t1);font-family:var(--font-sans);">È ora del check di fine blocco</div>
       <div style="font-size:12px;color:var(--t2);font-family:var(--font-sans);margin-top:2px;">${quando}</div>
       ${btn(true)}
@@ -2024,10 +2024,10 @@ function renderBody(){
         <div style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span style="font-size:11px;color:var(--t3);font-family:var(--font-mono);">Obiettivo ${dir} ${goalW} kg</span>
-            <span style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:#854F0B;">${kgEsatto(Math.abs(w - goalW), '.')} kg al target</span>
+            <span style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--ocra-2);">${kgEsatto(Math.abs(w - goalW), '.')} kg al target</span>
           </div>
           <div style="height:7px;background:var(--s2);border-radius:var(--r-pill);overflow:hidden;">
-            <div style="height:100%;width:${done}%;background:#854F0B;border-radius:var(--r-pill);"></div>
+            <div style="height:100%;width:${done}%;background:var(--ocra-2);border-radius:var(--r-pill);"></div>
           </div>
           <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:3px;">${done}% completato</div>
         </div>`;
@@ -2052,10 +2052,10 @@ function renderBody(){
         <div style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span style="font-size:11px;color:var(--t3);font-family:var(--font-mono);">${conObiettivo ? `Vita — obiettivo ${waistGoal < waistStart ? '&lt;' : '&gt;'} ${waistGoal} cm` : 'Vita'}</span>
-            <span style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:#854F0B;">${waist} cm${waistTrend}</span>
+            <span style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--ocra-2);">${waist} cm${waistTrend}</span>
           </div>
           ${conObiettivo ? `<div style="height:7px;background:var(--s2);border-radius:var(--r-pill);overflow:hidden;">
-            <div style="height:100%;width:${done}%;background:${done >= 100 ? '#2A7A6F' : '#854F0B'};border-radius:var(--r-pill);"></div>
+            <div style="height:100%;width:${done}%;background:${done >= 100 ? 'var(--acc)' : 'var(--ocra-2)'};border-radius:var(--r-pill);"></div>
           </div>
           <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:3px;">${done}% completato (${waistStart} → ${waistGoal} cm)</div>` : ''}
         </div>`;
@@ -2086,7 +2086,7 @@ function renderBody(){
         const cbodyAge  = uData.body_age;
         const cbmi      = (cw && ch) ? (cw / ((ch/100)**2)).toFixed(1) : null;
         const cbmiCat   = cbmi ? (cbmi < 18.5 ? 'Sottopeso' : cbmi < 25 ? 'Normopeso' : cbmi < 30 ? 'Sovrappeso' : 'Obeso') : '';
-        const cbmiCol   = cbmi ? (cbmi < 18.5 ? '#185FA5' : cbmi < 25 ? '#2A7A6F' : cbmi < 30 ? '#854F0B' : '#B84C2A') : '#854F0B';
+        const cbmiCol   = cbmi ? (cbmi < 18.5 ? 'var(--scarico)' : cbmi < 25 ? 'var(--acc)' : cbmi < 30 ? 'var(--ocra-2)' : 'var(--err)') : 'var(--ocra-2)';
         const cfatMass  = (cw && cbf) ? (cw * cbf / 100).toFixed(1) : null;
         const cleanMass = (cw && cbf) ? (cw * (1 - cbf/100)).toFixed(1) : null;
         if(!cbmi && !cbf && !cvisceral && !cbodyAge) return '';
@@ -2120,7 +2120,7 @@ function renderBody(){
             style="padding:6px 8px;border:1px solid var(--b1);border-radius:var(--r);font-size:12px;font-family:var(--font-mono);background:var(--s2);color:var(--t1);outline:none;">
         </div>
         ${ST.user && ST.user.id !== 'test-user-001' ? `
-        <label style="display:block;width:100%;padding:10px;margin-bottom:12px;background:var(--s2);border:1px dashed #854F0B;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);color:#854F0B;text-align:center;cursor:${ST.fitdaysBusy ? 'default' : 'pointer'};${ST.fitdaysBusy ? 'opacity:.6;' : ''}">
+        <label style="display:block;width:100%;padding:10px;margin-bottom:12px;background:var(--s2);border:1px dashed var(--ocra-2);border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);color:var(--ocra-2);text-align:center;cursor:${ST.fitdaysBusy ? 'default' : 'pointer'};${ST.fitdaysBusy ? 'opacity:.6;' : ''}">
           ${ST.fitdaysBusy ? 'Sto leggendo il report…' : `Leggi il report Fitdays con ${COACH_NAME} →`}
           <input id="bl-fitdays-file" type="file" accept="image/*,application/pdf" onchange="leggiReportFitdays(this)" ${ST.fitdaysBusy ? 'disabled' : ''} style="display:none;">
         </label>` : ''}
@@ -2138,7 +2138,7 @@ function renderBody(){
         </div>
 
         <button onclick="ST.bodyAdvOpen=!ST.bodyAdvOpen;renderBody();"
-          style="font-size:11px;color:#854F0B;background:none;border:none;padding:0;cursor:pointer;font-family:var(--font-mono);font-weight:700;margin-bottom:${adv?'10px':'0'};">
+          style="font-size:11px;color:var(--ocra-2);background:none;border:none;padding:0;cursor:pointer;font-family:var(--font-mono);font-weight:700;margin-bottom:${adv?'10px':'0'};">
           ${adv ? '▲ Nascondi avanzate' : '▼ Campi avanzati (bilancia smart + metro)'}
         </button>
 
@@ -2198,7 +2198,7 @@ function renderBody(){
 
         ${fitdaysCardHTML(fitdaysLettura)}
         <button onclick="saveBodyLog();" ${ST.bodySaving?'disabled':''}
-          style="width:100%;padding:12px;margin-top:10px;background:#854F0B;color:var(--bianco);border:none;border-radius:var(--r);font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:${ST.bodySaving?'default':'pointer'};${ST.bodySaving?'opacity:.6;':''}">
+          style="width:100%;padding:12px;margin-top:10px;background:var(--ocra-2);color:var(--bianco);border:none;border-radius:var(--r);font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:${ST.bodySaving?'default':'pointer'};${ST.bodySaving?'opacity:.6;':''}">
           ${ST.bodySaving ? 'Salvataggio...' : 'Salva misure'}
         </button>
       </div>
@@ -2214,12 +2214,12 @@ function renderBody(){
       body = `
         <div style="display:flex;align-items:center;justify-content:center;min-height:60vh;padding:24px;">
           <div style="background:var(--s1);border:1px solid var(--b1);border-radius:var(--r-lg);padding:32px 24px;text-align:center;width:100%;box-shadow:var(--shadow);">
-            <div style="width:48px;height:48px;border-radius:50%;background:#EDE9F8;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+            <div style="width:48px;height:48px;border-radius:50%;background:var(--body-velo);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
               <span style="font-size:22px;">🧍</span>
             </div>
             <div style="font-size:16px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin-bottom:8px;">Nessun check fisico ancora.</div>
             <div style="font-size:13px;color:var(--t3);font-family:var(--font-sans);margin-bottom:20px;">Registra il tuo primo check periodico<br>per seguire i progressi nel tempo.</div>
-            <button onclick="m2EntryIntro();" style="width:100%;padding:14px;background:#2A7A6F;color:var(--bianco);border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Nuovo check fisico →</button>
+            <button onclick="m2EntryIntro();" style="width:100%;padding:14px;background:var(--acc);color:var(--bianco);border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Nuovo check fisico →</button>
           </div>
         </div>`;
     } else {
@@ -2238,7 +2238,7 @@ function renderBody(){
             <div>
               <div style="font-size:15px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin-bottom:6px;">${dateLabel}</div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:10px;font-weight:700;font-family:var(--font-mono);letter-spacing:.5px;color:#5E4A7A;background:#EDE9F8;padding:2px 8px;border-radius:999px;text-transform:uppercase;">check</span>
+                <span style="font-size:10px;font-weight:700;font-family:var(--font-mono);letter-spacing:.5px;color:var(--mod-body-forte);background:var(--body-velo);padding:2px 8px;border-radius:999px;text-transform:uppercase;">check</span>
                 ${vals ? `<span style="font-size:12px;font-family:var(--font-mono);color:var(--t2);">${vals}</span>` : ''}
               </div>
             </div>
