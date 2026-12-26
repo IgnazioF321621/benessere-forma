@@ -1118,9 +1118,9 @@ function renderCalStrip(workouts){
     const dowColor = 'var(--t3)';
     const clickFn = isFuture ? '' : `onclick="ST.trainCalSelectedDay='${ds}';openDayDetail('${ds}');renderTraining();"`;
     return `<div class="${cls}" ${clickFn} style="${isFuture?'opacity:.35;cursor:default;':''}">
-      <span class="cal-day-dow" style="font-family:var(--font-mono);font-size:9px;font-weight:700;color:${isSel?'#fff':dowColor};text-transform:uppercase;">${dayDows[i]}</span>
-      <span class="cal-day-num" style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:${isSel?'#fff':numColor};line-height:1;">${d.getDate()}</span>
-      <span class="cal-dot" style="${isSel?'background:#fff;':''}"></span>
+      <span class="cal-day-dow" style="font-family:var(--font-mono);font-size:9px;font-weight:700;color:${isSel?'var(--bianco)':dowColor};text-transform:uppercase;">${dayDows[i]}</span>
+      <span class="cal-day-num" style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:${isSel?'var(--bianco)':numColor};line-height:1;">${d.getDate()}</span>
+      <span class="cal-dot" style="${isSel?'background:var(--s1);':''}"></span>
     </div>`;
   }).join('');
 
@@ -1815,12 +1815,12 @@ function _renderRestStriscia(){
   const cd = ST.trainCountdown;
   if(!cd || !cd.ridotto || cd.done) return '';
   const fmt = (sec) => sec >= 60 ? `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}` : String(sec);
-  return `<div id="rest-striscia" style="position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;background:var(--acc);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);">
+  return `<div id="rest-striscia" style="position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;background:var(--acc);color:var(--bianco);border-radius:12px;padding:10px 12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);">
       <button onclick="apriCountdown()" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;">
         <span class="rest-striscia-num" style="font-family:var(--font-mono);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;">${fmt(cd.seconds)}</span>
         <span style="min-width:0;"><span style="display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;opacity:.85;">${cd.blocco ? (cd.blocco.prepara ? `PREPARA IL BLOCCO ${cd.blocco.prepara.lettera} · POI ${cd.blocco.tag}` : `POI ${cd.blocco.tag} · SERIE ${cd.blocco.serie} DI ${cd.blocco.di}`) : cd.traEsercizi ? 'PROSSIMO ESERCIZIO · RECUPERO' : 'RECUPERO'}</span><span style="display:block;font-family:var(--font-sans);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cd.exName)} · tocca per aprire</span></span>
       </button>
-      <button onclick="skipCountdown()" style="flex-shrink:0;background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Salta</button>
+      <button onclick="skipCountdown()" style="flex-shrink:0;background:rgba(255,255,255,.18);border:none;color:var(--bianco);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Salta</button>
     </div>`;
 }
 
@@ -2062,7 +2062,7 @@ function _renderInjuryBar(){
         <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--err);letter-spacing:.06em;margin-bottom:3px;">🩹 INFORTUNIO</div>
         <div style="font-size:13px;color:var(--t1);font-family:var(--font-sans);">${txt}${zone}</div>
       </div>
-      <button onclick="endInjuryPeriod()" style="flex-shrink:0;background:var(--acc);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Sto bene, riprendo</button>
+      <button onclick="endInjuryPeriod()" style="flex-shrink:0;background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Sto bene, riprendo</button>
     </div>`;
 }
 
@@ -2290,7 +2290,7 @@ function _renderCambioOggiSheet(){
         ${surrC ? _rigaSurrogatoHTML(ZTCoachRules.testoSurrogato(r)) : ''}
         <div style="font-family:var(--font-mono);font-size:10px;color:var(--t3);letter-spacing:.04em;text-transform:uppercase;margin-top:2px;">${esc([surrC ? null : attrezzo, tag].filter(Boolean).join(' · '))}</div>
       </div>
-      <button class="co-scegli" onclick="cambiaPerOggi('${esc1(st.sid)}','${esc1(st.exName)}','${esc1(r.codice)}')" style="flex-shrink:0;background:var(--acc);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Scegli</button>
+      <button class="co-scegli" onclick="cambiaPerOggi('${esc1(st.sid)}','${esc1(st.exName)}','${esc1(r.codice)}')" style="flex-shrink:0;background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Scegli</button>
     </div>`;
   }).join('');
   return `<div id="cambio-oggi-sheet" class="pianov4-weighin-overlay" onclick="if(event.target===this)chiudiCambioOggi()">
@@ -2298,7 +2298,7 @@ function _renderCambioOggiSheet(){
       <div class="pianov4-weighin-band"></div>
       <div class="pianov4-weighin-handle"></div>
       <div class="pianov4-weighin-header">
-        <div class="pianov4-weighin-eyebrow">CAMBIA PER OGGI</div>
+        <div class="pianov4-weighin-eyebrow">Cambia per oggi</div>
         <div class="pianov4-weighin-title">Al posto di ${esc(st.exName)}</div>
         <button class="pianov4-weighin-close" onclick="chiudiCambioOggi()" aria-label="Chiudi">×</button>
       </div>
@@ -2510,13 +2510,13 @@ function _renderPausaBar(){
   return `
     <div id="pausa-bar" style="background:var(--s1);border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <div style="flex:1;min-width:180px;">
-        <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin-bottom:3px;">✈️ PAUSA${motivo ? ' · ' + esc(motivo.toUpperCase()) : ''}</div>
+        <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin-bottom:3px;">✈️ Pausa${motivo ? ' · ' + esc(motivo) : ''}</div>
         <div style="font-size:13px;color:var(--t1);font-family:var(--font-sans);">${esc(quando)}</div>
         <div style="font-size:11px;color:var(--t3);font-family:var(--font-sans);margin-top:2px;">${sotto}</div>${poi}
       </div>
       <div style="display:flex;gap:8px;flex-shrink:0;">
         <button onclick="apriPausa()" style="background:none;color:var(--acc);border:1px solid var(--s3);border-radius:10px;padding:10px 12px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Modifica</button>
-        <button onclick="terminaPausa('${esc(pz.id)}')" style="background:var(--acc);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">${chiudi}</button>
+        <button onclick="terminaPausa('${esc(pz.id)}')" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">${chiudi}</button>
       </div>
     </div>`;
 }
@@ -2530,7 +2530,7 @@ function _renderPausaCard(){
                 <div style="font-size:14px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin-bottom:4px;">✈️ Mi fermo per un periodo${stato ? ` <span style="font-size:11px;color:var(--acc);font-family:var(--font-mono);">· ${stato}</span>` : ''}</div>
                 <div style="font-size:12px;color:var(--t3);font-family:var(--font-sans);line-height:1.4;">Vacanza, viaggio, lavoro, malattia: dici le date e scegli cosa fermare (allenamento, cibo, pesate). Anche più periodi. L'app ti aspetta, senza promemoria.</div>
               </div>
-              <button onclick="apriPausa();" style="flex-shrink:0;background:var(--acc);color:#fff;border:none;border-radius:8px;padding:10px 14px;font-size:11px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;">${stato ? 'Modifica' : 'Imposta'}</button>
+              <button onclick="apriPausa();" style="flex-shrink:0;background:var(--acc);color:var(--bianco);border:none;border-radius:8px;padding:10px 14px;font-size:11px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;">${stato ? 'Modifica' : 'Imposta'}</button>
             </div>`;
 }
 // Il foglio della pausa: l'elenco dei periodi, o date, motivo e i tre interruttori di uno. Sta sul body (#pausa-modal)
@@ -2574,44 +2574,44 @@ function _renderPausaModal(){
   if(!m) return '';
   if(m.vista === 'elenco') return _renderPausaElenco();
   const motivi = Array.isArray(m.motivi) ? m.motivi : [];
-  const chip = (v, lbl) => { const on = motivi.includes(v); return `<button type="button" class="pausa-motivo${on ? ' on' : ''}" data-motivo="${v}" aria-pressed="${on}" onclick="_pausaModalMotivo('${v}')" style="padding:9px 14px;border-radius:999px;border:1.5px solid ${on ? 'var(--acc)' : 'var(--s2)'};background:${on ? 'var(--acc)' : 'var(--s1)'};color:${on ? '#fff' : 'var(--t1)'};font-family:var(--font-sans);font-size:13px;font-weight:600;cursor:pointer;">${on ? '✓ ' : ''}${lbl}</button>`; };
+  const chip = (v, lbl) => { const on = motivi.includes(v); return `<button type="button" class="pausa-motivo${on ? ' on' : ''}" data-motivo="${v}" aria-pressed="${on}" onclick="_pausaModalMotivo('${v}')" style="padding:9px 14px;border-radius:999px;border:1.5px solid ${on ? 'var(--acc)' : 'var(--s2)'};background:${on ? 'var(--acc)' : 'var(--s1)'};color:${on ? 'var(--bianco)' : 'var(--t1)'};font-family:var(--font-sans);font-size:13px;font-weight:600;cursor:pointer;">${on ? '✓ ' : ''}${lbl}</button>`; };
   const descr = { allenamento: 'blocco fermo, rientro graduale', cibo: 'niente promemoria dei pasti, la serie dei giorni di fila non si spezza, Pirsi non taglia le calorie', pesate: 'niente promemoria della pesata né del check di fine blocco' };
   // Interruttori veri, grandi, con lo stato scritto: «si ferma» / «va avanti». Un tocco su tutta la riga.
   const interruttori = PAUSA_MODULI_ETICHETTE.map(([k, l]) => { const on = !!(m.moduli && m.moduli[k]); return `<button type="button" class="pausa-modulo" data-modulo="${k}" role="switch" aria-checked="${on}" onclick="_pausaModalToggle('${k}')" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px 0;border:none;border-bottom:1px solid var(--s2);background:none;text-align:left;cursor:pointer;">
           <span style="flex:1;min-width:0;">
-            <span style="display:block;font-family:var(--font-sans);font-size:15px;font-weight:700;color:var(--t1);">${l} <span class="pausa-stato" style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.04em;color:${on ? 'var(--acc)' : 'var(--t3)'};">· ${on ? 'SI FERMA' : 'VA AVANTI'}</span></span>
+            <span style="display:block;font-family:var(--font-sans);font-size:15px;font-weight:700;color:var(--t1);">${l} <span class="pausa-stato" style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.04em;color:${on ? 'var(--acc)' : 'var(--t3)'};">· ${on ? 'si ferma' : 'va avanti'}</span></span>
             <span style="display:block;font-family:var(--font-sans);font-size:11px;color:var(--t3);line-height:1.35;margin-top:2px;">${descr[k]}</span>
           </span>
           <span aria-hidden="true" style="flex-shrink:0;width:50px;height:30px;border-radius:999px;background:${on ? 'var(--acc)' : 'var(--s3)'};position:relative;transition:background .15s;">
-            <span style="position:absolute;top:3px;left:${on ? '23px' : '3px'};width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s;"></span>
+            <span style="position:absolute;top:3px;left:${on ? '23px' : '3px'};width:24px;height:24px;border-radius:50%;background:var(--s1);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s;"></span>
           </span>
         </button>`; }).join('');
   return `
     <div id="pausa-modal" class="weight-modal" style="z-index:1100;" onclick="if(event.target===this)chiudiPausa()">
       <div class="weight-modal-inner" style="max-height:92vh;overflow-y:auto;">
-        <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin-bottom:6px;">✈️ MI FERMO PER UN PERIODO</div>
+        <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin-bottom:6px;">✈️ Mi fermo per un periodo</div>
         <div style="font-size:16px;font-weight:800;font-family:var(--font-sans);color:var(--t1);margin-bottom:14px;">Quando sei via?</div>
         <div style="display:flex;gap:10px;margin-bottom:12px;">
-          <div style="flex:1;">
-            <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:block;margin-bottom:4px;">PARTO IL</label>
+          <div style="flex:1;min-width:0;">
+            <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:block;margin-bottom:4px;">Parto il</label>
             <input id="pausa-inizio" class="inp" type="date" value="${esc(m.inizio || '')}" onchange="ST.pausaModal.inizio=this.value;"/>
           </div>
-          <div style="flex:1;${m.aperta ? 'opacity:.45;' : ''}">
-            <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:block;margin-bottom:4px;">TORNO IL</label>
+          <div style="flex:1;min-width:0;${m.aperta ? 'opacity:.45;' : ''}">
+            <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:block;margin-bottom:4px;">Torno il</label>
             <input id="pausa-fine" class="inp" type="date" value="${esc(m.fine || '')}" ${m.aperta ? 'disabled' : ''} onchange="ST.pausaModal.fine=this.value;"/>
           </div>
         </div>
         <button type="button" id="pausa-aperta" role="switch" aria-checked="${m.aperta ? 'true' : 'false'}" onclick="_pausaModalAperta()" style="width:100%;display:flex;align-items:center;gap:10px;padding:8px 0 12px;border:none;background:none;text-align:left;cursor:pointer;margin-bottom:6px;">
-          <span aria-hidden="true" style="flex-shrink:0;width:22px;height:22px;border-radius:7px;border:2px solid ${m.aperta ? 'var(--acc)' : 'var(--s3)'};background:${m.aperta ? 'var(--acc)' : 'var(--s1)'};color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;">${m.aperta ? '✓' : ''}</span>
+          <span aria-hidden="true" style="flex-shrink:0;width:22px;height:22px;border-radius:7px;border:2px solid ${m.aperta ? 'var(--acc)' : 'var(--s3)'};background:${m.aperta ? 'var(--acc)' : 'var(--s1)'};color:var(--bianco);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;">${m.aperta ? '✓' : ''}</span>
           <span style="font-size:13px;color:var(--t1);font-family:var(--font-sans);">Non lo so ancora (la chiudo io al ritorno)</span>
         </button>
-        <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-bottom:6px;">PERCHÉ <span style="font-weight:400;">· anche più di uno</span></div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-bottom:6px;">Perché <span style="font-weight:400;">· anche più di uno</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">${PAUSA_MOTIVI.map(([v, l]) => chip(v, l)).join('')}</div>
-        <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-bottom:2px;">COSA FERMO <span style="font-weight:400;">· tocca per cambiare</span></div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-bottom:2px;">Che cosa fermo <span style="font-weight:400;">· tocca per cambiare</span></div>
         <div style="margin-bottom:14px;">${interruttori}</div>
         <div style="font-size:12px;color:var(--t3);font-family:var(--font-sans);line-height:1.45;margin-bottom:14px;">Al ritorno, dopo più di una settimana senza allenarti o dopo una malattia, la prima settimana è leggera; dopo tre settimane, anche un blocco nuovo.</div>
         <div style="display:flex;gap:8px;">
-          <button onclick="salvaPausa()" style="flex:1;padding:12px;background:var(--acc);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Salva la pausa</button>
+          <button onclick="salvaPausa()" style="flex:1;padding:12px;background:var(--acc);color:var(--bianco);border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Salva la pausa</button>
           <button onclick="${_pausaVive().length ? 'apriPausa()' : 'chiudiPausa()'}" style="padding:12px 16px;background:var(--s2);color:var(--t2);border:none;border-radius:10px;font-size:14px;font-weight:600;font-family:var(--font-sans);cursor:pointer;">Annulla</button>
         </div>
       </div>
@@ -2628,19 +2628,19 @@ function _renderPausaElenco(){
           <div style="font-size:14px;color:var(--t1);font-family:var(--font-sans);line-height:1.4;margin-bottom:8px;">${esc(_pausaRigaPeriodo(z))}</div>
           <div style="display:flex;gap:8px;">
             <button onclick="modificaPausa('${esc(z.id)}')" style="background:none;color:var(--acc);border:1px solid var(--s3);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Modifica</button>
-            <button onclick="terminaPausa('${esc(z.id)}')" style="background:${z.attiva ? 'var(--acc)' : 'var(--s2)'};color:${z.attiva ? '#fff' : 'var(--t1)'};border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">${chiudi}</button>
+            <button onclick="terminaPausa('${esc(z.id)}')" style="background:${z.attiva ? 'var(--acc)' : 'var(--s2)'};color:${z.attiva ? 'var(--bianco)' : 'var(--t1)'};border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">${chiudi}</button>
           </div>
         </div>`;
   }).join('');
   return `
     <div id="pausa-modal" class="weight-modal" style="z-index:1100;" onclick="if(event.target===this)chiudiPausa()">
       <div class="weight-modal-inner" style="max-height:92vh;overflow-y:auto;">
-        <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin-bottom:6px;">✈️ MI FERMO PER UN PERIODO</div>
+        <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin-bottom:6px;">✈️ Mi fermo per un periodo</div>
         <div style="font-size:16px;font-weight:800;font-family:var(--font-sans);color:var(--t1);margin-bottom:6px;">Le tue pause</div>
         <div style="margin-bottom:14px;">${righe}</div>
         <div style="font-size:12px;color:var(--t3);font-family:var(--font-sans);line-height:1.45;margin-bottom:14px;">Al ritorno dall'allenamento, dopo più di una settimana ferma o dopo una malattia, la prima settimana è leggera; dopo tre settimane, anche un blocco nuovo.</div>
         <div style="display:flex;gap:8px;">
-          <button onclick="aggiungiPausa()" style="flex:1;padding:12px;background:var(--acc);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Aggiungi un periodo</button>
+          <button onclick="aggiungiPausa()" style="flex:1;padding:12px;background:var(--acc);color:var(--bianco);border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Aggiungi un periodo</button>
           <button onclick="chiudiPausa()" style="padding:12px 16px;background:var(--s2);color:var(--t2);border:none;border-radius:10px;font-size:14px;font-weight:600;font-family:var(--font-sans);cursor:pointer;">Chiudi</button>
         </div>
       </div>
@@ -3384,8 +3384,8 @@ function _renderRiepilogoSessione(){
         <div style="font-family:var(--font-mono);font-size:11px;color:var(--t3);">${x.fatte}/${x.previste} serie · oggi ${esc(x.oggi)}${x.esito !== 'nuovo' && x.esito !== 'saltato' ? ` · prima ${esc(x.prima)}` : x.esito === 'nuovo' ? ' · prima volta' : ''}</div>
       </div>
     </div>`).join('');
-  const chip = (v, lbl) => `<button type="button" class="riepilogo-sens" onclick="_riepilogoScegli('${v}')" style="flex:1;padding:12px 6px;border-radius:12px;border:1.5px solid ${r.sensazione === v ? 'var(--acc)' : 'var(--s2)'};background:${r.sensazione === v ? 'var(--acc)' : 'var(--s1)'};color:${r.sensazione === v ? '#fff' : 'var(--t1)'};font-family:var(--font-sans);font-size:14px;font-weight:700;cursor:pointer;">${lbl}</button>`;
-  const btn = (dove, lbl, pieno) => `<button type="button" onclick="chiudiRiepilogo('${dove}')" style="width:100%;padding:13px;border-radius:12px;border:${pieno ? 'none' : '1.5px solid var(--s3)'};background:${pieno ? 'var(--acc)' : 'var(--s1)'};color:${pieno ? '#fff' : 'var(--acc)'};font-family:var(--font-sans);font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;">${lbl}</button>`;
+  const chip = (v, lbl) => `<button type="button" class="riepilogo-sens" onclick="_riepilogoScegli('${v}')" style="flex:1;padding:12px 6px;border-radius:12px;border:1.5px solid ${r.sensazione === v ? 'var(--acc)' : 'var(--s2)'};background:${r.sensazione === v ? 'var(--acc)' : 'var(--s1)'};color:${r.sensazione === v ? 'var(--bianco)' : 'var(--t1)'};font-family:var(--font-sans);font-size:14px;font-weight:700;cursor:pointer;">${lbl}</button>`;
+  const btn = (dove, lbl, pieno) => `<button type="button" onclick="chiudiRiepilogo('${dove}')" style="width:100%;padding:13px;border-radius:12px;border:${pieno ? 'none' : '1.5px solid var(--s3)'};background:${pieno ? 'var(--acc)' : 'var(--s1)'};color:${pieno ? 'var(--bianco)' : 'var(--acc)'};font-family:var(--font-sans);font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;">${lbl}</button>`;
   return `<div id="riepilogo-sessione" class="info-modal-overlay" style="z-index:1200;align-items:flex-end;" onclick="if(event.target===this)chiudiRiepilogo()">
     <div class="pianov4-weighin-screen" style="max-height:92vh;overflow-y:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));">
       <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin-bottom:4px;">SESSIONE COMPLETATA 💪</div>
@@ -3647,14 +3647,14 @@ function _renderTrainNoteBlock(exName){
           oninput="updateNoteDraft(this.value);"
           placeholder="Es. 'barra al posto delle maniglie', 'piede appoggiato sul rialzo', 'presa neutra per il polso sx'…"
           maxlength="${TRAINING_NOTE_MAX_LEN}"
-          style="width:100%;min-height:80px;padding:8px;border:1.5px solid var(--acc);border-radius:6px;font-size:14px;font-family:var(--font-sans);line-height:1.4;resize:vertical;box-sizing:border-box;background:#fff;color:var(--t1);">${esc(draft)}</textarea>
+          style="width:100%;min-height:80px;padding:8px;border:1.5px solid var(--acc);border-radius:6px;font-size:14px;font-family:var(--font-sans);line-height:1.4;resize:vertical;box-sizing:border-box;background:var(--s1);color:var(--t1);">${esc(draft)}</textarea>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;">
           <span id="note-counter-${safeId}" style="font-size:10px;font-family:var(--font-mono);color:var(--t3);">${draft.length} / ${TRAINING_NOTE_MAX_LEN}</span>
           <div style="display:flex;gap:6px;">
             <button onclick="event.stopPropagation();cancelNoteEdit();"
-              style="padding:6px 12px;background:#fff;color:var(--t2);border:1px solid var(--s2);border-radius:6px;font-size:12px;font-weight:600;font-family:var(--font-sans);cursor:pointer;">Annulla</button>
+              style="padding:6px 12px;background:var(--s1);color:var(--t2);border:1px solid var(--s2);border-radius:6px;font-size:12px;font-weight:600;font-family:var(--font-sans);cursor:pointer;">Annulla</button>
             <button onclick="event.stopPropagation();saveTrainingNote('${safeName}');" ${saving?'disabled':''}
-              style="padding:6px 14px;background:${saving?'var(--b2)':'var(--acc)'};color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:${saving?'default':'pointer'};">${saving?'…':'Salva'}</button>
+              style="padding:6px 14px;background:${saving?'var(--b2)':'var(--acc)'};color:var(--bianco);border:none;border-radius:6px;font-size:12px;font-weight:700;font-family:var(--font-sans);cursor:${saving?'default':'pointer'};">${saving?'…':'Salva'}</button>
           </div>
         </div>
       </div>`;
@@ -3973,8 +3973,8 @@ function _renderActivationSection(){
     const dur = cur.seconds || 60;
     const pct = dur ? Math.round((dur - flow.remaining)/dur*100) : 0;
     const playPauseBtn = flow.running
-      ? `<button onclick="activationFlowPause()" title="Pausa" style="background:var(--acc);color:#fff;border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">⏸</button>`
-      : `<button onclick="activationFlowResume()" title="Riprendi" style="background:var(--acc);color:#fff;border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">▶</button>`;
+      ? `<button onclick="activationFlowPause()" title="Pausa" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">⏸</button>`
+      : `<button onclick="activationFlowResume()" title="Riprendi" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">▶</button>`;
     heroHtml = `
       <div style="background:var(--acc-lt);border:2px solid var(--acc);border-radius:14px;padding:18px;margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
@@ -4009,8 +4009,8 @@ function _renderActivationSection(){
     // Stato iniziale
     const startBtnDisabled = recoveryRunning;
     const startBtnStyle = startBtnDisabled
-      ? 'background:#CCC;color:#fff;border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:not-allowed;font-family:var(--font-sans);opacity:.6;'
-      : 'background:var(--acc);color:#fff;border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);';
+      ? 'background:#CCC;color:var(--bianco);border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:not-allowed;font-family:var(--font-sans);opacity:.6;'
+      : 'background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);';
     const startBtnAction = startBtnDisabled ? '' : 'onclick="activationFlowStart()"';
     heroHtml = `
       <div style="background:var(--acc-lt);border:2px solid var(--acc);border-radius:14px;padding:20px;margin-bottom:16px;text-align:center;">
@@ -4120,8 +4120,8 @@ function _renderWarmupSection(s){
       ? `<div style="font-size:22px;font-weight:700;color:#1A1A1A;line-height:1.2;margin-bottom:14px;">${esc(cur ? cur.name : '')}${_rigaSpiegazione(cur, 13)}${_rigaAdattamento(cur)}</div>`
       : `<div style="font-size:18px;font-weight:700;color:#1A1A1A;line-height:1.25;margin-bottom:14px;">${next ? 'Prossimo: ' + esc(next.name) : 'Cambia posizione'}</div>`;
     const playPauseBtn = f.running
-      ? `<button onclick="warmupFlowPause()" title="Pausa" style="background:${accentFinal};color:#fff;border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">⏸</button>`
-      : `<button onclick="warmupFlowResume()" title="Riprendi" style="background:${accentFinal};color:#fff;border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">▶</button>`;
+      ? `<button onclick="warmupFlowPause()" title="Pausa" style="background:${accentFinal};color:var(--bianco);border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">⏸</button>`
+      : `<button onclick="warmupFlowResume()" title="Riprendi" style="background:${accentFinal};color:var(--bianco);border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">▶</button>`;
     heroHtml = `
       <div style="background:${accentBgFinal};border:2px solid ${accentFinal};border-radius:14px;padding:18px;margin-bottom:16px;">
         <div style="font-size:10px;color:${accentFinal};font-family:var(--font-mono);letter-spacing:.14em;font-weight:700;text-transform:uppercase;margin-bottom:6px;">${eyebrow}</div>
@@ -4144,8 +4144,8 @@ function _renderWarmupSection(s){
       </div>`;
   } else {
     const startBtnStyle = otherRunning
-      ? 'background:#CCC;color:#fff;border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:not-allowed;font-family:var(--font-sans);opacity:.6;'
-      : 'background:var(--acc);color:#fff;border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);';
+      ? 'background:#CCC;color:var(--bianco);border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:not-allowed;font-family:var(--font-sans);opacity:.6;'
+      : 'background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);';
     const startAction = otherRunning ? '' : 'onclick="warmupFlowStart()"';
     heroHtml = `
       <div style="background:var(--acc-lt);border:2px solid var(--acc);border-radius:14px;padding:20px;margin-bottom:16px;text-align:center;">
@@ -4244,7 +4244,7 @@ function _renderRecoverySection(s, sel){
         <div style="margin-bottom:14px;max-height:280px;overflow-y:auto;">${listItems}</div>
         <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-bottom:8px;">
           <button onclick="recoveryFlowBack()" title="Indietro" style="background:transparent;border:1.5px solid var(--acc);border-radius:10px;width:44px;height:52px;cursor:pointer;color:var(--acc);font-size:18px;font-weight:700;">⏪</button>
-          <button onclick="recoveryFlowResume()" title="Riprendi" style="background:var(--acc);color:#fff;border:none;border-radius:10px;padding:0 22px;height:52px;cursor:pointer;font-size:15px;font-weight:700;font-family:var(--font-sans);">▶ Riprendi</button>
+          <button onclick="recoveryFlowResume()" title="Riprendi" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:0 22px;height:52px;cursor:pointer;font-size:15px;font-weight:700;font-family:var(--font-sans);">▶ Riprendi</button>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--t2);font-family:var(--font-mono);">
           <span>${flow.currentIdx+1}/${exs.length} · ${doneCount} completati</span>
@@ -4265,7 +4265,7 @@ function _renderRecoverySection(s, sel){
           <div style="font-size:46px;font-weight:800;font-family:var(--font-mono);color:#B45309;line-height:1;flex-shrink:0;">${mp.remaining}</div>
           <div style="display:flex;gap:8px;flex-shrink:0;">
             <button disabled title="Disabilitato durante la pausa" style="background:transparent;border:1.5px solid #DDD;border-radius:10px;width:44px;height:52px;cursor:not-allowed;color:#BBB;font-size:18px;font-weight:700;opacity:.6;">⏪</button>
-            <button disabled title="Disabilitato durante la pausa" style="background:#DDD;color:#fff;border:none;border-radius:10px;width:52px;height:52px;cursor:not-allowed;font-size:20px;font-weight:700;opacity:.6;">⏸</button>
+            <button disabled title="Disabilitato durante la pausa" style="background:#DDD;color:var(--bianco);border:none;border-radius:10px;width:52px;height:52px;cursor:not-allowed;font-size:20px;font-weight:700;opacity:.6;">⏸</button>
             <button disabled title="Disabilitato durante la pausa" style="background:transparent;border:1.5px solid #DDD;border-radius:10px;width:44px;height:52px;cursor:not-allowed;color:#BBB;font-size:18px;font-weight:700;opacity:.6;">⏩</button>
           </div>
         </div>
@@ -4285,10 +4285,10 @@ function _renderRecoverySection(s, sel){
     const ss = String(flow.remaining%60).padStart(2,'0');
     const dur = cur.duration_sec || 30;
     const pct = dur ? Math.round((dur - flow.remaining)/dur*100) : 0;
-    const sideBadge = cur.side ? `<span style="font-size:10px;font-weight:700;color:#fff;background:var(--acc);border-radius:4px;padding:2px 7px;font-family:var(--font-mono);margin-left:8px;">${cur.side.toUpperCase()}</span>` : '';
+    const sideBadge = cur.side ? `<span style="font-size:10px;font-weight:700;color:var(--bianco);background:var(--acc);border-radius:4px;padding:2px 7px;font-family:var(--font-mono);margin-left:8px;">${cur.side.toUpperCase()}</span>` : '';
     const playPauseBtn = flow.running
-      ? `<button onclick="recoveryFlowPause()" title="Pausa" style="background:var(--acc);color:#fff;border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">⏸</button>`
-      : `<button onclick="recoveryFlowResume()" title="Riprendi" style="background:var(--acc);color:#fff;border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">▶</button>`;
+      ? `<button onclick="recoveryFlowPause()" title="Pausa" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">⏸</button>`
+      : `<button onclick="recoveryFlowResume()" title="Riprendi" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;width:52px;height:52px;cursor:pointer;font-size:20px;font-weight:700;">▶</button>`;
     heroHtml = `
       <div style="background:var(--acc-lt);border:2px solid var(--acc);border-radius:14px;padding:18px;margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
@@ -4326,8 +4326,8 @@ function _renderRecoverySection(s, sel){
     // Mutual exclusion: disabled se activation flow running
     const activationRunning = !!(ST.trainActivationFlow && ST.trainActivationFlow.running);
     const startBtnStyle = activationRunning
-      ? 'background:#CCC;color:#fff;border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:not-allowed;font-family:var(--font-sans);opacity:.6;'
-      : 'background:var(--acc);color:#fff;border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);';
+      ? 'background:#CCC;color:var(--bianco);border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:not-allowed;font-family:var(--font-sans);opacity:.6;'
+      : 'background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:14px 30px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font-sans);';
     const startBtnAction = activationRunning ? '' : 'onclick="recoveryFlowStart()"';
     heroHtml = `
       <div style="background:var(--acc-lt);border:2px solid var(--acc);border-radius:14px;padding:20px;margin-bottom:16px;text-align:center;">
@@ -4483,19 +4483,19 @@ function renderTraining(){
       const cycleWk = getCycleWeekInfo();
       const SALVIA_SCARICO = '#6FA99B'; // stesso hex SALVIA del render Progressione
       const scaricoBadge = (cycleWk.isScarico && !isRecovery)
-        ? `<span style="background:${SALVIA_SCARICO};color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:.04em;" onclick="showInfoModal('scarico')">SCARICO</span>`
+        ? `<span style="background:${SALVIA_SCARICO};color:var(--bianco);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:.04em;" onclick="showInfoModal('scarico')">SCARICO</span>`
         : '';
       // Rientro soft: badge discreto (stile analogo a SCARICO) + banner proposta
       const softRet = !isRecovery ? getSoftReturn() : null;
       const RIENTRO_BLU = '#6B93C4'; // blu derivato dalla tinta Training (--mod-training)
       const rientroBadge = softRet
-        ? `<span style="background:${RIENTRO_BLU};color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:.04em;" onclick="showInfoModal('rientro')">RIENTRO</span>`
+        ? `<span style="background:${RIENTRO_BLU};color:var(--bianco);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--font-mono);letter-spacing:.04em;" onclick="showInfoModal('rientro')">RIENTRO</span>`
         : '';
       // La settimana leggera dopo uno stop (Training 360): parte da sola, la striscia dice perché e fino a quando,
       // e «Riprendo com'era» la spegne per questo stop
       const softReturnBanner = softRet ? `
         <div id="rientro-bar" style="background:var(--s1);border:1px solid ${RIENTRO_BLU};border-radius:14px;padding:14px 16px;margin-bottom:14px;">
-          <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:${RIENTRO_BLU};letter-spacing:.06em;margin-bottom:6px;">PRIMA SETTIMANA LEGGERA · FINO AL ${esc(_pausaFmt(softRet.finoA).toUpperCase())}</div>
+          <div style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:${RIENTRO_BLU};letter-spacing:.06em;margin-bottom:6px;">Prima settimana leggera · fino al ${esc(_pausaFmt(softRet.finoA))}</div>
           <div style="font-size:14px;color:var(--t1);font-family:var(--font-sans);margin-bottom:12px;">${softRet.malattia ? `Dopo la malattia (${softRet.stopGiorni} giorni senza allenarti)` : `Sei stato fermo ${softRet.stopGiorni} giorni`}: due terzi delle serie, carichi al 90% e una ripetizione in più di margine. Poi si riparte come prima.</div>
           <button onclick="rientroRiprendoComEra()" style="background:var(--s2);color:var(--t1);border:none;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Riprendo com'era</button>
         </div>` : '';
@@ -4542,8 +4542,8 @@ function renderTraining(){
                 <select id="el-resist" onchange="if(ST.editLogDraft)ST.editLogDraft.resistance=this.value;" style="padding:2px 4px;border:1px solid var(--s2);border-radius:5px;font-size:11px;font-family:var(--font-sans);">
                   <option value="">—</option>${colorOpts}
                 </select>
-                <button onclick="event.stopPropagation();confirmEditLog('${k.replace(/'/g,"\\'")}');" style="background:var(--acc);color:#fff;border:none;border-radius:5px;width:20px;height:20px;line-height:1;cursor:pointer;font-size:11px;font-weight:700;">✓</button>
-                <button onclick="event.stopPropagation();cancelEditLog();" style="background:#fff;color:var(--t3);border:1px solid var(--s2);border-radius:5px;width:20px;height:20px;line-height:1;cursor:pointer;font-size:11px;">✕</button>
+                <button onclick="event.stopPropagation();confirmEditLog('${k.replace(/'/g,"\\'")}');" style="background:var(--acc);color:var(--bianco);border:none;border-radius:5px;width:20px;height:20px;line-height:1;cursor:pointer;font-size:11px;font-weight:700;">✓</button>
+                <button onclick="event.stopPropagation();cancelEditLog();" style="background:var(--s1);color:var(--t3);border:1px solid var(--s2);border-radius:5px;width:20px;height:20px;line-height:1;cursor:pointer;font-size:11px;">✕</button>
               </span>`;
             }
             return `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--acc-lt);border:1.5px solid var(--acc);padding:3px 6px;border-radius:8px;font-family:var(--font-mono);">
@@ -4553,8 +4553,8 @@ function renderTraining(){
               ${dr.repsSx != null ? `<input id="el-reps-sx" type="number" min="1" max="30" value="${dr.repsSx||''}" oninput="if(ST.editLogDraft)ST.editLogDraft.repsSx=this.value;" style="width:38px;padding:2px 4px;border:1px solid var(--s2);border-radius:5px;font-size:11px;font-family:var(--font-mono);text-align:center;"><span style="font-size:10px;color:var(--t3);">sx</span>` : ''}
               <input id="el-resist" type="number" min="0" max="999" value="${dr.resistance||''}" oninput="if(ST.editLogDraft)ST.editLogDraft.resistance=this.value;" style="width:46px;padding:2px 4px;border:1px solid var(--s2);border-radius:5px;font-size:11px;font-family:var(--font-mono);text-align:center;">
               <span style="font-size:9px;color:var(--t3);">${unitLbl}</span>
-              <button onclick="event.stopPropagation();confirmEditLog('${k.replace(/'/g,"\\'")}');" style="background:var(--acc);color:#fff;border:none;border-radius:5px;width:20px;height:20px;line-height:1;cursor:pointer;font-size:11px;font-weight:700;">✓</button>
-              <button onclick="event.stopPropagation();cancelEditLog();" style="background:#fff;color:var(--t3);border:1px solid var(--s2);border-radius:5px;width:20px;height:20px;line-height:1;cursor:pointer;font-size:11px;">✕</button>
+              <button onclick="event.stopPropagation();confirmEditLog('${k.replace(/'/g,"\\'")}');" style="background:var(--acc);color:var(--bianco);border:none;border-radius:5px;width:20px;height:20px;line-height:1;cursor:pointer;font-size:11px;font-weight:700;">✓</button>
+              <button onclick="event.stopPropagation();cancelEditLog();" style="background:var(--s1);color:var(--t3);border:1px solid var(--s2);border-radius:5px;width:20px;height:20px;line-height:1;cursor:pointer;font-size:11px;">✕</button>
             </span>`;
           }
           // BLOCCO 3 — Trazioni: badge mostra colore banda al posto di "N lbs"
@@ -4594,7 +4594,7 @@ function renderTraining(){
             `}
             <div style="display:flex;gap:8px;">
               <button id="tl-save-btn" onclick="saveTrainingSet();" ${ST.trainSaving?'disabled':''}
-                style="flex:1;padding:10px;background:${ST.trainSaving?'var(--b2)':'var(--acc)'};color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:${ST.trainSaving?'default':'pointer'};">
+                style="flex:1;padding:10px;background:${ST.trainSaving?'var(--b2)':'var(--acc)'};color:var(--bianco);border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:${ST.trainSaving?'default':'pointer'};">
                 ${ST.trainSaving?'...':'Salva S'+nextSet}
               </button>
               <button onclick="ST.trainLogOpen=null;renderTraining();"
@@ -4737,11 +4737,11 @@ function renderTraining(){
         const exList = fin.exercises.map((e,i)=>`<li style="padding:4px 0;">${i+1}. ${e.name}</li>`).join('');
         return `
         <div style="margin-top:20px;padding:14px;border-radius:12px;background:var(--s1);border:1px solid var(--s2);">
-          <div style="font-size:10px;font-weight:700;color:var(--t2);font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;">🔥 TABATA FINALE · ~${durMin} MIN</div>
+          <div style="font-size:10px;font-weight:700;color:var(--t2);font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;">🔥 Tabata finale · ~${durMin} min</div>
           <div style="font-size:14px;color:var(--t2);font-family:var(--font-sans);margin-bottom:4px;">${fin.round} round · ${fin.work_sec}s lavoro / ${fin.rest_sec}s recupero · 4 esercizi alternati</div>
           <ul style="margin:8px 0 12px 0;padding-left:16px;font-size:13px;color:var(--t2);font-family:var(--font-sans);list-style:none;">${exList}</ul>
           <button onclick="tabataFlowStart();"
-            style="width:100%;padding:12px;background:var(--err);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">
+            style="width:100%;padding:12px;background:var(--err);color:var(--bianco);border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">
             ▶ Start Finisher
           </button>
         </div>` ;
@@ -4772,7 +4772,7 @@ function renderTraining(){
           ${finisherHTML}
           ${Object.keys(ST.trainLoggedSets).some(k=>k.startsWith(sel+'_')&&k.endsWith('_'+today)) ? `
           <button onclick="completeSession('${sel}');"
-            style="width:100%;margin-top:8px;padding:14px;background:var(--acc);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">
+            style="width:100%;margin-top:8px;padding:14px;background:var(--acc);color:var(--bianco);border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">
             ✓ Completa sessione
           </button>` : ''}
         </div>`;
@@ -4806,7 +4806,7 @@ function renderTraining(){
     const activeWeekNum = activeWeek.n;                 // 1..6
     const activeIsScarico = activeWeek.type === 'SCARICO';
     const SALVIA = '#6FA99B';                            // verde salvia (stessa famiglia evergreen) — Ipertrofia / scarico
-    const oggiBadge = `<span style="font-size:8px;font-weight:800;font-family:var(--font-mono);letter-spacing:.08em;color:#fff;background:var(--acc);padding:2px 6px;border-radius:999px;flex-shrink:0;">PROSSIMO</span>`;
+    const oggiBadge = `<span style="font-size:8px;font-weight:800;font-family:var(--font-mono);letter-spacing:.08em;color:var(--bianco);background:var(--acc);padding:2px 6px;border-radius:999px;flex-shrink:0;">PROSSIMO</span>`;
 
     // ── La seduta proposta (Training 530): una sola, la prossima della rotazione; niente sedute «da recuperare» ──
     const prossimaSid = sedutaProposta();
@@ -4826,7 +4826,7 @@ function renderTraining(){
         </div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
           <div style="font-size:24px;font-weight:800;font-family:var(--font-sans);color:var(--t1);line-height:1.1;">Settimana ${activeWeekNum} <span style="font-size:15px;font-weight:600;color:var(--t3);">di 6</span></div>
-          <div style="font-size:10px;font-weight:800;font-family:var(--font-mono);letter-spacing:.06em;color:#fff;background:${activeIsScarico?SALVIA:'var(--acc)'};padding:4px 11px;border-radius:999px;">${activeWeek.type}</div>
+          <div style="font-size:10px;font-weight:800;font-family:var(--font-mono);letter-spacing:.06em;color:var(--bianco);background:${activeIsScarico?SALVIA:'var(--acc)'};padding:4px 11px;border-radius:999px;">${activeWeek.type}</div>
         </div>
         <div style="display:flex;gap:5px;margin-bottom:8px;">${heroSegs}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -4978,10 +4978,10 @@ function renderTraining(){
         box-shadow:${w.active?'0 2px 8px rgba(42,122,111,.25)':'0 1px 3px rgba(0,0,0,.06)'};
         border:${w.active?'none':'1px solid var(--s2)'};
         transition:all .2s;">
-        ${w.active?`<div style="position:absolute;top:0;left:50%;transform:translate(-50%,-50%);font-size:8px;font-weight:800;font-family:var(--font-mono);letter-spacing:.08em;color:#fff;background:var(--acc);padding:2px 6px;border-radius:999px;">QUI</div>`:''}
+        ${w.active?`<div style="position:absolute;top:0;left:50%;transform:translate(-50%,-50%);font-size:8px;font-weight:800;font-family:var(--font-mono);letter-spacing:.08em;color:var(--bianco);background:var(--acc);padding:2px 6px;border-radius:999px;">QUI</div>`:''}
         <div style="font-size:9px;font-weight:700;font-family:var(--font-mono);color:${w.active?'rgba(255,255,255,.7)':'var(--t3)'};margin-bottom:3px;">SETT ${w.n}</div>
         <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);color:${w.active?'rgba(255,255,255,.85)':(w.type==='SCARICO'?'#2A7A6F':'var(--acc)')};margin-bottom:3px;">${phase}</div>
-        <div style="font-size:11px;font-weight:800;font-family:var(--font-sans);color:${w.active?'#fff':'var(--t1)'};">${cycleSub[i]}</div>
+        <div style="font-size:11px;font-weight:800;font-family:var(--font-sans);color:${w.active?'var(--bianco)':'var(--t1)'};">${cycleSub[i]}</div>
       </div>`;
     }).join('');
 
@@ -5016,7 +5016,7 @@ function renderTraining(){
             ${idx>0?`<span style="color:var(--t3);font-size:11px;">→</span>`:''}
             <span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:5px 9px;border-radius:8px;background:${full?'var(--acc)':'var(--s1,#fff)'};border:1px solid ${full?'var(--acc)':'var(--s3)'};">
               <span style="font-size:8px;font-weight:700;font-family:var(--font-mono);color:${full?'rgba(255,255,255,.75)':'var(--t3)'};">${s}</span>
-              <span style="font-size:11px;font-weight:800;font-family:var(--font-mono);color:${full?'#fff':'var(--t1)'};">${v}</span>
+              <span style="font-size:11px;font-weight:800;font-family:var(--font-mono);color:${full?'var(--bianco)':'var(--t1)'};">${v}</span>
             </span>`).join('')}
         </div>
       </div>`;
@@ -5053,7 +5053,7 @@ function renderTraining(){
       <div ${riposoOggi ? '' : `onclick="openTrainingSession('${todayTargetSid}')" `}style="background:var(--acc);border-radius:var(--r-md,12px);padding:16px;box-shadow:0 2px 8px rgba(42,122,111,.25);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;">
         <div style="min-width:0;">
           <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);letter-spacing:.08em;color:rgba(255,255,255,.75);margin-bottom:4px;">PROSSIMO ALLENAMENTO</div>
-          <div style="font-size:18px;font-weight:800;font-family:var(--font-sans);color:#fff;line-height:1.15;">${todayTargetName}</div>
+          <div style="font-size:18px;font-weight:800;font-family:var(--font-sans);color:var(--bianco);line-height:1.15;">${todayTargetName}</div>
           <div style="font-size:11px;font-family:var(--font-mono);color:rgba(255,255,255,.85);margin-top:3px;">${riposoOggi ? 'Il recupero fa parte del programma.' : todayTargetMeta}</div>
         </div>
         ${riposoOggi ? '' : `<div style="font-size:22px;color:rgba(255,255,255,.9);flex-shrink:0;line-height:1;">›</div>`}
@@ -5094,14 +5094,14 @@ function renderTraining(){
                 <div style="font-size:14px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin-bottom:4px;">🌙 Riposo scelto</div>
                 <div style="font-size:12px;color:var(--t3);font-family:var(--font-sans);line-height:1.4;">Giorno di riposo volontario. Non blocca la rotazione.</div>
               </div>
-              <button onclick="markRestChosen();" style="flex-shrink:0;background:var(--t3);color:#fff;border:none;border-radius:8px;padding:10px 14px;font-size:11px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;">Segna oggi</button>
+              <button onclick="markRestChosen();" style="flex-shrink:0;background:var(--t3);color:var(--bianco);border:none;border-radius:8px;padding:10px 14px;font-size:11px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;">Segna oggi</button>
             </div>
             <div style="background:var(--s1,#fff);border-radius:var(--r-md,12px);padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;gap:12px;">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:14px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin-bottom:4px;">🩹 Riposo per infortunio</div>
                 <div style="font-size:12px;color:var(--t3);font-family:var(--font-sans);line-height:1.4;">Stop forzato. Permette di appuntare la zona del corpo.</div>
               </div>
-              <button onclick="openInjuryModal();" style="flex-shrink:0;background:var(--err);color:#fff;border:none;border-radius:8px;padding:10px 14px;font-size:11px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;">Segna oggi</button>
+              <button onclick="openInjuryModal();" style="flex-shrink:0;background:var(--err);color:var(--bianco);border:none;border-radius:8px;padding:10px 14px;font-size:11px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;">Segna oggi</button>
             </div>
             ${_renderPausaCard()}
           </div>
@@ -5194,23 +5194,23 @@ function renderTraining(){
 
     const dropdownHTML = `
       <div style="position:relative;margin-bottom:16px;">
-        <button onclick="toggleProgDropdown();" style="width:100%;background:#fff;border:1.5px solid ${ddOpen?'var(--acc)':'var(--b1,#E5E5E5)'};border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.04);transition:border-color .15s;text-align:left;">
+        <button onclick="toggleProgDropdown();" style="width:100%;background:var(--s1);border:1.5px solid ${ddOpen?'var(--acc)':'var(--b1,#E5E5E5)'};border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.04);transition:border-color .15s;text-align:left;">
           <span style="flex:1;min-width:0;">
-            <span style="display:block;font-size:9px;font-weight:700;color:var(--t3);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;">ESERCIZIO</span>
+            <span style="display:block;font-size:9px;font-weight:700;color:var(--t3);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;">Esercizio</span>
             <span style="display:block;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;color:${selEx?'var(--t1)':'var(--t3)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${selEx ? nomeCortoConTag(selEx) : 'Nessun esercizio'}</span>
           </span>
           <span style="font-size:16px;color:var(--t3);transform:rotate(${ddOpen?'180deg':'0deg'});transition:transform .15s;flex-shrink:0;">▾</span>
         </button>
         ${ddOpen ? `
           <div onclick="closeProgDropdown();" style="position:fixed;inset:0;z-index:240;"></div>
-          <div style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1.5px solid var(--b1,#E5E5E5);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.13);z-index:250;max-height:60vh;display:flex;flex-direction:column;overflow:hidden;">
+          <div style="position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--s1);border:1.5px solid var(--b1,#E5E5E5);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.13);z-index:250;max-height:60vh;display:flex;flex-direction:column;overflow:hidden;">
             <div style="padding:10px 12px;border-bottom:1px solid var(--s2);">
               <input id="prog-dd-search" type="text" placeholder="Cerca esercizio…" value="${ddSearch.replace(/"/g,'&quot;')}" oninput="setProgDropdownSearch(this.value);" autocomplete="off" style="width:100%;padding:9px 14px;border:1.5px solid var(--b1,#E5E5E5);border-radius:10px;font-size:15px;font-family:'Syne',sans-serif;outline:none;box-sizing:border-box;background:var(--s1,#fafafa);">
             </div>
             <div style="display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--s2);">
               ${[['programma','Per programma'],['esercizio','Per esercizio']].map(([id,lbl]) => {
                 const active = ddTab === id;
-                return `<button onclick="setProgDropdownTab('${id}');" style="flex:1;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:700;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;border:none;background:${active?'#111':'transparent'};color:${active?'#fff':'var(--t2)'};cursor:pointer;transition:background .12s;">${lbl}</button>`;
+                return `<button onclick="setProgDropdownTab('${id}');" style="flex:1;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:700;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;border:none;background:${active?'#111':'transparent'};color:${active?'var(--bianco)':'var(--t2)'};cursor:pointer;transition:background .12s;">${lbl}</button>`;
               }).join('')}
             </div>
             <div style="overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;">
@@ -5328,7 +5328,7 @@ function renderTraining(){
 
       const coachInsight = `<div class="prog-coach-card">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-          <div style="width:28px;height:28px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;font-family:var(--font-mono);flex-shrink:0;">Z</div>
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--bianco);font-family:var(--font-mono);flex-shrink:0;">Z</div>
           <span style="font-size:11px;font-weight:700;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--acc);">Coach</span>
         </div>
         <div style="font-size:13px;line-height:1.6;color:var(--t1);font-family:var(--font-sans);">${insightText}</div>
@@ -5342,7 +5342,7 @@ function renderTraining(){
           [sessioni, sessioni === 1 ? 'seduta' : 'sedute'],
           [diffTrend == null ? '—' : `${diffTrend > 0 ? '+' : diffTrend < 0 ? '−' : ''}${String(Math.abs(Math.round(diffTrend * 10) / 10)).replace('.', ',')}${u && diffTrend ? ' ' + nudo(u) : ''}`, diffTrend == null ? 'andamento, da 4 sedute' : 'le ultime 2 sulle 2 prima']] }) : `
         <div class="prog-chip-row">${chartChips}</div>
-        <div style="background:#fff;border-radius:16px;padding:16px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+        <div style="background:var(--s1);border-radius:16px;padding:16px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
           ${chartSvg}
         </div>
         ${statCards2x2}
@@ -5413,7 +5413,7 @@ function renderTraining(){
         ${ai.alert ? `<div class="modal-alert">${ai.alert}</div>` : ''}
 
         <div class="modal-section modal-ai-section">
-          <h4>🤖 Coach</h4>
+          <h4>${COACH_NAME}</h4>
           ${ai.loading
             ? `<div class="ai-loading">Genero un cue avanzato per te…</div>`
             : `<div style="font-size:14px;line-height:1.6;color:var(--t2);font-family:var(--font-sans);">${String(ai.content || 'Nessun consiglio aggiuntivo disponibile.').replace(/\n/g, '<br>')}</div>`}
@@ -5449,9 +5449,9 @@ function renderTraining(){
           <div style="font-size:26px;font-weight:700;color:var(--acc);font-family:var(--font-sans);letter-spacing:.02em;margin-bottom:24px;">PRONTO!</div>
           ${_hasNext
             ? `<button onclick="skipCountdown();openTrainExec('${cd.sessionId}','${_safeName}',${_nextSet});"
-                 style="width:100%;padding:15px;background:var(--acc);color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:800;font-family:var(--font-sans);cursor:pointer;box-shadow:0 2px 8px rgba(42,122,111,.3);">▶ Inizia S${_nextSet}</button>
+                 style="width:100%;padding:15px;background:var(--acc);color:var(--bianco);border:none;border-radius:12px;font-size:17px;font-weight:800;font-family:var(--font-sans);cursor:pointer;box-shadow:0 2px 8px rgba(42,122,111,.3);">▶ Inizia S${_nextSet}</button>
                <button onclick="skipCountdown();" style="margin-top:12px;background:transparent;border:none;color:var(--t3);font-size:13px;font-family:var(--font-sans);font-weight:600;cursor:pointer;text-decoration:underline;">Più tardi</button>`
-            : `<button onclick="skipCountdown();" style="padding:10px 28px;background:var(--acc);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">OK ✓</button>`}
+            : `<button onclick="skipCountdown();" style="padding:10px 28px;background:var(--acc);color:var(--bianco);border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">OK ✓</button>`}
         </div>
       </div>`;
     } else {
@@ -5578,7 +5578,7 @@ function renderTraining(){
                   </div>`}
                   <div style="display:flex;gap:8px;margin-top:4px;">
                     <button id="tl-save-btn" onclick="saveTrainingSet();" ${ST.trainSaving?'disabled':''}
-                      style="flex:1;padding:12px;background:${ST.trainSaving?'var(--b2)':'var(--acc)'};color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:${ST.trainSaving?'default':'pointer'};">
+                      style="flex:1;padding:12px;background:${ST.trainSaving?'var(--b2)':'var(--acc)'};color:var(--bianco);border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:${ST.trainSaving?'default':'pointer'};">
                       ${ST.trainSaving ? '…' : 'Salva serie →'}
                     </button>
                     <button onclick="ST.trainLogOpen=null;renderTraining();"
@@ -5615,7 +5615,7 @@ function renderTraining(){
             })()}
 
             <div class="rest-coach-card">
-              <div class="rest-coach-card-eyebrow">🤖 Coach</div>
+              <div class="rest-coach-card-eyebrow">${COACH_NAME}</div>
               ${cueLoading
                 ? `<div class="rest-coach-card-loading">Genero un cue avanzato per te…</div>`
                 : cueErrore
@@ -5715,7 +5715,7 @@ function renderTraining(){
                   let pills = '';
                   for(let v=lo; v<=hi; v+=5){
                     const sel = v === (ex2.timedTarget||(parsedReps.min||20));
-                    pills += `<button onclick="execTimerSetTarget(${v});renderTraining();" style="flex:0 0 auto;min-width:52px;padding:10px 0;border-radius:10px;border:${sel?'2px solid var(--acc)':'1.5px solid var(--s2)'};background:${sel?'var(--acc)':'var(--s1)'};color:${sel?'#fff':'var(--t1)'};font-family:var(--font-mono);font-size:15px;font-weight:700;cursor:pointer;">${v}</button>`;
+                    pills += `<button onclick="execTimerSetTarget(${v});renderTraining();" style="flex:0 0 auto;min-width:52px;padding:10px 0;border-radius:10px;border:${sel?'2px solid var(--acc)':'1.5px solid var(--s2)'};background:${sel?'var(--acc)':'var(--s1)'};color:${sel?'var(--bianco)':'var(--t1)'};font-family:var(--font-mono);font-size:15px;font-weight:700;cursor:pointer;">${v}</button>`;
                   }
                   return pills;
                 })()}
@@ -5775,8 +5775,8 @@ function renderTraining(){
               ${editD.repsSx != null ? `<input id="elr-reps-sx" type="number" min="0" max="120" value="${editD.repsSx}" oninput="if(ST.trainEditLogRow)ST.trainEditLogRow.repsSx=this.value;" style="width:54px;padding:4px 6px;border:1.5px solid var(--acc);border-radius:6px;font-size:12px;font-family:var(--font-mono);text-align:center;" placeholder="sx">` : ''}
               ${resistInput}
               <input id="elr-rir" type="number" min="0" max="5" value="${editD.rir}" oninput="if(ST.trainEditLogRow)ST.trainEditLogRow.rir=this.value;" style="width:46px;padding:4px 6px;border:1.5px solid var(--s2);border-radius:6px;font-size:12px;font-family:var(--font-mono);text-align:center;" placeholder="RIR">
-              <button onclick="confirmEditLogRow();" style="background:var(--acc);color:#fff;border:none;border-radius:6px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:13px;font-weight:700;margin-left:auto;">✓</button>
-              <button onclick="cancelEditLogRow();" style="background:#fff;color:var(--t3);border:1.5px solid var(--s2);border-radius:6px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:13px;">✕</button>
+              <button onclick="confirmEditLogRow();" style="background:var(--acc);color:var(--bianco);border:none;border-radius:6px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:13px;font-weight:700;margin-left:auto;">✓</button>
+              <button onclick="cancelEditLogRow();" style="background:var(--s1);color:var(--t3);border:1.5px solid var(--s2);border-radius:6px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:13px;">✕</button>
             </div>`;
           }
           // BLOCCO 3 — Trazioni: mostra colore banda al posto di "X lbs"
@@ -5804,7 +5804,7 @@ function renderTraining(){
     }
     // Bottone "Elimina intero workout" solo se workout esiste in calendario
     const deleteWorkoutBtn = w ? `
-      <button onclick="confirmDeleteWorkoutFromDetail();" style="width:100%;margin-top:12px;padding:10px;background:#fff;color:#B84C2A;border:1.5px solid #B84C2A;border-radius:8px;font-size:12px;font-weight:700;font-family:var(--font-mono);cursor:pointer;text-transform:uppercase;letter-spacing:.06em;">🗑️ Elimina intero workout</button>` : '';
+      <button onclick="confirmDeleteWorkoutFromDetail();" style="width:100%;margin-top:12px;padding:10px;background:var(--s1);color:#B84C2A;border:1.5px solid #B84C2A;border-radius:8px;font-size:12px;font-weight:700;font-family:var(--font-mono);cursor:pointer;text-transform:uppercase;letter-spacing:.06em;">🗑️ Elimina intero workout</button>` : '';
     dayDetailHTML = `<div class="info-modal-overlay" style="z-index:1100;" onclick="closeDayDetail()">
       <div class="info-modal" style="max-width:480px;width:calc(100% - 24px);max-height:88vh;overflow-y:auto;padding:18px 18px 16px;" onclick="event.stopPropagation()">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:8px;">
@@ -5830,7 +5830,7 @@ function renderTraining(){
         <div style="font-size:13px;color:var(--t2);font-family:var(--font-mono);margin-bottom:18px;">${c.label}</div>
         <div style="display:flex;gap:8px;">
           <button onclick="ST.trainDeleteSetConfirm=null;renderTraining();" style="flex:1;padding:10px;background:var(--s2);color:var(--t2);border:none;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font-sans);cursor:pointer;">Annulla</button>
-          <button onclick="deleteSetConfirmed();" style="flex:1;padding:10px;background:#B84C2A;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Elimina</button>
+          <button onclick="deleteSetConfirmed();" style="flex:1;padding:10px;background:#B84C2A;color:var(--bianco);border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Elimina</button>
         </div>
       </div>
     </div>`;
@@ -5846,7 +5846,7 @@ function renderTraining(){
         <div style="font-size:13px;color:var(--t2);font-family:var(--font-sans);margin-bottom:18px;">Eliminare l'intero workout del ${fmtDate(dc.date)}? Tutte le serie verranno cancellate.</div>
         <div style="display:flex;gap:8px;">
           <button onclick="ST.trainDeleteWorkoutConfirm=null;renderTraining();" style="flex:1;padding:10px;background:var(--s2);color:var(--t2);border:none;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font-sans);cursor:pointer;">Annulla</button>
-          <button onclick="deleteWorkoutConfirmed();" style="flex:1;padding:10px;background:#B84C2A;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Elimina</button>
+          <button onclick="deleteWorkoutConfirmed();" style="flex:1;padding:10px;background:#B84C2A;color:var(--bianco);border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Elimina</button>
         </div>
       </div>
     </div>`;
@@ -5858,13 +5858,13 @@ function renderTraining(){
     const f = ST.trainTabataFlow;
     const ex = _tabataFlowCurrentExercise();
     const phaseColor = f.phase === 'work' ? '#B84C2A' : '#2A7A6F';
-    const phaseLabel = f.phase === 'work' ? 'LAVORO' : 'RECUPERO';
+    const phaseLabel = f.phase === 'work' ? 'Lavoro' : 'Recupero';
     const phaseBg    = f.phase === 'work' ? 'linear-gradient(135deg,#FFE4D5 0%,#FFCAB0 100%)' : 'linear-gradient(135deg,#E0F2EE 0%,#B5DFD5 100%)';
     const numColor   = f.remaining <= 3 ? '#B84C2A' : phaseColor;
     tabataHTML = `
       <div style="position:fixed;inset:0;z-index:1050;background:${phaseBg};display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px;padding-top:max(48px, env(safe-area-inset-top));overflow-y:auto;">
         <div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:480px;margin-bottom:8px;">
-          <div style="font-size:11px;font-weight:700;color:${phaseColor};font-family:var(--font-mono);letter-spacing:.18em;">TABATA · ROUND ${f.round}/${f.totalRounds}</div>
+          <div style="font-size:11px;font-weight:700;color:${phaseColor};font-family:var(--font-mono);letter-spacing:.18em;">Tabata · giro ${f.round} di ${f.totalRounds}</div>
           <button onclick="tabataFlowEnd()" style="background:transparent;border:none;color:${phaseColor};font-size:11px;font-family:var(--font-mono);letter-spacing:.06em;cursor:pointer;text-decoration:underline;">termina</button>
         </div>
         <div style="font-size:13px;font-weight:700;color:${phaseColor};font-family:var(--font-mono);letter-spacing:.2em;margin-bottom:12px;">${phaseLabel}</div>
@@ -5878,16 +5878,16 @@ function renderTraining(){
         ` : ''}
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:420px;margin-top:24px;">
           ${f.running
-            ? `<button onclick="tabataFlowPause()" style="flex:1;min-width:100px;padding:14px;background:#fff;color:${phaseColor};border:2px solid ${phaseColor};border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">⏸ Pausa</button>`
-            : `<button onclick="tabataFlowResume()" style="flex:1;min-width:100px;padding:14px;background:${phaseColor};color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">▶ Riprendi</button>`}
-          <button onclick="tabataFlowSkip()" style="flex:1;min-width:100px;padding:14px;background:#fff;color:${phaseColor};border:2px solid ${phaseColor};border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">⏭ Skip</button>
+            ? `<button onclick="tabataFlowPause()" style="flex:1;min-width:100px;padding:14px;background:var(--s1);color:${phaseColor};border:2px solid ${phaseColor};border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">⏸ Pausa</button>`
+            : `<button onclick="tabataFlowResume()" style="flex:1;min-width:100px;padding:14px;background:${phaseColor};color:var(--bianco);border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">▶ Riprendi</button>`}
+          <button onclick="tabataFlowSkip()" style="flex:1;min-width:100px;padding:14px;background:var(--s1);color:${phaseColor};border:2px solid ${phaseColor};border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">⏭ Skip</button>
         </div>
         ${(() => {
           const nx = _tabataFlowNextExercise();
           if(!nx) return `<div style="font-size:13px;font-weight:700;color:${phaseColor};font-family:var(--font-mono);letter-spacing:.08em;margin-top:20px;text-align:center;">ULTIMO ROUND</div>`;
           return `
             <div style="margin-top:20px;text-align:center;max-width:420px;width:100%;">
-              <div style="font-size:10px;font-weight:700;color:${phaseColor};font-family:var(--font-mono);letter-spacing:.16em;margin-bottom:4px;">PROSSIMO</div>
+              <div style="font-size:10px;font-weight:700;color:${phaseColor};font-family:var(--font-mono);letter-spacing:.16em;margin-bottom:4px;">Prossimo</div>
               <div style="font-size:18px;font-weight:700;color:#3A1A0A;font-family:var(--font-sans);line-height:1.2;">${nomeCortoConTag(nx.name)}</div>
             </div>`;
         })()}
@@ -7814,12 +7814,12 @@ function _renderBloccoNuovoCard(isScarico){
   // Un'anteprima già preparata (chiusa con «Non ora», la X o toccando fuori) non si perde: si riapre,
   // con le scelte «Cambia» fatte fin lì; «Rifalla da capo» la ricalcola.
   const pulsanti = (bn && !bn.loading && bn.scheda)
-    ? `<button class="btn btn-sm" onclick="renderBloccoNuovoSheet()" style="background:var(--acc);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-family:var(--font-sans);font-weight:700;font-size:14px;cursor:pointer;">Riapri l'anteprima →</button>
+    ? `<button class="btn btn-sm" onclick="renderBloccoNuovoSheet()" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:10px 14px;font-family:var(--font-sans);font-weight:700;font-size:14px;cursor:pointer;">Riapri l'anteprima →</button>
        <button class="btn btn-sm" onclick="preparaBloccoNuovo()" style="background:none;color:var(--acc);border:1px solid var(--s3);border-radius:10px;padding:10px 12px;font-family:var(--font-sans);font-weight:700;font-size:13px;cursor:pointer;margin-left:8px;">Rifalla da capo</button>`
-    : `<button class="btn btn-sm" onclick="preparaBloccoNuovo()" style="background:var(--acc);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-family:var(--font-sans);font-weight:700;font-size:14px;cursor:pointer;">Prepara l'anteprima →</button>`;
+    : `<button class="btn btn-sm" onclick="preparaBloccoNuovo()" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:10px 14px;font-family:var(--font-sans);font-weight:700;font-size:14px;cursor:pointer;">Prepara l'anteprima →</button>`;
   return `
       <div id="blocco-nuovo-card" style="background:var(--s1,#fff);border:1px solid var(--s2);border-left:3px solid var(--acc);border-radius:var(--r-md,12px);padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
-        <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);color:var(--t3);letter-spacing:.08em;margin-bottom:4px;">${esc(sotto).toUpperCase()}</div>
+        <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);color:var(--t3);letter-spacing:.08em;margin-bottom:4px;">${esc(sotto)}</div>
         <div style="font-size:16px;font-weight:800;font-family:var(--font-sans);color:var(--t1);margin-bottom:6px;">${esc(titolo)}: ${esc(COACH_NAME)} lo prepara, tu decidi</div>
         <div style="font-size:13px;color:var(--t2);font-family:var(--font-sans);line-height:1.45;margin-bottom:12px;">${dopoPausa ? (dopoPausa.malattia ? 'Dopo una malattia a blocco avanzato conviene ripartire con un blocco pulito, con la prima settimana leggera. ' : 'Dopo più di tre settimane fermo conviene ripartire con un blocco pulito, con la prima settimana leggera. ') : ''}Restano i due esercizi cardine di ogni seduta, con il carico da cui ripartire. Cambiano i complementari. Lo vedi tutto prima di accettare: la scheda di adesso resta salvata.</div>
         ${pulsanti}
@@ -7842,10 +7842,10 @@ function _renderSerieForzaCard(){
   const sedute = [...new Set(cambi.map(c => c.sid))].map(sid => { const s = getTrainingSession(sid); return (s && s.name) || sid; });
   return `
       <div id="serie-forza-card" style="background:var(--s1,#fff);border:1px solid var(--s2);border-left:3px solid var(--acc);border-radius:var(--r-md,12px);padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
-        <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);color:var(--t3);letter-spacing:.08em;margin-bottom:4px;">SEDUTE DI FORZA PIÙ CORTE</div>
+        <div style="font-size:10px;font-weight:700;font-family:var(--font-mono);color:var(--t3);letter-spacing:.08em;margin-bottom:4px;">Sedute di forza più corte</div>
         <div style="font-size:16px;font-weight:800;font-family:var(--font-sans);color:var(--t1);margin-bottom:6px;">${cambi[0].a} serie invece di ${cambi[0].da}, stessi recuperi</div>
         <div style="font-size:13px;color:var(--t2);font-family:var(--font-sans);line-height:1.45;margin-bottom:12px;">${esc(sedute.join(' e '))}: circa ${minuti} minuti in meno a settimana. Per la forza bastano tre serie pesanti; addominali, isolamenti e sedute di ipertrofia restano come sono.</div>
-        <button class="btn btn-sm" onclick="accorciaSerieForza()" style="background:var(--acc);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-family:var(--font-sans);font-weight:700;font-size:14px;cursor:pointer;">Passa a ${cambi[0].a} serie →</button>
+        <button class="btn btn-sm" onclick="accorciaSerieForza()" style="background:var(--acc);color:var(--bianco);border:none;border-radius:10px;padding:10px 14px;font-family:var(--font-sans);font-weight:700;font-size:14px;cursor:pointer;">Passa a ${cambi[0].a} serie →</button>
       </div>`;
 }
 
@@ -7857,10 +7857,10 @@ function _renderTabataAParte(){
   const exList = fin.exercises.map((e, i) => `<li style="padding:4px 0;">${i + 1}. ${esc(e.name)}</li>`).join('');
   return `
       <div id="tabata-a-parte" style="padding:14px;border-radius:12px;background:var(--s1);border:1px solid var(--s2);">
-        <div style="font-size:10px;font-weight:700;color:var(--t2);font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;">🔥 TABATA A PARTE · ~${durMin} MIN</div>
+        <div style="font-size:10px;font-weight:700;color:var(--t2);font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;">🔥 Tabata a parte · ~${durMin} min</div>
         <div style="font-size:14px;color:var(--t2);font-family:var(--font-sans);margin-bottom:4px;">${fin.round} round · ${fin.work_sec}s lavoro / ${fin.rest_sec}s recupero · 4 esercizi alternati. Quando vuoi, fuori dalla seduta: non conta come allenamento.</div>
         <ul style="margin:8px 0 12px 0;padding-left:16px;font-size:13px;color:var(--t2);font-family:var(--font-sans);list-style:none;">${exList}</ul>
-        <button onclick="tabataFlowStart('a_parte');" style="width:100%;padding:12px;background:var(--err);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">▶ Start Tabata</button>
+        <button onclick="tabataFlowStart('a_parte');" style="width:100%;padding:12px;background:var(--err);color:var(--bianco);border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">▶ Start Tabata</button>
       </div>`;
 }
 
@@ -7928,7 +7928,7 @@ function renderBloccoNuovoSheet(){
     } else {
     const sedute = (bn.diff || []).map(d => `
       <div style="background:var(--s1,#fff);border:1px solid var(--s2);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
-        <div style="font-size:15px;font-weight:800;font-family:var(--font-sans);color:var(--t1);">${esc(d.name)} <span style="font-size:10px;font-weight:700;font-family:var(--font-mono);color:var(--t3);">${esc([(d.type || '').toUpperCase(), rirBN(d) != null ? 'RIR ' + rirBN(d) + ' LA PRIMA SETTIMANA' : null].filter(Boolean).join(' · '))}</span></div>
+        <div style="font-size:15px;font-weight:800;font-family:var(--font-sans);color:var(--t1);">${esc(d.name)} <span style="font-size:10px;font-weight:700;font-family:var(--font-mono);color:var(--t3);">${esc([(d.type || '').toUpperCase(), rirBN(d) != null ? 'RIR ' + rirBN(d) + ' la prima settimana' : null].filter(Boolean).join(' · '))}</span></div>
         ${d.restano.length ? sep('RESTANO · CARDINI') + d.restano.map(r => riga(r.name, _testoPartenza(bn.partenze[r.codice], r.name), 'resta', null, r.rigaSurrogato)).join('') : ''}
         ${d.nuovi.length ? sep('NUOVI') + d.nuovi.map(r => riga(r.name, `${serieBN(r.sets)} × ${r.reps}${r.sceltoDaTe ? ' · scelto da te' : ''}`, 'nuovo', { sid: d.id, codice: r.codice }, r.rigaSurrogato)).join('') : ''}
         ${d.uguali.length ? sep('COME PRIMA') + d.uguali.map(r => riga(r.name, r.sceltoDaTe ? 'scelto da te' : '', 'uguale', { sid: d.id, codice: r.codice }, r.rigaSurrogato)).join('') : ''}
@@ -7938,7 +7938,7 @@ function renderBloccoNuovoSheet(){
       <div class="pianov4-weighin-body" style="max-height:60vh;overflow-y:auto;padding-top:10px;">
         <p style="font-family:var(--font-sans);font-size:13px;color:var(--t2);margin:0 0 12px;line-height:1.45;">Se accetti: il ${nomeBlocco} parte <b>${esc(quandoBN(parteIl))}</b> da Upper A, dalla settimana 1.${parteIl === oggiBN ? '' : ' Fino ad allora continui con la scheda di adesso.'} La scheda di adesso${nomePrima ? ` (${nomePrima})` : ''} resta salvata.</p>
         <p class="bn-rampa" style="font-family:var(--font-sans);font-size:13px;color:var(--t2);margin:0 0 12px;line-height:1.45;">Si parte morbidi e si sale: RIR ${ZTQuadro.rirSettimana(1, 2)} la prima settimana, poi ${[2, 3, 4, 5].map(n => ZTQuadro.rirSettimana(n, 2)).join(' · ')}, e la sesta è lo scarico.</p>
-        ${leggeraBN ? `<div class="bn-leggera" style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin:0 0 12px;">PRIMA SETTIMANA LEGGERA FINO AL ${esc(_pausaFmt(rl.finoA).toUpperCase())} · SERIE A ⅔, CARICO AL ${Math.round(ZTQuadro.RIENTRO.CARICO * 100)}%</div>` : ''}
+        ${leggeraBN ? `<div class="bn-leggera" style="font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--acc);letter-spacing:.06em;margin:0 0 12px;">Prima settimana leggera fino al ${esc(_pausaFmt(rl.finoA))} · SERIE A ⅔, CARICO AL ${Math.round(ZTQuadro.RIENTRO.CARICO * 100)}%</div>` : ''}
         ${sedute}
       </div>
       <div class="pianov4-weighin-cta-wrap">

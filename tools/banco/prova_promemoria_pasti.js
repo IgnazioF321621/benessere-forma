@@ -228,7 +228,7 @@ async function pronta(b, tables){ await b.avviato; const ST = b.win.eval('ST'); 
     const tables = fixture(null); const b = boot(tables, NOW);
     const { win } = b; await pronta(b, tables);
     win.openSettingsModal();
-    atteso('etichette · le ore sono quelle di ZTPromemoria.PASTI', [...win.document.querySelectorAll('#set-promemoria [role=switch]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), ['Colazione · ENTRO LE 10', 'Pranzo · ENTRO LE 15', 'Cena · ENTRO LE 22', 'Pesata · ALLE 7', 'Integratori · INSIEME AI PASTI']);
+    atteso('etichette · le ore sono quelle di ZTPromemoria.PASTI', [...win.document.querySelectorAll('#set-promemoria [role=switch]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), ['Colazione · entro le 10', 'Pranzo · entro le 15', 'Cena · entro le 22', 'Pesata · alle 7', 'Integratori · insieme ai pasti']);
   }
 
   // 2n. «Scarica i miei dati» include le due tabelle nuove

@@ -121,10 +121,10 @@ async function nuovo(o){
     const m = a.doc.getElementById('pausa-modal');
     const stati = () => [...a.doc.querySelectorAll('.pausa-modulo')].map(c => c.getAttribute('aria-checked') === 'true');
     const testi = () => [...a.doc.querySelectorAll('.pausa-modulo .pausa-stato')].map(c => c.textContent.trim());
-    atteso('foglio · sul body, tre interruttori veri (role=switch) accesi, con lo stato scritto', [!!m, stati(), testi()], [true, [true, true, true], ['· SI FERMA', '· SI FERMA', '· SI FERMA']]);
+    atteso('foglio · sul body, tre interruttori veri (role=switch) accesi, con lo stato scritto', [!!m, stati(), testi()], [true, [true, true, true], ['· si ferma', '· si ferma', '· si ferma']]);
     a.doc.getElementById('pausa-inizio').value = add(OGGI, 3); a.doc.getElementById('pausa-fine').value = add(OGGI, 10);
     a.doc.querySelector('.pausa-modulo[data-modulo="cibo"]').click();
-    atteso('foglio · un tocco spegne il cibo, scrive «va avanti», le date scritte restano', [stati(), testi()[1], a.doc.getElementById('pausa-inizio').value, a.doc.getElementById('pausa-fine').value], [[true, false, true], '· VA AVANTI', add(OGGI, 3), add(OGGI, 10)]);
+    atteso('foglio · un tocco spegne il cibo, scrive «va avanti», le date scritte restano', [stati(), testi()[1], a.doc.getElementById('pausa-inizio').value, a.doc.getElementById('pausa-fine').value], [[true, false, true], '· va avanti', add(OGGI, 3), add(OGGI, 10)]);
     a.doc.querySelector('.pausa-modulo[data-modulo="cibo"]').click();
     atteso('foglio · un altro tocco lo riaccende', stati(), [true, true, true]);
     a.doc.querySelector('.pausa-modulo[data-modulo="cibo"]').click();

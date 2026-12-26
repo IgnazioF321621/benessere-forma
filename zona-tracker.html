@@ -19,7 +19,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232A7A6F'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='46' fill='white'%3EZT%3C/text%3E%3C/svg%3E"/>
 <link rel="apple-touch-icon" href="assets/icone/icona-180.png"/>
 
-<link rel="stylesheet" href="app/stile.css?v=20261226-0659"/>
+<link rel="stylesheet" href="app/stile.css?v=20261226-0744"/>
 <!-- La veste nuova, Giro 1 (Passo 0, Ignazio 29/10/2026): html.v5 la accende. Dal 29/10/2026 sera è accesa per tutti (Ignazio): la spegne solo
      zt_v5 = '0' sul telefono, messo da ?v5=0 o dall'interruttore in Impostazioni › Crediti; ?v5=1 la riaccende; letto, ?v5 esce dall'indirizzo (gli altri parametri, ?code= e #access_token compresi, restano), così una ricarica non la riaccende. Qui, prima del disegno, così la pagina non cambia veste sotto gli occhi -->
 <script>(function(){try{var q=new URLSearchParams(location.search).get('v5');if(q==='1')localStorage.removeItem('zt_v5');if(q==='0')localStorage.setItem('zt_v5','0');if(q!==null){var u=new URL(location.href);u.searchParams.delete('v5');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}if(localStorage.getItem('zt_v5')!=='0')document.documentElement.classList.add('v5');}catch(e){}})();</script>
@@ -38,7 +38,7 @@
 
 <!-- APP CHIUSA PER LAVORI (vedi APP_ONLY_EMAIL) -->
 <div id="closed-screen">
-  <svg width="64" height="64" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
+  <svg width="64" height="64" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="var(--acc)"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
   <div class="closed-title">Zona Tracker è in aggiornamento</div>
   <p class="closed-text">Stiamo migliorando l'app. I tuoi dati sono al sicuro: li ritrovi tutti alla riapertura.</p>
   <button class="closed-exit" onclick="logout()">Esci</button>
@@ -46,7 +46,7 @@
 
 <!-- NON RIESCO A COLLEGARMI (Fondamenta 130): primo avvio senza copia locale e lettura del profilo fallita -->
 <div id="retry-screen">
-  <svg width="64" height="64" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
+  <svg width="64" height="64" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="var(--acc)"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
   <div class="closed-title">Non riesco a collegarmi</div>
   <p class="closed-text" id="retry-text">Il tuo profilo è al sicuro, ma adesso non riesco a leggerlo. Controlla la rete e riprova.</p>
   <button class="btn btn-primary" style="margin-top:28px" onclick="riprovaAvvio()">Riprova</button>
@@ -55,7 +55,7 @@
 
 <!-- INFORMATIVA E CONSENSO (Fondamenta 170): prima del primo accesso, una volta per telefono -->
 <div id="privacy-screen">
-  <svg width="64" height="64" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
+  <svg width="64" height="64" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="var(--acc)"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
   <div class="closed-title">Dove vanno i tuoi dati</div>
   <div class="privacy-testo" id="privacy-testo"></div>
   <button class="btn btn-primary" style="margin-top:24px" onclick="accettaPrivacy()">Ho capito, continuo</button>
@@ -68,7 +68,7 @@
     <!-- WELCOME -->
     <div id="m1-welcome" class="m1-state active m1-welcome">
       <div class="m1-welcome-logo">
-        <svg width="44" height="44" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
+        <svg width="44" height="44" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="var(--acc)"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
         <div class="m1-welcome-logo-text">
           <span class="m1-welcome-logo-name">Zona Tracker</span>
         </div>
@@ -78,7 +78,7 @@
       <div class="m1-welcome-cta-block">
         <button class="btn btn-primary btn-full" onclick="m1ShowAuth('email')">Crea il tuo percorso →</button>
         <p class="m1-welcome-link">Hai già un account? <b onclick="m1ShowAuth('email')">Accedi</b></p>
-        <button id="test-mode-btn" onclick="enterTestMode()" style="display:none;margin-top:6px;background:none;border:none;cursor:pointer;font-size:11px;color:var(--t3);font-family:'JetBrains Mono',monospace;padding:0;">Modalità test</button>
+        <button id="test-mode-btn" onclick="enterTestMode()" style="display:none;margin-top:6px;background:none;border:none;cursor:pointer;font-size:11px;color:var(--t3);font-family:var(--font-mono);padding:0;">Modalità test</button>
       </div>
     </div>
 
@@ -86,7 +86,7 @@
     <div id="auth-step1" class="m1-state m1-auth-screen" style="display:none;">
       <button class="m1-back-btn" onclick="m1ShowAuth('welcome')" aria-label="Indietro">←</button>
       <div class="m1-auth-logo-mini">
-        <svg width="28" height="28" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
+        <svg width="28" height="28" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="var(--acc)"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
         <span class="m1-auth-logo-mini-text">Zona Tracker</span>
       </div>
       <h1 class="m1-auth-title">Entra</h1>
@@ -107,7 +107,7 @@
     <div id="auth-step2" class="m1-state m1-auth-screen" style="display:none;">
       <button class="m1-back-btn" onclick="backToEmail()" aria-label="Indietro">←</button>
       <div class="m1-auth-logo-mini">
-        <svg width="28" height="28" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
+        <svg width="28" height="28" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="var(--acc)"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
         <span class="m1-auth-logo-mini-text">Zona Tracker</span>
       </div>
       <div class="m1-auth-email-pill"><span id="m1-otp-email">—</span><button type="button" onclick="backToEmail()" aria-label="Cambia email">✕</button></div>
@@ -177,7 +177,7 @@
           <span class="m1-field-label">Età</span>
           <div class="m1-field-row">
             <input id="m1-eta" type="number" inputmode="numeric" min="14" max="120" placeholder="35" oninput="ST.m1Data.eta=parseInt(this.value)||null;"/>
-            <span class="m1-field-unit">ANNI</span>
+            <span class="m1-field-unit">anni</span>
           </div>
         </div>
         <div class="m1-field">
@@ -262,12 +262,12 @@
     <div id="m1-s-coach" class="m1-step">
       <div class="onb-section">
         <button type="button" class="m1-card-level" data-coach="false" onclick="m1SelectUsaTraining(false)">
-          <div class="m1-card-level-eyebrow">PIANO BASE</div>
+          <div class="m1-card-level-eyebrow">Piano base</div>
           <div class="m1-card-level-title">Alimentazione</div>
           <div class="m1-card-level-desc">Pensa ai tuoi pasti e ai tuoi integratori.</div>
         </button>
         <button type="button" class="m1-card-level" data-coach="true" onclick="m1SelectUsaTraining(true)">
-          <div class="m1-card-level-eyebrow">PIANO COMPLETO</div>
+          <div class="m1-card-level-eyebrow">Piano completo</div>
           <div class="m1-card-level-title">Alimentazione e allenamento</div>
           <div class="m1-card-level-desc">Ti segue anche con i workout su misura.</div>
         </button>
@@ -337,17 +337,17 @@
     <div id="m1-s-where" class="m1-step">
       <div class="onb-section">
         <button type="button" class="m1-card-level" data-where="casa" onclick="m1SelectTipoAllenamento('casa')">
-          <div class="m1-card-level-eyebrow">SPAZIO · INDOOR</div>
+          <div class="m1-card-level-eyebrow">Spazio · al chiuso</div>
           <div class="m1-card-level-title">Casa</div>
           <div class="m1-card-level-desc">Mi alleno tra le mura di casa, con quel che ho.</div>
         </button>
         <button type="button" class="m1-card-level" data-where="palestra" onclick="m1SelectTipoAllenamento('palestra')">
-          <div class="m1-card-level-eyebrow">SPAZIO · ATTREZZATO</div>
+          <div class="m1-card-level-eyebrow">Spazio · attrezzato</div>
           <div class="m1-card-level-title">Palestra attrezzata</div>
           <div class="m1-card-level-desc">Manubri, bilancieri, macchine e cavi a disposizione.</div>
         </button>
         <button type="button" class="m1-card-level" data-where="aperto" onclick="m1SelectTipoAllenamento('aperto')">
-          <div class="m1-card-level-eyebrow">SPAZIO · OUTDOOR</div>
+          <div class="m1-card-level-eyebrow">Spazio · all'aperto</div>
           <div class="m1-card-level-title">All'aperto</div>
           <div class="m1-card-level-desc">Corpo libero, parco, qualche attrezzo portatile.</div>
         </button>
@@ -420,12 +420,12 @@
     <div id="m1-s-time" class="m1-step">
       <div class="onb-section">
         <button type="button" class="m1-card-level" data-volume="essenziale" onclick="m1SelectVolume('essenziale')">
-          <div class="m1-card-level-eyebrow">ESSENZIALE</div>
+          <div class="m1-card-level-eyebrow">Essenziale</div>
           <div class="m1-card-level-title">Sessione corta</div>
           <div class="m1-card-level-desc">Solo i fondamentali: i grandi movimenti e il core. Allenamento rapido, dritto al punto.</div>
         </button>
         <button type="button" class="m1-card-level" data-volume="completo" onclick="m1SelectVolume('completo')">
-          <div class="m1-card-level-eyebrow">COMPLETO</div>
+          <div class="m1-card-level-eyebrow">Completo</div>
           <div class="m1-card-level-title">Sessione piena</div>
           <div class="m1-card-level-desc">Fondamentali più gli esercizi di rifinitura, per costruire bene ogni sessione.</div>
         </button>
@@ -574,11 +574,11 @@
     <div class="m2-unit-block-header" id="m2-unit-header" style="display:none;">
       <div class="m2-unit-label-header">Unità di misura</div>
       <div class="m2-unit-switch m2-unit-switch-onheader">
-        <button class="m2-unit-btn" id="m2-unit-metric"  onclick="m2SetUnit('metric')">KG·CM</button>
-        <button class="m2-unit-btn" id="m2-unit-imperial" onclick="m2SetUnit('imperial')">LB·IN</button>
+        <button class="m2-unit-btn" id="m2-unit-metric"  onclick="m2SetUnit('metric')">kg·cm</button>
+        <button class="m2-unit-btn" id="m2-unit-imperial" onclick="m2SetUnit('imperial')">lb·in</button>
       </div>
     </div>
-    <div class="onb-step" id="m2-step-label">CHECK FISICO</div>
+    <div class="onb-step" id="m2-step-label">Check fisico</div>
     <div class="onb-title" id="m2-title">Il tuo check fisico</div>
     <div class="onb-sub" id="m2-subtitle">Foto e misure restano nel tuo spazio privato: le foto escono solo se chiedi tu la lettura del coach.</div>
   </div>
@@ -598,7 +598,7 @@
         <button class="btn btn-primary btn-full" onclick="m2Start()">Inizia il check fisico →</button>
         <button class="btn btn-ghost btn-full" onclick="m2Skip()">Salta per ora</button>
       </div>
-      <div id="m2-intro-err" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-intro-err" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- RESUME: prompt se body_checks in_progress trovato -->
@@ -654,7 +654,7 @@
         <button class="btn btn-ghost btn-full" onclick="m2GoStep('s0')">← Indietro</button>
         <button class="btn btn-primary btn-full" id="m2-next-s1" onclick="m2ContinuePhoto('front','s2')" disabled>Continua →</button>
       </div>
-      <div id="m2-err-s1" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s1" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- STEP 2: Posa lato destro -->
@@ -674,7 +674,7 @@
         <button class="btn btn-ghost btn-full" onclick="m2GoStep('s1')">← Indietro</button>
         <button class="btn btn-primary btn-full" id="m2-next-s2" onclick="m2ContinuePhoto('right','s3')" disabled>Continua →</button>
       </div>
-      <div id="m2-err-s2" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s2" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- STEP 3: Posa lato sinistro -->
@@ -694,7 +694,7 @@
         <button class="btn btn-ghost btn-full" onclick="m2GoStep('s2')">← Indietro</button>
         <button class="btn btn-primary btn-full" id="m2-next-s3" onclick="m2ContinuePhoto('left','s4')" disabled>Continua →</button>
       </div>
-      <div id="m2-err-s3" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s3" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- STEP 4: Posa retro -->
@@ -714,7 +714,7 @@
         <button class="btn btn-ghost btn-full" onclick="m2GoStep('s3')">← Indietro</button>
         <button class="btn btn-primary btn-full" id="m2-next-s4" onclick="m2ContinuePhoto('back','s5')" disabled>Continua →</button>
       </div>
-      <div id="m2-err-s4" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s4" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- STEP 5: Conferma foto (griglia 2×2) -->
@@ -759,7 +759,7 @@
         <button class="btn btn-ghost" style="flex:2;" onclick="m2GoStep('s5')">← Indietro</button>
         <button class="btn btn-primary" style="flex:3;" onclick="m2ContinueS6()">Continua →</button>
       </div>
-      <div id="m2-err-s6" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s6" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- STEP 7: Circonferenze -->
@@ -847,7 +847,7 @@
         <button class="btn btn-ghost" style="flex:2;" onclick="m2GoStep('s6')">← Indietro</button>
         <button class="btn btn-primary" style="flex:3;" onclick="m2ContinueS7()">Continua →</button>
       </div>
-      <div id="m2-err-s7" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s7" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- STEP 8: Composizione bilancia (5 campi tutti opzionali) -->
@@ -883,7 +883,7 @@
           <label>Età metabolica<button class="m2-info-icon" type="button" aria-label="Info sul campo Età metabolica" data-field="Età metabolica" data-tip="Età stimata dal tuo metabolismo." onclick="m2OpenInfo(this)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M7 6V10M7 4V4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></label>
           <div class="m2-meas-row">
             <input id="m2-bodyage" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/>
-            <div class="m2-meas-unit">ANNI</div>
+            <div class="m2-meas-unit">anni</div>
           </div>
         </div>
 
@@ -901,7 +901,7 @@
         <button class="btn btn-ghost" style="flex:2;" onclick="m2SaveMeasurementsAndSkipS8()">Salta</button>
         <button class="btn btn-primary" style="flex:3;" onclick="m2ContinueS8()">Continua →</button>
       </div>
-      <div id="m2-err-s8" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s8" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- STEP 9: Gate esami sì/no -->
@@ -929,25 +929,25 @@
         <div class="m2-divider-section"><div class="m2-eyebrow">Esame base</div></div>
 
         <div class="onb-field"><label>Emoglobina</label>
-          <div class="m2-meas-row"><input id="m2-bl-hemo" class="inp inp-sm" type="number" step="0.1" placeholder="opzionale"/><div class="m2-meas-unit">G/DL</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-hemo" class="inp inp-sm" type="number" step="0.1" placeholder="opzionale"/><div class="m2-meas-unit">g/dL</div></div>
         </div>
         <div class="onb-field"><label>Ferritina</label>
-          <div class="m2-meas-row"><input id="m2-bl-ferr" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">NG/ML</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-ferr" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">ng/mL</div></div>
         </div>
         <div class="onb-field"><label>Glicemia</label>
-          <div class="m2-meas-row"><input id="m2-bl-gluc" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">MG/DL</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-gluc" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">mg/dL</div></div>
         </div>
         <div class="onb-field"><label>Colesterolo totale</label>
-          <div class="m2-meas-row"><input id="m2-bl-chol" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">MG/DL</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-chol" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">mg/dL</div></div>
         </div>
         <div class="onb-field"><label>HDL</label>
-          <div class="m2-meas-row"><input id="m2-bl-hdl" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">MG/DL</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-hdl" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">mg/dL</div></div>
         </div>
         <div class="onb-field"><label>Trigliceridi</label>
-          <div class="m2-meas-row"><input id="m2-bl-trig" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">MG/DL</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-trig" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">mg/dL</div></div>
         </div>
         <div class="onb-field"><label>Creatinina</label>
-          <div class="m2-meas-row"><input id="m2-bl-crea" class="inp inp-sm" type="number" step="0.01" placeholder="opzionale"/><div class="m2-meas-unit">MG/DL</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-crea" class="inp inp-sm" type="number" step="0.01" placeholder="opzionale"/><div class="m2-meas-unit">mg/dL</div></div>
         </div>
         <div class="onb-field"><label>ALT</label>
           <div class="m2-meas-row"><input id="m2-bl-alt" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">U/L</div></div>
@@ -959,10 +959,10 @@
         </div>
 
         <div class="onb-field"><label>Vitamina D</label>
-          <div class="m2-meas-row"><input id="m2-bl-vitd" class="inp inp-sm" type="number" step="0.1" placeholder="opzionale"/><div class="m2-meas-unit">NG/ML</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-vitd" class="inp inp-sm" type="number" step="0.1" placeholder="opzionale"/><div class="m2-meas-unit">ng/mL</div></div>
         </div>
         <div class="onb-field"><label>Vitamina B12</label>
-          <div class="m2-meas-row"><input id="m2-bl-b12" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">PG/ML</div></div>
+          <div class="m2-meas-row"><input id="m2-bl-b12" class="inp inp-sm" type="number" step="1" placeholder="opzionale"/><div class="m2-meas-unit">pg/mL</div></div>
         </div>
         <div class="onb-field"><label>TSH</label>
           <div class="m2-meas-row"><input id="m2-bl-tsh" class="inp inp-sm" type="number" step="0.01" placeholder="opzionale"/><div class="m2-meas-unit">μUI/ML</div></div>
@@ -974,7 +974,7 @@
         <button class="btn btn-ghost" style="flex:2;" onclick="m2GoStep('s9')">← Indietro</button>
         <button class="btn btn-primary" style="flex:3;" onclick="m2SaveBloodTests()">Salva e continua →</button>
       </div>
-      <div id="m2-err-s10" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s10" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
     <!-- STEP 11: Bridge (ramo No) -->
@@ -992,12 +992,12 @@
     <div id="m2-s12" class="m2-step">
       <div class="onb-section">
         <p class="m2-mantra">Da qui in poi, tutto quello che fai costruisce il tuo percorso.</p>
-        <p id="m2-summary" style="font-size:13px;color:var(--t2);font-family:'JetBrains Mono',monospace;line-height:1.8;letter-spacing:.5px;"></p>
+        <p id="m2-summary" style="font-size:13px;color:var(--t2);font-family:var(--font-mono);line-height:1.8;letter-spacing:.5px;"></p>
       </div>
       <div class="m2-cta-sticky">
         <button class="btn btn-primary btn-full" onclick="m2Complete()">Vai alla home →</button>
       </div>
-      <div id="m2-err-s12" style="color:var(--err);font-size:12px;margin-top:10px;font-family:'JetBrains Mono',monospace;display:none;"></div>
+      <div id="m2-err-s12" style="color:var(--err);font-size:12px;margin-top:10px;font-family:var(--font-mono);display:none;"></div>
     </div>
 
   </div>
@@ -1030,8 +1030,8 @@
 
 <!-- LOADING -->
 <div id="loading-overlay" class="loading-overlay">
-  <svg width="50" height="50" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2A7A6F"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
-  <p style="margin-top:16px;font-size:13px;color:var(--t3);font-family:'JetBrains Mono',monospace;">Caricamento dati...</p>
+  <svg width="50" height="50" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="var(--acc)"/><text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="46" fill="white">ZT</text></svg>
+  <p style="margin-top:16px;font-size:13px;color:var(--t3);font-family:var(--font-mono);">Caricamento dati...</p>
 </div>
 
 <!-- APP -->
@@ -1128,7 +1128,7 @@
       <label>Note (opzionale)</label>
       <input id="em-notes" class="inp inp-sm" placeholder="Es. valori approssimati"/>
     </div>
-    <div id="em-err" style="color:var(--err);font-size:12px;font-family:'JetBrains Mono',monospace;display:none;margin-bottom:8px;"></div>
+    <div id="em-err" style="color:var(--err);font-size:12px;font-family:var(--font-mono);display:none;margin-bottom:8px;"></div>
     <div style="display:flex;gap:8px;">
       <button id="em-save-btn" class="btn btn-primary btn-full" onclick="saveEditMeal()">Salva modifiche →</button>
     </div>
@@ -1250,7 +1250,7 @@
       </div><div style="margin-bottom:20px;">
       
       <div style="margin-bottom:10px;">
-        <label style="font-size:11px;color:var(--t3);font-family:var(--font-mono);letter-spacing:1px;display:block;margin-bottom:8px;">OBIETTIVO</label>
+        <label style="font-size:11px;color:var(--t3);font-family:var(--font-mono);letter-spacing:1px;display:block;margin-bottom:8px;">Obiettivo</label>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;" id="set-obiettivo-grid">
           <button type="button" class="set-obj-pill" data-val="dimagrimento" onclick="selectSetObiettivo('dimagrimento')" style="padding:8px 6px;border-radius:8px;border:1.5px solid var(--b2);background:var(--s1);color:var(--t2);font-size:11px;font-family:var(--font-sans);font-weight:600;cursor:pointer;line-height:1.3;">Dimagrimento</button>
           <button type="button" class="set-obj-pill" data-val="ricomposizione" onclick="selectSetObiettivo('ricomposizione')" style="padding:8px 6px;border-radius:8px;border:1.5px solid var(--b2);background:var(--s1);color:var(--t2);font-size:11px;font-family:var(--font-sans);font-weight:600;cursor:pointer;line-height:1.3;">Ricomposizione</button>
@@ -1302,7 +1302,7 @@
         <label>Promemoria sul telefono</label>
         <div style="font-size:12px;color:var(--t2);font-family:var(--font-sans);line-height:1.5;margin-bottom:4px;">Se a quell'ora manca qualcosa, ti arriva un avviso: lo tocchi e confermi.</div>
         <div id="set-promemoria"></div>
-        <div id="set-prom-nota" style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:6px;line-height:1.5;"></div>
+        <div id="set-prom-nota" style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:6px;line-height:1.5;"></div>
       </div>
     </div>
     </div>
@@ -1313,7 +1313,7 @@
       <div class="onb-field">
         <label>Data inizio programma</label>
         <input id="set-train-start" class="inp inp-sm" type="date" placeholder="YYYY-MM-DD"/>
-        <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:4px;line-height:1.5;">Usata per calcolare la settimana corrente nel ciclo 6 settimane (5 carico + 1 scarico).</div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:4px;line-height:1.5;">Usata per calcolare la settimana corrente nel ciclo 6 settimane (5 carico + 1 scarico).</div>
       </div>
       <div class="onb-field" style="margin-top:10px;">
         <label>Giorni di allenamento a settimana</label>
@@ -1323,11 +1323,11 @@
           <option value="4">4 giorni</option>
           <option value="5">5 giorni</option>
         </select>
-        <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:4px;line-height:1.5;">Dopo aver salvato, usa il pulsante qui sotto per generare la nuova scheda.</div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:4px;line-height:1.5;">Dopo aver salvato, usa il pulsante qui sotto per generare la nuova scheda.</div>
       </div>
       <div style="margin-top:10px;">
         <button class="btn btn-ghost btn-sm" id="set-rigenera-btn" onclick="rigeneraSchedaDaImpostazioni()">Rigenera scheda →</button>
-        <div id="set-rigenera-msg" style="font-size:10px;color:var(--acc);font-family:'JetBrains Mono',monospace;margin-top:6px;display:none;"></div>
+        <div id="set-rigenera-msg" style="font-size:10px;color:var(--acc);font-family:var(--font-mono);margin-top:6px;display:none;"></div>
       </div>
       <div class="onb-field" style="margin-top:10px;">
         <label>Unità di misura peso/carico</label>
@@ -1335,7 +1335,7 @@
           <option value="kg">kg</option>
           <option value="lbs">lbs</option>
         </select>
-        <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:4px;line-height:1.5;">Etichetta visualizzata sul carico nel log serie. Le scale degli elastici restano in lbs.</div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:4px;line-height:1.5;">Etichetta visualizzata sul carico nel log serie. Le scale degli elastici restano in lbs.</div>
       </div>
       <div class="onb-field" style="margin-top:10px;">
         <label>Tabata</label>
@@ -1354,7 +1354,7 @@
           <button class="onb-pill" type="button" data-giorno="6" onclick="toggleSetTabataGiorno(6)">Sab</button>
           <button class="onb-pill" type="button" data-giorno="7" onclick="toggleSetTabataGiorno(7)">Dom</button>
         </div>
-        <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:4px;line-height:1.5;">4 minuti: 20 secondi di lavoro e 10 di pausa per 8 giri. «A parte» è un tasto nel Programma, fuori dalla seduta: non conta come allenamento.</div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:4px;line-height:1.5;">4 minuti: 20 secondi di lavoro e 10 di pausa per 8 giri. «A parte» è un tasto nel Programma, fuori dalla seduta: non conta come allenamento.</div>
       </div>
       <!-- Training 560: l'attrezzatura di casa, le pillole dell'onboarding (ATTREZZI_SCELTA in app/onboarding.js) -->
       <div class="onb-field" id="set-attrezzi-campo" style="margin-top:10px;">
@@ -1390,7 +1390,7 @@
           <button class="btn btn-sm" id="set-cal-btn" type="button" onclick="collegaCalendario()">Aggiungi al Calendario</button>
           <button class="btn btn-ghost btn-sm" id="set-cal-rinnova" type="button" onclick="rinnovaCalendario()">Rinnova il collegamento</button>
         </div>
-        <div id="set-cal-nota" style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:6px;line-height:1.5;"></div>
+        <div id="set-cal-nota" style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:6px;line-height:1.5;"></div>
       </div>
     </div>
     </div>
@@ -1432,15 +1432,15 @@
         <button type="button" id="set-scarica-btn" class="btn btn-ghost" style="flex:1;min-width:150px;" onclick="scaricaMieiDati()">Scarica i miei dati</button>
         <button type="button" class="btn btn-ghost" style="flex:1;min-width:150px;" onclick="mostraInformativa()">Dove vanno i tuoi dati</button>
       </div>
-      <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:6px;line-height:1.5;">È la copia completa dei tuoi dati (pasti, allenamenti, pesate, misure, integratori e il resto), da conservare: un file .json che si apre con un editor di testo, non pensato per essere letto come una tabella. Delle foto solo l'elenco.</div>
+      <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:6px;line-height:1.5;">È la copia completa dei tuoi dati (pasti, allenamenti, pesate, misure, integratori e il resto), da conservare: un file .json che si apre con un editor di testo, non pensato per essere letto come una tabella. Delle foto solo l'elenco.</div>
       <button type="button" id="set-elimina-btn" class="btn btn-ghost" style="margin-top:10px;width:100%;color:#C44434;border-color:#C44434;" onclick="eliminaMioAccount()">Elimina account</button>
-      <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:4px;line-height:1.5;">Cancella dati, foto e accesso per sempre. Ti chiedo di scrivere ELIMINA prima.</div>
+      <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin-top:4px;line-height:1.5;">Cancella dati, foto e accesso per sempre. Ti chiedo di scrivere ELIMINA prima.</div>
     </div>
     </div>
 
     <!-- Errore e salva: solo nelle pagine con dei campi -->
     <div id="set-piede" class="set-piede" hidden>
-      <div id="set-err" style="color:var(--err);font-size:12px;font-family:'JetBrains Mono',monospace;display:none;margin-bottom:10px;"></div>
+      <div id="set-err" style="color:var(--err);font-size:12px;font-family:var(--font-mono);display:none;margin-bottom:10px;"></div>
       <button id="set-save-btn" class="btn btn-primary btn-full" onclick="saveSettings()">Salva</button>
     </div>
   </div>
@@ -1448,14 +1448,14 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Moduli condivisi con il Worker: una fonte sola, shared/. Vanno prima del codice dell'app. -->
-<script src="shared/nutrizione.js?v=20261226-0659"></script>
-<script src="shared/coach_rules.js?v=20261226-0659"></script>
-<script src="shared/quadro.js?v=20261226-0659"></script>
-<script src="shared/rotazione.js?v=20261226-0659"></script>
-<script src="shared/esami.js?v=20261226-0659"></script>
-<script src="shared/ritratto.js?v=20261226-0659"></script>
-<script src="shared/fitdays.js?v=20261226-0659"></script>
-<script src="shared/promemoria.js?v=20261226-0659"></script>
+<script src="shared/nutrizione.js?v=20261226-0744"></script>
+<script src="shared/coach_rules.js?v=20261226-0744"></script>
+<script src="shared/quadro.js?v=20261226-0744"></script>
+<script src="shared/rotazione.js?v=20261226-0744"></script>
+<script src="shared/esami.js?v=20261226-0744"></script>
+<script src="shared/ritratto.js?v=20261226-0744"></script>
+<script src="shared/fitdays.js?v=20261226-0744"></script>
+<script src="shared/promemoria.js?v=20261226-0744"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // CONFIG
@@ -1562,7 +1562,7 @@ const DEFAULT_SLOT_TIP = 'Segui le indicazioni del prodotto';
 // ═══════════════════════════════════════════════════════════
 // VERSION (sostituita automaticamente da .git/hooks/pre-commit)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '2026.12.26 · 06:59';
+const APP_VERSION = '2026.12.26 · 07:44';
 
 // ═══════════════════════════════════════════════════════════
 // NOME DEL COACH — provvisorio, in prova.
@@ -1594,23 +1594,23 @@ function showClosedScreen() {
 }
 
 </script>
-<script src="app/comune.js?v=20261226-0659"></script>
-<script src="app/body.js?v=20261226-0659"></script>
-<script src="app/nutrition.js?v=20261226-0659"></script>
-<script src="app/home.js?v=20261226-0659"></script>
-<script src="app/home_scala.js?v=20261226-0659"></script>
-<script src="app/nutrition_scala.js?v=20261226-0659"></script>
-<script src="app/training_scala.js?v=20261226-0659"></script>
-<script src="app/body_scala.js?v=20261226-0659"></script>
-<script src="app/training_generatore.js?v=20261226-0659"></script>
-<script src="app/training.js?v=20261226-0659"></script>
-<script src="app/pirsi.js?v=20261226-0659"></script>
-<script src="app/onboarding.js?v=20261226-0659"></script>
-<script src="app/impostazioni.js?v=20261226-0659"></script>
-<script src="app/segnala.js?v=20261226-0659"></script>
-<script src="app/notifiche.js?v=20261226-0659"></script>
-<script src="app/analisi.js?v=20261226-0659"></script>
-<script src="app/conferma.js?v=20261226-0659"></script>
+<script src="app/comune.js?v=20261226-0744"></script>
+<script src="app/body.js?v=20261226-0744"></script>
+<script src="app/nutrition.js?v=20261226-0744"></script>
+<script src="app/home.js?v=20261226-0744"></script>
+<script src="app/home_scala.js?v=20261226-0744"></script>
+<script src="app/nutrition_scala.js?v=20261226-0744"></script>
+<script src="app/training_scala.js?v=20261226-0744"></script>
+<script src="app/body_scala.js?v=20261226-0744"></script>
+<script src="app/training_generatore.js?v=20261226-0744"></script>
+<script src="app/training.js?v=20261226-0744"></script>
+<script src="app/pirsi.js?v=20261226-0744"></script>
+<script src="app/onboarding.js?v=20261226-0744"></script>
+<script src="app/impostazioni.js?v=20261226-0744"></script>
+<script src="app/segnala.js?v=20261226-0744"></script>
+<script src="app/notifiche.js?v=20261226-0744"></script>
+<script src="app/analisi.js?v=20261226-0744"></script>
+<script src="app/conferma.js?v=20261226-0744"></script>
 <script>
 // Onboarding: calcolo del fabbisogno (TDEE) con la soglia minima di calorie, M1 (benvenuto, accesso, 7 passi): spostato in app/onboarding.js (Fondamenta 035, tappa 9).
 

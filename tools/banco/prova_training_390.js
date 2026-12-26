@@ -109,7 +109,7 @@ async function nuovo(logs){
   // piegamenti assistiti: il selettore dell'assistenza, e la serie a colore
   W.openLogModal('upperA', PIEG, 1);
   W.renderTraining();
-  atteso('4 · piegamenti assistiti: il selettore dell\'assistenza, con «Corpo libero»', [/ASSISTENZA/.test(testo(a.doc.getElementById('page-training').innerHTML)), /Corpo libero/.test(testo(a.doc.getElementById('page-training').innerHTML)), !!a.doc.getElementById('tl-resist')], [true, true, false]);
+  atteso('4 · piegamenti assistiti: il selettore dell\'assistenza, con «Corpo libero»', [/ASSISTENZA/i.test(testo(a.doc.getElementById('page-training').innerHTML)), /Corpo libero/.test(testo(a.doc.getElementById('page-training').innerHTML)), !!a.doc.getElementById('tl-resist')], [true, true, false]);
   scegli('tl-reps', '9'); scegli('tl-rir', '2');
   const primaN = a.t.training_logs.length;
   await W.saveTrainingSet();

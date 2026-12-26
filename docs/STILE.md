@@ -100,12 +100,14 @@ Scelta di Ignazio: un colore solo per tutta l'app, in più sfumature, e il coral
 
 Nei fogli di Training scritti prima della veste i colori sono nell'HTML: `_tsColori` li cambia nei nomi `--h-*` al momento di scrivere la pagina. Un colore nuovo si scrive già col suo nome.
 
-- **Nomi `--h-*` in `:root`**, 17, due volte: chiari in `:root`, scuri nello stesso `:root` dentro `@media(prefers-color-scheme:dark)`. Ogni nome va dato in tutt'e due (lo controlla `prova_stile.js`; i contrasti `prova_home_scala.js`, almeno 4,5:1).
+- **Nomi `--h-*` in `:root`**, 22, due volte: chiari in `:root`, scuri nello stesso `:root` dentro `@media(prefers-color-scheme:dark)`. Ogni nome va dato in tutt'e due (lo controlla `prova_stile.js`; i contrasti `prova_home_scala.js`, almeno 4,5:1).
 - `--h-ci` Nutrition · `--h-tr` Training · `--h-co` Body: tre sfumature dello stesso verde. `--h-ora` è il corallo: solo il tasto e il pezzo di «Adesso». `--h-ora-testo` è il corallo che si legge come scritta.
-- **Un blocco solo fuori da `:root` ridefinisce i nomi di sempre** (`--s1`, `--t1`, `--acc`, `--z-*`…) per il contenitore `.hs`: così le card riusate prendono i colori nuovi senza riscriverle. Una pagina nuova aggiunge lì il suo contenitore.
+- **Il blocco `.hs` fuori da `:root` ridefinisce i nomi di sempre** (`--s1`, `--t1`, `--acc`, `--z-*`…) per il contenitore `.hs`: così le card riusate prendono i colori nuovi senza riscriverle. Una pagina nuova aggiunge lì il suo contenitore.
 - **Carattere**: Archivo (`--font-casa`), largo nei numeri grandi.
 - **Da 900 px la barra passa a sinistra**, in tutte le pagine.
 - Le misure di un singolo elemento (`--x`, `--w`, `--su`, `--ob`) le scrive l'app nello `style`: mai un colore.
+
+**Tutta l'app, dal 26 dicembre 2026.** Il blocco `html.v5{…}` ridefinisce i nomi di prima con quelli `--h-*`, quindi fogli, Impostazioni, accesso, primo avvio e check fisico seguono il verde unico e il chiaro/scuro senza regole proprie. È, col blocco `.hs`, l'unico posto dove un nome si ridefinisce (lo controlla `prova_stile.js`). Negli `style` scritti dall'app si usano i nomi, mai un colore a mano. `--bianco` è il testo sopra una tinta piena (di notte scuro); `--fisso` è il bianco vero, per lo sfondo delle GIF e delle foto. Etichette in minuscolo, almeno 13 px; campi a 16 px; tasti alti almeno 44 px.
 
 ## Il logo (Stile 030, dal 1 novembre 2026)
 

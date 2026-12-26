@@ -1091,7 +1091,7 @@ function mealCardHTML(m){
     const bg=inZona?'#E6F4F2':'#FDECEA';
     const col=inZona?'#2A7A6F':'#B84C2A';
     const lbl=inZona?'In Zona':'Fuori Zona';
-    zonaBadge = `<span style="font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:700;background:${bg};color:${col};border-radius:20px;padding:2px 9px;">${lbl}</span>`;
+    zonaBadge = `<span style="font-size:10px;font-family:var(--font-mono);font-weight:700;background:${bg};color:${col};border-radius:20px;padding:2px 9px;">${lbl}</span>`;
   }
 
   // Header collassato (sempre visibile)
@@ -1104,16 +1104,16 @@ function mealCardHTML(m){
         <span style="color:var(--t3);font-size:10px;flex-shrink:0;${arrowRot}">▶</span>
         <span style="font-size:14px;flex-shrink:0;">${slotInfo.icon}</span>
         <div style="min-width:0;flex:1;">
-          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:${ss.color};">${slotInfo.label}</div>
-          <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;" onclick="event.stopPropagation()">
-            <input type="time" value="${m.time?m.time.slice(0,5):''}" onchange="updateMealTime('${ST.activeDay}','${mealId}',this.value)" onclick="event.stopPropagation()" title="Modifica orario" style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;border:none;background:none;cursor:pointer;width:60px;flex-shrink:0;padding:0;" />
+          <div style="font-size:10px;font-family:var(--font-mono);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:${ss.color};">${slotInfo.label}</div>
+          <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;" onclick="event.stopPropagation()">
+            <input type="time" value="${m.time?m.time.slice(0,5):''}" onchange="updateMealTime('${ST.activeDay}','${mealId}',this.value)" onclick="event.stopPropagation()" title="Modifica orario" style="font-size:10px;color:var(--t3);font-family:var(--font-mono);border:none;background:none;cursor:pointer;width:60px;flex-shrink:0;padding:0;" />
             <span style="white-space:nowrap;">· ${itemCountLbl}</span>
           </div>
         </div>
       </div>
       <div style="text-align:right;flex-shrink:0;">
-        <div style="font-size:18px;font-weight:600;font-family:'JetBrains Mono',monospace;color:var(--t1);line-height:1;">${m.kcal}</div>
-        <div style="font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace;">kcal</div>
+        <div style="font-size:18px;font-weight:600;font-family:var(--font-mono);color:var(--t1);line-height:1;">${m.kcal}</div>
+        <div style="font-size:9px;color:var(--t3);font-family:var(--font-mono);">kcal</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;" onclick="event.stopPropagation()">
         ${inModifica ? '' : `<button class="meal-edit-btn meal-modifica" onclick="event.stopPropagation(); smartOpenEdit('${ST.activeDay}','${mealId}')" aria-label="Modifica pasto">Modifica</button>`}
@@ -1126,12 +1126,12 @@ function mealCardHTML(m){
     const isItemExpanded = !!(ST.itemExpanded && ST.itemExpanded[it.id]);
     const itemArrow = isItemExpanded ? 'transform:rotate(90deg);display:inline-block;' : '';
     const macroChips = isItemExpanded ? `
-      <div style="margin-top:6px;padding-top:6px;border-top:0.5px dashed var(--s3);display:flex;gap:4px;font-size:10px;font-family:'JetBrains Mono',monospace;flex-wrap:wrap;">
+      <div style="margin-top:6px;padding-top:6px;border-top:0.5px dashed var(--s3);display:flex;gap:4px;font-size:10px;font-family:var(--font-mono);flex-wrap:wrap;">
         <span style="background:var(--carb-lt);color:#854F0B;padding:2px 6px;border-radius:4px;">${it.carbs}g C</span>
         <span style="background:var(--prot-lt);color:#3B6D11;padding:2px 6px;border-radius:4px;">${it.protein}g P</span>
         <span style="background:var(--fat-lt);color:#993C1D;padding:2px 6px;border-radius:4px;">${it.fat}g G</span>
       </div>` : '';
-    const qtyDisplay = (it.quantity && it.unit) ? `<span style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;flex-shrink:0;">${it.quantity}${it.unit}</span>` : '';
+    const qtyDisplay = (it.quantity && it.unit) ? `<span style="font-size:10px;color:var(--t3);font-family:var(--font-mono);flex-shrink:0;">${it.quantity}${it.unit}</span>` : '';
     return `
       <div style="background:var(--s2);border-radius:6px;padding:8px 10px;margin-bottom:4px;">
         <div onclick="toggleMealItem('${it.id}')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px;">
@@ -1140,7 +1140,7 @@ function mealCardHTML(m){
             <span style="font-size:13px;font-weight:500;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span>
             ${qtyDisplay}
           </div>
-          <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--t2);flex-shrink:0;">${it.kcal} kcal</span>
+          <span style="font-size:11px;font-family:var(--font-mono);color:var(--t2);flex-shrink:0;">${it.kcal} kcal</span>
         </div>
         ${macroChips}
       </div>`;
@@ -1182,7 +1182,7 @@ function mealCardHTML(m){
       ${zonaBadge?`<div style="display:flex;justify-content:flex-end;margin-top:6px;">${zonaBadge}</div>`:''}
       ${items.length > 0 ? `
         <div style="margin-top:14px;">
-          <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);font-weight:700;margin-bottom:8px;font-family:'JetBrains Mono',monospace;">Ingredienti</div>
+          <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);font-weight:700;margin-bottom:8px;font-family:var(--font-mono);">Ingredienti</div>
           ${itemsListHtml}
         </div>` : ''}
     </div>` : '';
@@ -1232,7 +1232,7 @@ function suppGroupHeaderHTML(slot, sc, takenN, total, collapsed, label) {
   const fw = (takenN===total&&total>0) ? 700 : 400;
   const ch = collapsed ? '▶' : '▼';
   const assuntoLbl = takenN === 1 ? 'assunto' : 'assunti';
-  return `<div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:6px 2px;margin:4px 0 2px;user-select:none;" onclick="toggleSuppGroup('${slot}')"><span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:${sc};font-weight:600;">${displayLbl} · ${slot}</span><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:${cc};font-weight:${fw};">${takenN}/${total} ${assuntoLbl}</span><span style="font-size:10px;color:var(--t3);">${ch}</span></div></div>`;
+  return `<div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:6px 2px;margin:4px 0 2px;user-select:none;" onclick="toggleSuppGroup('${slot}')"><span style="font-size:11px;font-family:var(--font-mono);color:${sc};font-weight:600;">${displayLbl} · ${slot}</span><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-family:var(--font-mono);color:${cc};font-weight:${fw};">${takenN}/${total} ${assuntoLbl}</span><span style="font-size:10px;color:var(--t3);">${ch}</span></div></div>`;
 }
 const SLOT_COLOR_MAP={'06:30':'#7cb87c','08:45':'#e8935a','11:00':'#f0bc5e','13:00':'#5ab8b8','15:30':'#9b7ec8','22:15':'#5a7eb8'};
 const SLOT_PAL=['#7cb87c','#e8935a','#f0bc5e','#5ab8b8','#9b7ec8','#5a7eb8','#8fa8c8','#a8c87c'];
@@ -2081,14 +2081,14 @@ function _extraEliminaHTML(){
         </p>
         <div style="display:flex;gap:10px;">
           <button class="btn btn-ghost" style="flex:1;" onclick="cancelDeleteExtraFromTimeline()">Annulla</button>
-          <button class="btn" style="flex:1;background:#C44434;color:#fff;border:none;" onclick="doDeleteExtraFromTimeline()">Elimina</button>
+          <button class="btn" style="flex:1;background:#C44434;color:var(--bianco);border:none;" onclick="doDeleteExtraFromTimeline()">Elimina</button>
         </div>
       </div>
     </div>`;
 }
 // Il form del pasto con fascia e orario attorno (Smart Ingredient): lo stesso nelle due vesti
 function _moduloPastoHTML(){
-  return `<div style="margin:14px 0;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><input type="time" id="log-time" value="${ST.logTime||new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}" style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--t1);background:var(--b2);border:1px solid var(--b1);border-radius:6px;padding:4px 6px;width:90px;" onchange="ST.logTime=this.value"/></div><button onclick="ST.logOpen=false;ST.smartForm={items:[],freeText:'',notes:'',analyzing:false,editingMealId:null,editingSlot:null,editingTime:null,editingDescription:''};renderOggi();" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--t3);line-height:1;">×</button></div><div class="slot-tabs">${MEAL_SLOTS.slice(0,3).map(sl=>`<button class="slot-tab ${ST.logSlot===sl.id?'active':''}" onclick="setLogSlot('${sl.id}')"><span class="slot-icon">${sl.icon}</span>${sl.label}</button>`).join('')}</div><div class="slot-tabs" style="grid-template-columns:repeat(3,1fr);">${MEAL_SLOTS.slice(3).map(sl=>`<button class="slot-tab ${ST.logSlot===sl.id?'active':''}" onclick="setLogSlot('${sl.id}')"><span class="slot-icon">${sl.icon}</span>${sl.label}</button>`).join('')}</div><div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin:8px 0 10px;">${MEAL_SLOTS.find(s=>s.id===ST.logSlot)?.time} · ${MEAL_SLOTS.find(s=>s.id===ST.logSlot)?.desc}</div>${renderRegistraPasto()}</div>`;
+  return `<div style="margin:14px 0;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><input type="time" id="log-time" value="${ST.logTime||new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}" style="font-size:12px;font-family:var(--font-mono);color:var(--t1);background:var(--b2);border:1px solid var(--b1);border-radius:6px;padding:4px 6px;width:90px;" onchange="ST.logTime=this.value"/></div><button onclick="ST.logOpen=false;ST.smartForm={items:[],freeText:'',notes:'',analyzing:false,editingMealId:null,editingSlot:null,editingTime:null,editingDescription:''};renderOggi();" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--t3);line-height:1;">×</button></div><div class="slot-tabs">${MEAL_SLOTS.slice(0,3).map(sl=>`<button class="slot-tab ${ST.logSlot===sl.id?'active':''}" onclick="setLogSlot('${sl.id}')"><span class="slot-icon">${sl.icon}</span>${sl.label}</button>`).join('')}</div><div class="slot-tabs" style="grid-template-columns:repeat(3,1fr);">${MEAL_SLOTS.slice(3).map(sl=>`<button class="slot-tab ${ST.logSlot===sl.id?'active':''}" onclick="setLogSlot('${sl.id}')"><span class="slot-icon">${sl.icon}</span>${sl.label}</button>`).join('')}</div><div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);margin:8px 0 10px;">${MEAL_SLOTS.find(s=>s.id===ST.logSlot)?.time} · ${MEAL_SLOTS.find(s=>s.id===ST.logSlot)?.desc}</div>${renderRegistraPasto()}</div>`;
 }
 // Le pesate rapide servono al promemoria di Oggi e al Piano: se non ci sono ancora si leggono, e la scheda si ridisegna
 function _pesateSeMancano(pagina){
@@ -2135,14 +2135,14 @@ function renderOggi(){
 
   const dayPct = Math.round(((nowH.getHours()*60 + nowH.getMinutes()) / 1440) * 100);
   const nowLabel = nowH.getHours().toString().padStart(2,'0')+':'+nowH.getMinutes().toString().padStart(2,'0');
-  const timebar = isToday ? `<div style="margin:-4px 0 14px;opacity:0.5;"><div style="height:3px;border-radius:3px;background:var(--s3);position:relative;overflow:visible;"><div style="height:100%;border-radius:3px;width:${dayPct}%;background:var(--acc);transition:width .5s ease;position:relative;"><span style="position:absolute;right:-1px;top:-10px;font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--acc);font-weight:700;white-space:nowrap;">${nowLabel}</span></div></div></div>` : '';
+  const timebar = isToday ? `<div style="margin:-4px 0 14px;opacity:0.5;"><div style="height:3px;border-radius:3px;background:var(--s3);position:relative;overflow:visible;"><div style="height:100%;border-radius:3px;width:${dayPct}%;background:var(--acc);transition:width .5s ease;position:relative;"><span style="position:absolute;right:-1px;top:-10px;font-size:9px;font-family:var(--font-mono);color:var(--acc);font-weight:700;white-space:nowrap;">${nowLabel}</span></div></div></div>` : '';
   const navGiorno = `<div class="day-nav"><button class="btn btn-ghost btn-sm" onclick="navDay(-1)" ${(ST.activeDay<=primoGiorno&&ST.storicoCompleto)?'disabled':''}>‹</button><div><div class="day-date">${fmtDate(ST.activeDay)}</div>${isToday?'<div class="day-today">● OGGI</div>':''}</div><button class="btn btn-ghost btn-sm" onclick="navDay(1)" ${isToday?'disabled':''}>›</button></div>`;
   const detoxBtn = `<button class="btn btn-sm ${day.fasting?'btn-danger':'btn-ghost'}" onclick="toggleFasting()">${day.fasting?'⚡ Digiuno attivo':'Giorno Detox'}</button>`;
   let html = `${navGiorno}
   ${timebar}<div style="display:flex;justify-content:flex-end;margin-bottom:12px;">${detoxBtn}</div>`;
 
   if(day.fasting){
-    html+=`<div class="fast-screen"><div class="fast-icon">⚡</div><p style="font-size:16px;font-family:'JetBrains Mono',monospace;color:var(--err);margin-bottom:8px;">Giorno di recupero — Digiuno</p><p style="font-size:13px;color:var(--t2);">Acqua, tè, caffè senza zucchero.</p></div>`;
+    html+=`<div class="fast-screen"><div class="fast-icon">⚡</div><p style="font-size:16px;font-family:var(--font-mono);color:var(--err);margin-bottom:8px;">Giorno di recupero — Digiuno</p><p style="font-size:13px;color:var(--t2);">Acqua, tè, caffè senza zucchero.</p></div>`;
     // I totali del giorno (integratori ed extra: i pasti in digiuno non ci sono) con l'anello nuovo, lo stesso del giorno normale.
     // Nutrition 010 (11 ottobre 2026): qui si leggeva `sTot`, che non esiste, e la pagina non si disegnava più.
     html += heroCard(cons);
@@ -2159,7 +2159,7 @@ function renderOggi(){
         const collapsed=isSuppGroupCollapsed(slot,takenN,ss.length);
         html+=suppGroupHeaderHTML(slot,sc,takenN,ss.length,collapsed,suppGroupLabel(ss));
         if(!collapsed){
-          if(_si===0&&taken.length===0) html+=`<p style="font-size:11px;color:var(--t3);margin:2px 0 8px;font-family:'JetBrains Mono',monospace;font-style:italic;">Tocca ✓ per segnare come assunto</p>`;
+          if(_si===0&&taken.length===0) html+=`<p style="font-size:11px;color:var(--t3);margin:2px 0 8px;font-family:var(--font-mono);font-style:italic;">Tocca ✓ per segnare come assunto</p>`;
           ss.forEach(s=>{html+=oggiSuppCardHTML(s,taken);});
         }
       });
@@ -2266,7 +2266,7 @@ function renderOggi(){
       const wrapTL = (timeStr, emoji, dotColor, contentHTML, isLast) => {
         const connector = !isLast ? `<div style="position:absolute;left:17px;top:32px;bottom:-12px;width:2px;background:var(--b1);border-radius:1px;opacity:0.3;"></div>` : '';
         const itemSep = !isLast ? 'padding-bottom:6px;' : '';
-        return `<div style="display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;position:relative;${itemSep}">${connector}<div style="min-width:36px;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px;"><div style="width:8px;height:8px;border-radius:50%;background:${dotColor};flex-shrink:0;"></div><div style="font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace;text-align:center;line-height:1.2;">${timeStr}</div><span style="font-size:12px;">${emoji}</span></div><div style="flex:1;min-width:0;">${contentHTML}</div></div>`;
+        return `<div style="display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;position:relative;${itemSep}">${connector}<div style="min-width:36px;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px;"><div style="width:8px;height:8px;border-radius:50%;background:${dotColor};flex-shrink:0;"></div><div style="font-size:9px;color:var(--t3);font-family:var(--font-mono);text-align:center;line-height:1.2;">${timeStr}</div><span style="font-size:12px;">${emoji}</span></div><div style="flex:1;min-width:0;">${contentHTML}</div></div>`;
       };
 
       let _firstSuppGroup = true;
@@ -2301,10 +2301,10 @@ function renderOggi(){
           const tlCh = tlCollapsed ? '▶' : '▼';
           const tlLbl = (s => s === 'INTEGRATORI' ? '+ EXTRA' : `Gruppo "${s}"`)(suppGroupLabel(ev.supps));
           const tlAssuntoLbl = tlTakenN === 1 ? 'assunto' : 'assunti';
-          const hint = (_firstSuppGroup && taken.length === 0 && !tlCollapsed) ? `<p style="font-size:11px;color:var(--t3);margin:0 0 8px;font-family:'JetBrains Mono',monospace;font-style:italic;">Tocca ✓ per segnare come assunto</p>` : '';
+          const hint = (_firstSuppGroup && taken.length === 0 && !tlCollapsed) ? `<p style="font-size:11px;color:var(--t3);margin:0 0 8px;font-family:var(--font-mono);font-style:italic;">Tocca ✓ per segnare come assunto</p>` : '';
           _firstSuppGroup = false;
           // Card supps group (header collassabile + lista oggiSuppCardHTML quando espansa) — logica intatta.
-          let suppCardHTML = `<div style="background:var(--acc-lt);border:1px solid rgba(42,122,111,.15);border-radius:10px;border-left:3px solid var(--acc);padding:10px 12px;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:${tlCollapsed?0:7}px;cursor:pointer;user-select:none;" onclick="toggleSuppGroup('${ev.time}')"><span style="font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--acc);font-family:'JetBrains Mono',monospace;font-weight:600;">${tlLbl}</span><input type="time" value="${ev.time}" style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--acc);background:transparent;border:none;border-bottom:1px solid rgba(42,122,111,.4);padding:1px 4px;width:72px;outline:none;" onclick="event.stopPropagation()" onchange="updateSuppSlotTime('${ev.time}',this.value,'${suppIds}')"/><span style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:${tlCC};font-weight:${tlFW};">${tlTakenN}/${tlTotal} ${tlAssuntoLbl}</span><button onclick="event.stopPropagation();deleteSuppGroup('${ev.time}')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--t3);line-height:1;padding:2px 4px;" title="Rimuovi gruppo">×</button><span style="font-size:10px;color:var(--t3);">${tlCh}</span></div>${tlCollapsed?'':`${hint}<div>`}`;
+          let suppCardHTML = `<div style="background:var(--acc-lt);border:1px solid rgba(42,122,111,.15);border-radius:10px;border-left:3px solid var(--acc);padding:10px 12px;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:${tlCollapsed?0:7}px;cursor:pointer;user-select:none;" onclick="toggleSuppGroup('${ev.time}')"><span style="font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--acc);font-family:var(--font-mono);font-weight:600;">${tlLbl}</span><input type="time" value="${ev.time}" style="font-size:11px;font-family:var(--font-mono);color:var(--acc);background:transparent;border:none;border-bottom:1px solid rgba(42,122,111,.4);padding:1px 4px;width:72px;outline:none;" onclick="event.stopPropagation()" onchange="updateSuppSlotTime('${ev.time}',this.value,'${suppIds}')"/><span style="margin-left:auto;font-size:10px;font-family:var(--font-mono);color:${tlCC};font-weight:${tlFW};">${tlTakenN}/${tlTotal} ${tlAssuntoLbl}</span><button onclick="event.stopPropagation();deleteSuppGroup('${ev.time}')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--t3);line-height:1;padding:2px 4px;" title="Rimuovi gruppo">×</button><span style="font-size:10px;color:var(--t3);">${tlCh}</span></div>${tlCollapsed?'':`${hint}<div>`}`;
           if(!tlCollapsed){ ev.supps.forEach(s => { suppCardHTML += oggiSuppCardHTML(s, taken); }); suppCardHTML += `</div>`; }
           suppCardHTML += `</div>`;
           html += wrapTL(ev.time.slice(0,5), '🌿', 'var(--acc2)', suppCardHTML, isLast);
@@ -2324,7 +2324,7 @@ function renderOggi(){
           const extraMult = Number(logDose) / extraBase || 0;
           const extraKcalTot = Math.round((Number(extraSupp?.kcal ?? extraCat?.kcal ?? 0)) * extraMult);
           // Card extra (toggleExtraSupp + extraSuppCardHTML logica esistente intatta)
-          const extraCardHTML = `<div style="background:var(--acc-lt);border:1px solid rgba(42,122,111,.15);border-radius:10px;border-left:3px solid var(--acc);padding:10px 12px;"><div onclick="toggleExtraSupp('${extraKey}')" style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;${isExtraExpanded?'margin-bottom:7px;':''}"><span style="color:var(--t3);font-size:9px;${arrowExtra}">▶</span><span style="font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--acc);font-family:'JetBrains Mono',monospace;font-weight:600;">Integratori extra</span><span style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--t2);font-weight:500;">${extraKcalTot} kcal</span><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#1e7a4a;font-weight:700;">1 assunto</span><button onclick="event.stopPropagation();deleteSuppLog('${logName}','${logTime}')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--t3);line-height:1;padding:2px 4px;" title="Rimuovi">×</button></div>${isExtraExpanded?`<div>${cardHtml}</div>`:''}</div>`;
+          const extraCardHTML = `<div style="background:var(--acc-lt);border:1px solid rgba(42,122,111,.15);border-radius:10px;border-left:3px solid var(--acc);padding:10px 12px;"><div onclick="toggleExtraSupp('${extraKey}')" style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;${isExtraExpanded?'margin-bottom:7px;':''}"><span style="color:var(--t3);font-size:9px;${arrowExtra}">▶</span><span style="font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--acc);font-family:var(--font-mono);font-weight:600;">Integratori extra</span><span style="margin-left:auto;font-size:10px;font-family:var(--font-mono);color:var(--t2);font-weight:500;">${extraKcalTot} kcal</span><span style="font-size:10px;font-family:var(--font-mono);color:#1e7a4a;font-weight:700;">1 assunto</span><button onclick="event.stopPropagation();deleteSuppLog('${logName}','${logTime}')" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--t3);line-height:1;padding:2px 4px;" title="Rimuovi">×</button></div>${isExtraExpanded?`<div>${cardHtml}</div>`:''}</div>`;
           html += wrapTL(ev.time.slice(0,5), '🌿', 'var(--acc2)', extraCardHTML, isLast);
         } else if(ev.type === 'extra'){
           // Integratori Step 2 (18 mag 2026): card extra dal nuovo flusso supplements_log
@@ -2357,7 +2357,7 @@ function renderOggi(){
       // Nessun pasto registrato né pianificato → placeholder
       html += `<div class="oggi-v3-timeline-card" style="text-align:center;padding:24px 16px;">
         <div style="font-family:'Syne',sans-serif;font-size:15px;color:var(--t2);margin-bottom:4px;">Nessun pasto oggi</div>
-        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--t3);text-transform:uppercase;">Registra il primo pasto per iniziare</div>
+        <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--t3);text-transform:uppercase;">Registra il primo pasto per iniziare</div>
       </div>`;
     }
 
@@ -2929,9 +2929,9 @@ function _analisiRenderMacroBars(agg, target) {
   const tPP = (target && target.pProt)  || 30;
   const tPF = (target && target.pFat)   || 30;
   const macros = [
-    { name: 'CARBO',    grams: agg.avgCarb, pct: agg.avgPC, target: tPC, cls: 'c' },
-    { name: 'PROTEINE', grams: agg.avgProt, pct: agg.avgPP, target: tPP, cls: 'p' },
-    { name: 'GRASSI',   grams: agg.avgFat,  pct: agg.avgPF, target: tPF, cls: 'g' },
+    { name: 'Carbo',    grams: agg.avgCarb, pct: agg.avgPC, target: tPC, cls: 'c' },
+    { name: 'Proteine', grams: agg.avgProt, pct: agg.avgPP, target: tPP, cls: 'p' },
+    { name: 'Grassi',   grams: agg.avgFat,  pct: agg.avgPF, target: tPF, cls: 'g' },
   ];
   return `<div class="analisi-v3-macro-list">
     ${macros.map(m => {
@@ -2942,7 +2942,7 @@ function _analisiRenderMacroBars(agg, target) {
           <span class="analisi-v3-macro-bar-label ${m.cls}">${m.name}</span>
           <span class="analisi-v3-macro-bar-val">${m.grams}g</span>
         </div>
-        <div class="analisi-v3-macro-bar-sub">${m.pct}% · TGT ${m.target}%</div>
+        <div class="analisi-v3-macro-bar-sub">${m.pct}% · obiettivo ${m.target}%</div>
         <div class="analisi-v3-macro-bar-track">
           <div class="analisi-v3-macro-bar-fill ${m.cls}" style="width:${fillW}%;"></div>
           <div class="analisi-v3-macro-bar-tick" style="left:${tickLeft}%;"></div>
@@ -3250,10 +3250,10 @@ function renderDayDetailScreen() {
   const tPC = ST.TARGET.pCarbo || 40;
   const tPP = ST.TARGET.pProt  || 30;
   const tPF = ST.TARGET.pFat   || 30;
-  const statusLabel = status === 'inZone' ? 'NELLA ZONA'
-    : status === 'almostZone' ? 'QUASI ZONA'
-    : status === 'outOfZone'  ? 'FUORI ZONA'
-    : 'NESSUN DATO';
+  const statusLabel = status === 'inZone' ? 'Nella zona'
+    : status === 'almostZone' ? 'Quasi in zona'
+    : status === 'outOfZone'  ? 'Fuori zona'
+    : 'Nessun dato';
   const statusClass = status === 'inZone' ? 'in-zone'
     : status === 'almostZone' ? 'almost-zone'
     : status === 'outOfZone'  ? 'out-of-zone'
@@ -3266,11 +3266,11 @@ function renderDayDetailScreen() {
   const kcalDelta = totals.kcal - targetKcal;
   const deltaCls = Math.abs(kcalDelta) < 50 ? 'ok' : (kcalDelta > 0 ? 'over' : 'under');
   const deltaSign = kcalDelta > 0 ? '+' : '';
-  const deltaLbl = Math.abs(kcalDelta) < 50 ? 'IN LINEA' : (kcalDelta > 0 ? `${deltaSign}${kcalDelta} OLTRE TARGET` : `${kcalDelta} VS TARGET`);
+  const deltaLbl = Math.abs(kcalDelta) < 50 ? 'in linea' : (kcalDelta > 0 ? `${deltaSign}${kcalDelta} oltre l'obiettivo` : `${kcalDelta} dall'obiettivo`);
 
   const kcalRow = `<div class="daydetail-summary-kcal">
     <div>
-      <div class="daydetail-summary-kcal-val">${fmtNum(totals.kcal)} <span style="font-size:12px;color:var(--t3);font-weight:500;letter-spacing:.08em;">KCAL</span></div>
+      <div class="daydetail-summary-kcal-val">${fmtNum(totals.kcal)} <span style="font-size:12px;color:var(--t3);font-weight:500;letter-spacing:.08em;">kcal</span></div>
       <div class="daydetail-summary-kcal-target">su ${fmtNum(targetKcal)} obiettivo</div>
     </div>
     <div class="daydetail-summary-delta ${deltaCls}">${deltaLbl}</div>
@@ -3357,7 +3357,7 @@ function renderDayDetailScreen() {
       time: x.slot || '00:00',
       icon: '🌿',
       name: x.name,
-      meta: `${x.dose} ${(x.dose_unit || 'cps').toUpperCase()}`,
+      meta: `${x.dose} ${(x.dose_unit || 'cps')}`,
       kcal: Math.round(x.kcal || 0),
       tag: 'EXTRA',
     });
@@ -3376,7 +3376,7 @@ function renderDayDetailScreen() {
             ${ev.meta ? `<div class="daydetail-evt-meta">${esc(ev.meta)}</div>` : ''}
           </div>
           <span class="daydetail-evt-kcal">${ev.kcal > 0 ? ev.kcal + ' kcal' : ''}</span>
-          ${ev.tag ? `<span class="daydetail-evt-tag ${ev.tag === 'EXTRA' ? 'extra' : 'pkg'}">${ev.tag}</span>` : ''}
+          ${ev.tag ? `<span class="daydetail-evt-tag ${ev.tag === 'EXTRA' ? 'extra' : 'pkg'}">${ev.tag === 'EXTRA' ? 'Extra' : 'Pacchetto'}</span>` : ''}
         </div>`).join('')
     : `<div class="daydetail-evt-empty">Nessun evento registrato</div>`;
 
@@ -3388,7 +3388,7 @@ function renderDayDetailScreen() {
     ? `<div class="daydetail-menu-overlay" onclick="if(event.target===this)dayDetailToggleMenu()">
          <div class="daydetail-menu">
            <button class="daydetail-menu-item" onclick="dayDetailModifyTap()">Modifica giorno</button>
-           <div class="daydetail-menu-helper">SOLO PER GIORNI DELLA SETT. CORRENTE</div>
+           <div class="daydetail-menu-helper">Solo per giorni della sett. corrente</div>
          </div>
        </div>`
     : '';
@@ -3397,7 +3397,7 @@ function renderDayDetailScreen() {
     <div class="daydetail-screen">
       <div class="daydetail-accent"></div>
       <div class="daydetail-header">
-        <button class="daydetail-back" onclick="closeDayDetailScreen()">‹ INDIETRO</button>
+        <button class="daydetail-back" onclick="closeDayDetailScreen()">‹ Indietro</button>
         <div class="daydetail-title">${titleStr}</div>
         ${kebabBtn}
       </div>
@@ -3408,7 +3408,7 @@ function renderDayDetailScreen() {
           ${macroBars}
         </section>
         <section class="daydetail-timeline-card">
-          <div class="daydetail-timeline-eb">TIMELINE GIORNATA · READ-ONLY · ${events.length} EVENT${events.length === 1 ? 'O' : 'I'}</div>
+          <div class="daydetail-timeline-eb">${events.length} event${events.length === 1 ? 'o' : 'i'} in ordine d'ora</div>
           <h3 class="daydetail-timeline-title">Cosa hai registrato</h3>
           ${tlBody}
         </section>
@@ -3481,8 +3481,8 @@ function getPianoV4Days(weekStart) {
 // Helper: formatta header data overlay (es. "LUN 25 MAG 2026")
 // weekOffset = offset in settimane dalla corrente; dayOfWeek = 1-7 ISO (lun=1, dom=7)
 function _pianoV4FormatDayHeader(weekOffset, dayOfWeek) {
-  const DAY_S = ['LUN','MAR','MER','GIO','VEN','SAB','DOM']; // index 0..6 = ISO 1..7
-  const MON_S = ['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
+  const DAY_S = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom']; // index 0..6 = ISO 1..7
+  const MON_S = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
   const weekStart = getPianoV4WeekStart(weekOffset || 0);
   const d = new Date(weekStart);
   d.setDate(weekStart.getDate() + (dayOfWeek - 1));
@@ -3770,7 +3770,7 @@ function renderPianoV4WelcomeOverlay() {
       <div class="pianov4-welcome-header">
         <div class="pianov4-welcome-chip-row">
           <div class="pianov4-welcome-chip">ZT</div>
-          <div class="pianov4-welcome-chip-text">COACH · ${esc(headerDate)}</div>
+          <div class="pianov4-welcome-chip-text">Coach · ${esc(headerDate)}</div>
         </div>
         <div class="pianov4-welcome-week-label">${esc(weekLabel)}</div>
         <h1 class="pianov4-welcome-title">Il piano della prossima settimana è pronto</h1>
@@ -3800,14 +3800,14 @@ function renderPianoV4WelcomeOverlay() {
 function _pianoV4WelcomeRenderVariantA(diff) {
   // Pill delta kcal
   function fmtDeltaPillKcal(d) {
-    if (d.dir === 'same') return `<span class="pianov4-welcome-delta-pill same">= INVARIATO</span>`;
+    if (d.dir === 'same') return `<span class="pianov4-welcome-delta-pill same">= Invariato</span>`;
     const arrow = d.dir === 'down' ? '↓' : '↑';
     const sign  = d.dir === 'down' ? '−' : '+';
-    return `<span class="pianov4-welcome-delta-pill ${d.dir}">${arrow} ${sign}${d.absDelta} KCAL</span>`;
+    return `<span class="pianov4-welcome-delta-pill ${d.dir}">${arrow} ${sign}${d.absDelta} kcal</span>`;
   }
   // Macro pill
   function fmtDeltaPillG(d) {
-    if (d.dir === 'same') return `<span class="pianov4-welcome-macro-pill same">= INVARIATO</span>`;
+    if (d.dir === 'same') return `<span class="pianov4-welcome-macro-pill same">= Invariato</span>`;
     const arrow = d.dir === 'down' ? '↓' : '↑';
     const sign  = d.dir === 'down' ? '−' : '+';
     return `<span class="pianov4-welcome-macro-pill ${d.dir}">${arrow} ${sign}${d.absDelta} G</span>`;
@@ -3829,22 +3829,22 @@ function _pianoV4WelcomeRenderVariantA(diff) {
   return `<div class="pianov4-welcome-card">
     <div class="pianov4-welcome-card-band"></div>
     <div class="pianov4-welcome-card-eyebrow-row">
-      <div class="pianov4-welcome-card-eyebrow">ADATTAMENTO PROPOSTO</div>
-      <div class="pianov4-welcome-card-count">4 VALORI</div>
+      <div class="pianov4-welcome-card-eyebrow">Adattamento proposto</div>
+      <div class="pianov4-welcome-card-count">4 valori</div>
     </div>
 
     <div class="pianov4-welcome-kcal-row">
       <span class="pianov4-welcome-kcal-old">${diff.kcal.oldVal}</span>
       <span class="pianov4-welcome-kcal-arrow">→</span>
       <span class="pianov4-welcome-kcal-new">${diff.kcal.newVal}</span>
-      <span class="pianov4-welcome-kcal-unit">KCAL</span>
+      <span class="pianov4-welcome-kcal-unit">kcal</span>
     </div>
     <div class="pianov4-welcome-kcal-pill-row">${fmtDeltaPillKcal(diff.kcal)}</div>
 
     <div class="pianov4-welcome-macros">
-      ${macroBlock('c', 'CARBOIDRATI', diff.carbs)}
-      ${macroBlock('p', 'PROTEINE',    diff.protein)}
-      ${macroBlock('g', 'GRASSI',      diff.fat)}
+      ${macroBlock('c', 'Carboidrati', diff.carbs)}
+      ${macroBlock('p', 'Proteine',    diff.protein)}
+      ${macroBlock('g', 'Grassi',      diff.fat)}
     </div>
   </div>`;
 }
@@ -3854,8 +3854,8 @@ function _pianoV4WelcomeRenderVariantB(diff) {
   return `<div class="pianov4-welcome-card">
     <div class="pianov4-welcome-card-band"></div>
     <div class="pianov4-welcome-card-eyebrow-row">
-      <div class="pianov4-welcome-card-eyebrow">OBIETTIVI INVARIATI</div>
-      <div class="pianov4-welcome-card-count">NESSUNA MODIFICA</div>
+      <div class="pianov4-welcome-card-eyebrow">Obiettivi invariati</div>
+      <div class="pianov4-welcome-card-count">Nessuna modifica</div>
     </div>
 
     <div class="pianov4-welcome-unchanged-row">
@@ -3869,20 +3869,20 @@ function _pianoV4WelcomeRenderVariantB(diff) {
     <div class="pianov4-welcome-target-tile">
       <div class="pianov4-welcome-target-kcal">
         <span class="pianov4-welcome-target-kcal-val">${diff.kcal.newVal}</span>
-        <span class="pianov4-welcome-target-kcal-unit">KCAL</span>
+        <span class="pianov4-welcome-target-kcal-unit">kcal</span>
       </div>
       <div class="pianov4-welcome-target-macros">
         <div class="pianov4-welcome-target-macro">
           <span class="pianov4-welcome-target-macro-val c">${diff.carbs.newVal}<span class="pianov4-welcome-target-macro-lbl" style="margin-left:3px;">G</span></span>
-          <span class="pianov4-welcome-target-macro-lbl">CARBOIDRATI</span>
+          <span class="pianov4-welcome-target-macro-lbl">Carboidrati</span>
         </div>
         <div class="pianov4-welcome-target-macro">
           <span class="pianov4-welcome-target-macro-val p">${diff.protein.newVal}<span class="pianov4-welcome-target-macro-lbl" style="margin-left:3px;">G</span></span>
-          <span class="pianov4-welcome-target-macro-lbl">PROTEINE</span>
+          <span class="pianov4-welcome-target-macro-lbl">Proteine</span>
         </div>
         <div class="pianov4-welcome-target-macro">
           <span class="pianov4-welcome-target-macro-val g">${diff.fat.newVal}<span class="pianov4-welcome-target-macro-lbl" style="margin-left:3px;">G</span></span>
-          <span class="pianov4-welcome-target-macro-lbl">GRASSI</span>
+          <span class="pianov4-welcome-target-macro-lbl">Grassi</span>
         </div>
       </div>
     </div>
@@ -5360,7 +5360,7 @@ function renderPianoV4SubstituteSheet() {
     <div class="pianov4-subst-screen">
       <div class="pianov4-subst-handle"></div>
       <div class="pianov4-subst-header">
-        <div class="pianov4-subst-eyebrow">SOSTITUISCI ${esc(slot.toUpperCase())}</div>
+        <div class="pianov4-subst-eyebrow">Sostituisci ${esc(slot)}</div>
         <div class="pianov4-subst-title">Scegli un'alternativa</div>
         <button class="pianov4-subst-close" onclick="closePianoV4SubstituteSheet()" aria-label="Chiudi">×</button>
       </div>
@@ -5585,10 +5585,10 @@ function renderPianoV4DayTotals(originalMeals, isRealPlan) {
     // piano del coach. Mostriamo somma + macro + eyebrow esplicito.
     return `<div class="pianov4-day-totals pianov4-day-totals-real">
       <div class="pianov4-day-totals-header">
-        <span class="pianov4-day-totals-eyebrow">TOTALE PRANZO + CENA · 60% DELLA GIORNATA${skippedNote}</span>
+        <span class="pianov4-day-totals-eyebrow">Totale pranzo + cena · 60% della giornata${skippedNote}</span>
       </div>
       <div class="pianov4-day-totals-row">
-        <span class="pianov4-day-totals-kcal">${totals.kcal} KCAL</span>
+        <span class="pianov4-day-totals-kcal">${totals.kcal} kcal</span>
         <span class="pianov4-day-totals-target">su ${fmtNum(target)} totali</span>
       </div>
       <div class="pianov4-day-totals-macros">
@@ -5604,15 +5604,15 @@ function renderPianoV4DayTotals(originalMeals, isRealPlan) {
   const inRange = totals.kcal >= kcalLow && totals.kcal <= kcalHigh;
   const status = inRange ? 'in-range' : (totals.kcal < kcalLow ? 'under' : 'over');
   const icon = inRange ? '✓' : (status === 'under' ? '↓' : '↑');
-  const label = inRange ? 'IN RANGE' : (status === 'under' ? 'SOTTO TARGET' : 'SOPRA TARGET');
+  const label = inRange ? 'giusto' : (status === 'under' ? 'sotto l\'obiettivo' : 'sopra l\'obiettivo');
 
   return `<div class="pianov4-day-totals pianov4-day-totals-${status}">
     <div class="pianov4-day-totals-header">
-      <span class="pianov4-day-totals-eyebrow">TOTALE GIORNO (CON SOSTITUZIONI)${skippedNote}</span>
+      <span class="pianov4-day-totals-eyebrow">Totale giorno (con sostituzioni)${skippedNote}</span>
       <span class="pianov4-day-totals-status">${icon} ${label}</span>
     </div>
     <div class="pianov4-day-totals-row">
-      <span class="pianov4-day-totals-kcal">${totals.kcal} KCAL</span>
+      <span class="pianov4-day-totals-kcal">${totals.kcal} kcal</span>
       <span class="pianov4-day-totals-target">/ ${fmtNum(target)} target</span>
     </div>
     <div class="pianov4-day-totals-macros">
@@ -5626,7 +5626,7 @@ function renderPianoV4DayTotals(originalMeals, isRealPlan) {
 function renderPianoV4DemoBanner(isRealPlan) {
   if (isRealPlan) return '';
   return `<div class="pianov4-demo-banner">
-    <div class="pianov4-demo-banner-label">ESEMPIO DIMOSTRATIVO</div>
+    <div class="pianov4-demo-banner-label">Esempio dimostrativo</div>
     <div class="pianov4-demo-banner-text">Questi sono pasti di esempio, per mostrarti come funzionerà il piano di ${COACH_NAME}. Il tuo piano personalizzato arriva domenica sera, oppure adesso con «Prepara il piano» qui sopra.</div>
   </div>`;
 }
@@ -5669,52 +5669,52 @@ function renderPianoV4MealsList(originalMeals, isRealPlan) {
     // Badge precedenza: accepted > skipped > substituted (un pasto accettato non può
     // essere saltato; un saltato ha priorità su sostituito perché più "definitivo")
     let topBadge = '';
-    if (isAccepted) topBadge = `<div class="pianov4-meal-accepted-badge">✓ ACCETTATO</div>`;
-    else if (isSkipped) topBadge = `<div class="pianov4-meal-skipped-badge">✕ SALTATO</div>`;
-    else if (isSubstituted) topBadge = `<div class="pianov4-meal-substituted-badge">⇄ SOSTITUITO</div>`;
+    if (isAccepted) topBadge = `<div class="pianov4-meal-accepted-badge">✓ Accettato</div>`;
+    else if (isSkipped) topBadge = `<div class="pianov4-meal-skipped-badge">✕ Saltato</div>`;
+    else if (isSubstituted) topBadge = `<div class="pianov4-meal-substituted-badge">⇄ Sostituito</div>`;
 
     // Bottoni: in modalità piano vero tutti ghost disabilitati ("Disponibile presto").
     let acceptBtn, substBtn, skipBtn;
     if (isRealPlan) {
       const tip = 'Azione disponibile presto sui pasti del piano';
-      acceptBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="${tip}">ACCETTA</button>`;
-      substBtn  = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="${tip}">SOSTITUISCI</button>`;
-      skipBtn   = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="${tip}">SALTO</button>`;
+      acceptBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="${tip}">Accetta</button>`;
+      substBtn  = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="${tip}">Sostituisci</button>`;
+      skipBtn   = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="${tip}">Salto</button>`;
     } else {
       // ACCETTA: verde solid se libero, disabled se accepted, ghost se skipped
       if (isAccepted) {
-        acceptBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-accepted" disabled>ACCETTATO</button>`;
+        acceptBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-accepted" disabled>Accettato</button>`;
       } else if (isSkipped) {
-        acceptBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="Pasto saltato">ACCETTA</button>`;
+        acceptBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="Pasto saltato">Accetta</button>`;
       } else {
-        acceptBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-accept" onclick="acceptPianoV4DemoMeal('${esc(m.id)}')">ACCETTA</button>`;
+        acceptBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-accept" onclick="acceptPianoV4DemoMeal('${esc(m.id)}')">Accetta</button>`;
       }
       // SOSTITUISCI: attivo se libero, ghost se accepted o skipped
       if (isAccepted) {
-        substBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="Pasto già accettato">SOSTITUISCI</button>`;
+        substBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="Pasto già accettato">Sostituisci</button>`;
       } else if (isSkipped) {
-        substBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="Pasto saltato">SOSTITUISCI</button>`;
+        substBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="Pasto saltato">Sostituisci</button>`;
       } else {
-        substBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-secondary" onclick="openPianoV4SubstituteSheet('${esc(originalMeal.slot)}')">SOSTITUISCI</button>`;
+        substBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-secondary" onclick="openPianoV4SubstituteSheet('${esc(originalMeal.slot)}')">Sostituisci</button>`;
       }
       // SALTO: attivo se libero, ↺ ANNULLA se skipped, ghost se accepted (definitivo)
       if (isAccepted) {
-        skipBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="Pasto già accettato">SALTO</button>`;
+        skipBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-ghost" disabled title="Pasto già accettato">Salto</button>`;
       } else if (isSkipped) {
-        skipBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-skip-active" onclick="togglePianoV4SkipMeal('${esc(originalMeal.slot)}')">↺ ANNULLA</button>`;
+        skipBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-skip-active" onclick="togglePianoV4SkipMeal('${esc(originalMeal.slot)}')">↺ Annulla</button>`;
       } else {
-        skipBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-skip" onclick="togglePianoV4SkipMeal('${esc(originalMeal.slot)}')">SALTO</button>`;
+        skipBtn = `<button class="pianov4-meal-btn pianov4-meal-btn-skip" onclick="togglePianoV4SkipMeal('${esc(originalMeal.slot)}')">Salto</button>`;
       }
     }
 
     return `<div class="${cardCls}" data-meal-id="${esc(m.id)}">
       ${topBadge}
       <div class="pianov4-meal-header">
-        <div class="pianov4-meal-slot">${esc(originalMeal.slot.toUpperCase())} · ${esc(originalMeal.time)}</div>
+        <div class="pianov4-meal-slot">${esc(originalMeal.slot.charAt(0).toUpperCase() + originalMeal.slot.slice(1))} · ${esc(originalMeal.time)}</div>
         <div class="pianov4-meal-name">${esc(m.name)}</div>
       </div>
       <div class="pianov4-meal-macros">
-        <span class="pianov4-meal-kcal">${m.kcal} KCAL</span>
+        <span class="pianov4-meal-kcal">${m.kcal} kcal</span>
         <span class="pianov4-meal-macro-sep">·</span>
         <span>${m.carbs}g C</span>
         <span class="pianov4-meal-macro-sep">·</span>
@@ -5722,10 +5722,10 @@ function renderPianoV4MealsList(originalMeals, isRealPlan) {
         <span class="pianov4-meal-macro-sep">·</span>
         <span>${m.fat}g G</span>
       </div>
-      <div class="pianov4-meal-ingredients-label">INGREDIENTI</div>
+      <div class="pianov4-meal-ingredients-label">Ingredienti</div>
       <ul class="pianov4-meal-ingredients">${ingredientsHTML}</ul>
       <div class="pianov4-meal-reasoning">
-        <div class="pianov4-meal-reasoning-label">PERCHÉ TI PROPONGO QUESTO</div>
+        <div class="pianov4-meal-reasoning-label">Perché ti propongo questo</div>
         <div class="pianov4-meal-reasoning-text">${esc(m.reasoning)}</div>
       </div>
       <div class="pianov4-meal-actions">
@@ -5762,7 +5762,7 @@ function renderPianoV4DayOverlay() {
       <div class="pianov4-day-header">
         <div class="pianov4-day-accent-bar"></div>
         <button class="pianov4-day-close" onclick="closePianoV4DayOverlay()" aria-label="Chiudi">×</button>
-        <div class="pianov4-day-eyebrow">DETTAGLIO GIORNO</div>
+        <div class="pianov4-day-eyebrow">Dettaglio giorno</div>
         <div class="pianov4-day-title">${esc(titleStr)}</div>
       </div>
       ${renderPianoV4DemoBanner(isRealPlan)}
@@ -6733,7 +6733,7 @@ function liveDoseUpdate(id, newDose) {
   // aggiorna pills
   const pillsEl = document.getElementById('supp-pills-'+id);
   if (pillsEl) {
-    const cs="font-size:9px;font-family:'JetBrains Mono',monospace;font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
+    const cs="font-size:9px;font-family:var(--font-mono);font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
     pillsEl.innerHTML = [
       `<span style="${cs}background:#e8e8e8;color:#333;">${s.kcal||0}kcal</span>`,
       `<span style="${cs}background:#d4edda;color:#1a6b35;">${s.protein||0}g P</span>`,
@@ -6765,7 +6765,7 @@ function extraSuppCardHTML(supp, catItem, logName, logTime, logDose) {
   const allSlots = [...new Set(ST.supps.filter(x=>x.active).map(x=>x.slot))].sort();
   const slotIdx = allSlots.indexOf(slot);
   const slotColor = SLOT_COLOR_MAP[slot] || SLOT_PAL[slotIdx >= 0 ? slotIdx % SLOT_PAL.length : 0];
-  const cs = "font-size:9px;font-family:'JetBrains Mono',monospace;font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
+  const cs = "font-size:9px;font-family:var(--font-mono);font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
   const chips = [
     `<span style="${cs}background:#e8e8e8;color:#333;">${kcal}kcal</span>`,
     `<span style="${cs}background:#fde8d0;color:#a0490a;">${carbs}g C</span>`,
@@ -6774,11 +6774,11 @@ function extraSuppCardHTML(supp, catItem, logName, logTime, logDose) {
   ].join('');
   return `<div style="background:#edf7f1;border:1px solid #b6dfc8;border-radius:8px;border-left:3px solid ${slotColor};padding:8px 10px;margin-bottom:4px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
     <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;">
-      <span style="width:16px;height:16px;border-radius:50%;flex-shrink:0;background:#1e7a4a;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700;line-height:1;">✓</span>
+      <span style="width:16px;height:16px;border-radius:50%;flex-shrink:0;background:#1e7a4a;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:var(--bianco);font-weight:700;line-height:1;">✓</span>
       <span style="font-weight:600;font-size:0.88rem;color:var(--t1);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(logName)}</span>
     </div>
     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-      <input type="number" value="${logDose}" step="0.5" min="0.5" style="width:46px;font-size:11px;font-family:'JetBrains Mono',monospace;border:1px solid var(--b2);border-radius:4px;padding:2px 4px;background:var(--s1);color:var(--t1);text-align:center;" oninput="updateExtraLogDose('${safeKey}',+this.value)" onclick="event.stopPropagation()"/>
+      <input type="number" value="${logDose}" step="0.5" min="0.5" style="width:46px;font-size:11px;font-family:var(--font-mono);border:1px solid var(--b2);border-radius:4px;padding:2px 4px;background:var(--s1);color:var(--t1);text-align:center;" oninput="updateExtraLogDose('${safeKey}',+this.value)" onclick="event.stopPropagation()"/>
       <span id="extra-pills-${safeKey}" style="display:flex;gap:3px;flex-wrap:wrap;align-items:center;">${chips}</span>
     </div>
   </div>`;
@@ -6798,7 +6798,7 @@ function updateExtraLogDose(safeKey, newDose) {
   const prot  = Math.round((supp?.protein || catItem?.proteine || 0) * mult);
   const carbs = Math.round((supp?.carbs   || catItem?.carbo    || 0) * mult);
   const fat   = Math.round((supp?.fat     || catItem?.grassi   || 0) * mult);
-  const cs = "font-size:9px;font-family:'JetBrains Mono',monospace;font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
+  const cs = "font-size:9px;font-family:var(--font-mono);font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
   const el = document.getElementById('extra-pills-' + safeKey);
   if (el) el.innerHTML = [
     `<span style="${cs}background:#e8e8e8;color:#333;">${kcal}kcal</span>`,
@@ -6813,7 +6813,7 @@ function oggiSuppCardHTML(s, taken) {
   const allSlots = [...new Set(ST.supps.filter(x=>x.active).map(x=>x.slot))].sort();
   const slotIdx = allSlots.indexOf(s.slot);
   const slotColor = SLOT_COLOR_MAP[s.slot] || SLOT_PAL[slotIdx >= 0 ? slotIdx % SLOT_PAL.length : 0];
-  const cs = "font-size:9px;font-family:'JetBrains Mono',monospace;font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
+  const cs = "font-size:9px;font-family:var(--font-mono);font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
   // Fix 2: order kcal → C → P → G
   const chips = [
     `<span style="${cs}background:#e8e8e8;color:#333;">${s.kcal||0}kcal</span>`,
@@ -6836,10 +6836,10 @@ function oggiSuppCardHTML(s, taken) {
   // card: verde tenue quando assunto — distinto ma non aggressivo
   const cardStyle = on
     ? 'background:#edf7f1;border-color:#b6dfc8;box-shadow:0 1px 3px rgba(0,0,0,0.06);'
-    : 'background:#ffffff;box-shadow:0 1px 3px rgba(0,0,0,0.08);';
+    : 'background:var(--s1);box-shadow:0 1px 3px rgba(0,0,0,0.08);';
   // unico indicatore taken: cerchio a sinistra del nome
   const takenDot = on
-    ? `<span style="width:16px;height:16px;border-radius:50%;flex-shrink:0;background:#1e7a4a;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700;cursor:pointer;line-height:1;" onclick="toggleSuppTaken('${s.local_id}','${esc(s.name)}')">✓</span>`
+    ? `<span style="width:16px;height:16px;border-radius:50%;flex-shrink:0;background:#1e7a4a;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:var(--bianco);font-weight:700;cursor:pointer;line-height:1;" onclick="toggleSuppTaken('${s.local_id}','${esc(s.name)}')">✓</span>`
     : `<span style="width:16px;height:16px;border-radius:50%;flex-shrink:0;border:2px solid #bbb;background:transparent;display:inline-block;cursor:pointer;" onclick="toggleSuppTaken('${s.local_id}','${esc(s.name)}')"></span>`;
   return `<div style="${cardStyle}border:1px solid var(--b2);border-radius:8px;border-left:3px solid ${slotColor};padding:8px 10px;margin-bottom:4px;transition:background .2s,border-color .2s;">
     <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;">
@@ -6847,10 +6847,10 @@ function oggiSuppCardHTML(s, taken) {
       <span style="font-weight:600;font-size:0.88rem;color:var(--t1);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</span>
       ${sospesoBadge}
       ${stockBadge}
-      <select style="font-size:10px;font-family:'JetBrains Mono',monospace;background:var(--b2);border:1px solid var(--b3);border-radius:4px;padding:1px 3px;color:var(--t2);max-width:58px;" onchange="setSuppSlotOggi('${s.local_id}',this.value)" onclick="event.stopPropagation()">${slotOpts}</select>
+      <select style="font-size:10px;font-family:var(--font-mono);background:var(--b2);border:1px solid var(--b3);border-radius:4px;padding:1px 3px;color:var(--t2);max-width:58px;" onchange="setSuppSlotOggi('${s.local_id}',this.value)" onclick="event.stopPropagation()">${slotOpts}</select>
     </div>
     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-      <input type="number" value="${doseVal}" step="0.5" min="0.5" style="width:46px;font-size:11px;font-family:'JetBrains Mono',monospace;border:1px solid var(--b2);border-radius:4px;padding:2px 4px;background:var(--s1);color:var(--t1);text-align:center;" oninput="liveDoseUpdateOggi('${s.local_id}',+this.value)" onchange="saveOggiSuppDose('${s.local_id}',+this.value)" onclick="event.stopPropagation()"/>
+      <input type="number" value="${doseVal}" step="0.5" min="0.5" style="width:46px;font-size:11px;font-family:var(--font-mono);border:1px solid var(--b2);border-radius:4px;padding:2px 4px;background:var(--s1);color:var(--t1);text-align:center;" oninput="liveDoseUpdateOggi('${s.local_id}',+this.value)" onchange="saveOggiSuppDose('${s.local_id}',+this.value)" onclick="event.stopPropagation()"/>
       <span id="oggi-pills-${s.local_id}" style="display:flex;gap:3px;flex-wrap:wrap;align-items:center;">${chips}</span>
     </div>
   </div>`;
@@ -6863,7 +6863,7 @@ function liveDoseUpdateOggi(id, val) {
   if (el) {
     const s = ST.supps.find(s=>s.local_id===id);
     if (!s) return;
-    const cs = "font-size:9px;font-family:'JetBrains Mono',monospace;font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
+    const cs = "font-size:9px;font-family:var(--font-mono);font-weight:600;border-radius:4px;padding:2px 5px;white-space:nowrap;";
     el.innerHTML = [
       `<span style="${cs}background:#e8e8e8;color:#333;">${s.kcal||0}kcal</span>`,
       `<span style="${cs}background:#fde8d0;color:#a0490a;">${s.carbs||0}g C</span>`,
@@ -6936,7 +6936,7 @@ function renderCatalogShell() {
     <div class="catalog-v3-header">
       <button class="catalog-v3-back" onclick="closeCatalogModal()">‹ Indietro</button>
       <div class="catalog-v3-title">Catalogo Nutrilite</div>
-      <div id="catalog-counter" class="catalog-v3-counter">0 SELEZIONATI</div>
+      <div id="catalog-counter" class="catalog-v3-counter">0 selezionati</div>
     </div>
     <div class="catalog-v3-search-wrap">
       <span class="catalog-v3-search-icon">🔍</span>
@@ -6996,9 +6996,9 @@ function renderCatalogList() {
   const counterEl = document.getElementById('catalog-counter');
   if(counterEl) {
     counterEl.className = selectedCount > 0 ? 'catalog-v3-counter active' : 'catalog-v3-counter';
-    counterEl.textContent = selectedCount === 0 ? '0 SELEZIONATI'
-                          : selectedCount === 1 ? '1 SELEZIONATO'
-                          : `${selectedCount} SELEZIONATI`;
+    counterEl.textContent = selectedCount === 0 ? '0 selezionati'
+                          : selectedCount === 1 ? '1 selezionato'
+                          : `${selectedCount} selezionati`;
   }
 
   // ── Pills ──
@@ -7018,18 +7018,18 @@ function renderCatalogList() {
   // ── Eyebrow ──
   const eyebrowEl = document.getElementById('catalog-eyebrow');
   if(eyebrowEl) {
-    const resultsLbl = items.length === 1 ? '1 RISULTATO' : `${items.length} RISULTATI`;
+    const resultsLbl = items.length === 1 ? '1 risultato' : `${items.length} risultati`;
     const hasQuery = query.length > 0;
     const hasFilters = (categoryFilter !== 'TUTTI') || hasQuery;
     let eyebrowLeft;
     if(categoryFilter !== 'TUTTI' && hasQuery) {
       eyebrowLeft = `${esc(categoryFilter)} · "${esc(query)}"`;
     } else if(categoryFilter !== 'TUTTI') {
-      eyebrowLeft = `${esc(categoryFilter)} · ORDINATO PER NOME`;
+      eyebrowLeft = `${esc(categoryFilter)} · in ordine di nome`;
     } else if(hasQuery) {
-      eyebrowLeft = `"${esc(query)}" · ORDINATO PER NOME`;
+      eyebrowLeft = `"${esc(query)}" · in ordine di nome`;
     } else {
-      eyebrowLeft = 'TUTTI · ORDINATO PER NOME';
+      eyebrowLeft = 'In ordine di nome';
     }
     const azzeraLink = hasFilters ? `<button class="catalog-v3-eyebrow-link" onclick="resetCatalogFilters()">Azzera ›</button>` : '';
     eyebrowEl.innerHTML = `<span class="catalog-v3-eyebrow-left">${eyebrowLeft}</span>
@@ -7091,7 +7091,7 @@ function _renderCatalogCardV3(item, selAdd, alreadyInPackage) {
   // Riga 2: categoria · porzione (dose_die + dose_unit)
   const cat = item.categoria || '';
   const dose = (item.dose_die != null && item.dose_die !== '') ? `${item.dose_die} ${item.dose_unit || 'cps'}` : '';
-  const metaLine = [cat.toUpperCase(), dose.toUpperCase()].filter(Boolean).join(' · ');
+  const metaLine = [cat, dose].filter(Boolean).join(' · ');
 
   // Riga 3: macro — kcal sempre, C/P/G tutte o nessuna (decisione Blocco 1)
   const kcal = parseFloat(item.kcal) || 0;
@@ -7099,7 +7099,7 @@ function _renderCatalogCardV3(item, selAdd, alreadyInPackage) {
   const p = parseFloat(item.proteine) || 0;
   const g = parseFloat(item.grassi) || 0;
   const showMacros = (c + p + g) > 0;
-  let macroHTML = `<span class="catalog-v3-macro-kcal">${Math.round(kcal)} KCAL</span>`;
+  let macroHTML = `<span class="catalog-v3-macro-kcal">${Math.round(kcal)} kcal</span>`;
   if(showMacros) {
     macroHTML += `<span class="catalog-v3-macro-sep">·</span>
       <span class="catalog-v3-macro-c">${c}g C</span>
@@ -7501,22 +7501,22 @@ function renderPackageEditor() {
     <div class="pkg-editor-body">`;
 
   // ── META CARD: orario / emoji / nome ──
-  body += `<div class="int-v3-section-eb" style="margin-top:4px;">INFORMAZIONI PACCHETTO</div>
+  body += `<div class="int-v3-section-eb" style="margin-top:4px;">Informazioni pacchetto</div>
     <div class="pkg-editor-meta-card">
       <div class="pkg-editor-meta-row">
-        <div class="pkg-editor-meta-row-label">ORARIO</div>
+        <div class="pkg-editor-meta-row-label">Orario</div>
         <div class="pkg-editor-meta-row-value">
           <span class="pkg-editor-time-val">${esc(e.time || '--:--')}</span>
-          <span class="pkg-editor-time-name">${esc((e.name||'').toUpperCase() || (isCreate?'NUOVO':'PACCHETTO'))}</span>
+          <span class="pkg-editor-time-name">${esc(e.name || (isCreate ? 'Nuovo' : 'Pacchetto'))}</span>
         </div>
         <button class="pkg-editor-time-edit" onclick="pkgEditorEditTime()">Modifica ›</button>
       </div>
       <div class="pkg-editor-meta-row">
-        <div class="pkg-editor-meta-row-label">EMOJI</div>
+        <div class="pkg-editor-meta-row-label">Emoji</div>
         <button class="pkg-editor-emoji-tile" onclick="pkgEditorEditEmoji()" title="Cambia emoji">${esc(e.emoji || '📦')}</button>
       </div>
       <div class="pkg-editor-meta-row">
-        <div class="pkg-editor-meta-row-label">NOME</div>
+        <div class="pkg-editor-meta-row-label">Nome</div>
         <input class="pkg-editor-name-inp" id="pkg-editor-name-inp"
                value="${esc(e.name)}" placeholder="Es. Mattina"
                oninput="pkgEditorChangeName(this.value)"
@@ -7528,7 +7528,7 @@ function renderPackageEditor() {
   if(itemsCount === 0) {
     body += `<div class="pkg-editor-empty">
       <div class="pkg-editor-empty-emoji">📦</div>
-      <div class="pkg-editor-empty-title">PACCHETTO VUOTO</div>
+      <div class="pkg-editor-empty-title">Pacchetto vuoto</div>
       <div class="pkg-editor-empty-text">Aggiungi prodotti dal catalogo Nutrilite per iniziare.</div>
       <button class="int-v3-cta primary" onclick="pkgEditorAddProduct()">
         <span class="int-v3-cta-label">+ Aggiungi prodotto</span>
@@ -7540,7 +7540,7 @@ function renderPackageEditor() {
       <h2 class="int-v3-section-title">Prodotti nel pacchetto</h2>
       <div class="int-v3-section-count">${itemsCountLabel}</div>
     </div>
-    <div class="pkg-editor-items-eb">TRASCINA PER RIORDINARE</div>`;
+    <div class="pkg-editor-items-eb">Trascina per riordinare</div>`;
     body += e.items.map(it => _renderPkgItemCard(it, e.expandedItem === it.supplement_id)).join('');
     body += `<button class="int-v3-cta secondary" onclick="pkgEditorAddProduct()" style="margin-top:14px;">
       <span class="int-v3-cta-label">+ Aggiungi prodotto</span>
@@ -7577,7 +7577,7 @@ function renderPackageEditor() {
         </p>
         <div style="display:flex;gap:10px;">
           <button class="btn btn-ghost" style="flex:1;" onclick="pkgEditorCancelDelete()">Annulla</button>
-          <button class="btn" style="flex:1;background:#C44434;color:#fff;border:none;" onclick="pkgEditorDoDelete()">Elimina</button>
+          <button class="btn" style="flex:1;background:#C44434;color:var(--bianco);border:none;" onclick="pkgEditorDoDelete()">Elimina</button>
         </div>
       </div>
     </div>`;
@@ -7614,7 +7614,7 @@ function _renderPkgItemCard(it, expanded) {
   let stockBadge = '';
   if(daysLeft !== null) {
     if(daysLeft === 0) {
-      stockBadge = `<span class="pkg-item-stock-badge out">ESAURITO</span>`;
+      stockBadge = `<span class="pkg-item-stock-badge out">Esaurito</span>`;
     } else if(daysLeft <= 7) {
       stockBadge = `<span class="pkg-item-stock-badge low">⚠ ${daysLeft}gg</span>`;
     } else if(daysLeft <= 20) {
@@ -7640,7 +7640,7 @@ function _renderPkgItemCard(it, expanded) {
       ${showMacros?`<span class="pkg-item-chip c">${carb}g C</span><span class="pkg-item-chip p">${prot}g P</span><span class="pkg-item-chip g">${fat}g G</span>`:''}
     </div>`:''}
     <div class="pkg-item-field">
-      <div class="pkg-item-field-label">DOSE</div>
+      <div class="pkg-item-field-label">Dose</div>
       <div class="pkg-item-stepper">
         <button onclick="pkgItemAdjust('${sid}','dose',-0.5)">−</button>
         <input type="number" step="0.5" min="0.5" value="${dose}" oninput="pkgItemSet('${sid}','dose',+this.value)"/>
@@ -7651,7 +7651,7 @@ function _renderPkgItemCard(it, expanded) {
       </select>
     </div>
     <div class="pkg-item-field">
-      <div class="pkg-item-field-label">MOLT.</div>
+      <div class="pkg-item-field-label">Molt.</div>
       <div class="pkg-item-stepper">
         <button onclick="pkgItemAdjust('${sid}','mult',-0.25)">−</button>
         <input type="number" step="0.25" min="0.25" max="4" value="${mult}" oninput="pkgItemSet('${sid}','mult',+this.value)"/>
@@ -7660,16 +7660,16 @@ function _renderPkgItemCard(it, expanded) {
       <span class="pkg-item-mult-helper">0.5 = mezza dose · 2 = doppia</span>
     </div>
     <div class="pkg-item-field">
-      <div class="pkg-item-field-label">SCORTA</div>
+      <div class="pkg-item-field-label">Scorta</div>
       <div class="pkg-item-stepper">
         <button onclick="pkgItemAdjust('${sid}','doses',-1)">−</button>
         <input type="number" step="1" min="0" value="${doses}" oninput="pkgItemSet('${sid}','doses',+this.value)"/>
         <button onclick="pkgItemAdjust('${sid}','doses',1)">+</button>
       </div>
-      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);">${esc(unit)}</span>
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--t3);">${esc(unit)}</span>
       ${stockBadge?stockBadge:''}
     </div>
-    ${daysLeft!==null?`<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:.06em;padding:4px 0 6px;">= ${daysLeft} giorni rimasti${dosePerDay?` (${dosePerDay} ${esc(unit)}/die)`:''}</div>`:''}
+    ${daysLeft!==null?`<div style="font-family:var(--font-mono);font-size:10px;color:var(--t3);letter-spacing:.06em;padding:4px 0 6px;">= ${daysLeft} giorni rimasti${dosePerDay?` (${dosePerDay} ${esc(unit)}/die)`:''}</div>`:''}
     <div class="pkg-item-cost">€ ${daily.toFixed(2)}/oggi · ${monthly.toFixed(2)}/mese</div>
     ${inPkgMode ? `<button class="pkg-item-suspend${sospeso?' riprendi':''}" onclick="toggleSuppActive('${sid}')">${sospeso?'▶ Riprendi':'⏸ Sospendi'}</button>` : ''}
     ${inPkgMode ? `<button class="pkg-item-remove" onclick="pkgEditorRemoveItem('${sid}')">× Rimuovi dal pacchetto</button>` : ''}
@@ -7706,17 +7706,17 @@ function _renderExtraEditor() {
       <button class="pkg-editor-save" onclick="closePackageEditor()">Chiudi</button>
     </div>
     <div class="pkg-editor-body">
-      <div class="int-v3-section-eb" style="margin-top:4px;">INFORMAZIONI EXTRA</div>
+      <div class="int-v3-section-eb" style="margin-top:4px;">Informazioni extra</div>
       <div class="pkg-editor-meta-card">
         <div class="pkg-editor-meta-row">
-          <div class="pkg-editor-meta-row-label">ORARIO</div>
+          <div class="pkg-editor-meta-row-label">Orario</div>
           <div class="pkg-editor-meta-row-value">
             <span class="pkg-editor-time-val">${esc(s.slot || '--:--')}</span>
           </div>
           <button class="pkg-editor-time-edit" onclick="pkgEditorEditExtraTime('${esc(s.local_id)}')">Modifica ›</button>
         </div>
         <div class="pkg-editor-meta-row">
-          <div class="pkg-editor-meta-row-label">NOME</div>
+          <div class="pkg-editor-meta-row-label">Nome</div>
           <div style="flex:1;font-family:'Syne',sans-serif;font-size:16px;color:var(--t1);">${esc(s.name)}</div>
         </div>
       </div>
@@ -7750,7 +7750,7 @@ function _renderExtraEditor() {
         </p>
         <div style="display:flex;gap:10px;">
           <button class="btn btn-ghost" style="flex:1;" onclick="pkgEditorCancelDelete()">Annulla</button>
-          <button class="btn" style="flex:1;background:#C44434;color:#fff;border:none;" onclick="pkgEditorDoDeleteExtra('${esc(s.local_id)}')">Elimina</button>
+          <button class="btn" style="flex:1;background:#C44434;color:var(--bianco);border:none;" onclick="pkgEditorDoDeleteExtra('${esc(s.local_id)}')">Elimina</button>
         </div>
       </div>
     </div>`;
@@ -8103,7 +8103,7 @@ function renderConfirmExtraScreen() {
   const activeItems = e.items;
   const n = activeItems.length;
   const canSubmit = n > 0 && activeItems.every(it => it.dose > 0 && /^\d{1,2}:\d{2}$/.test(it.slot));
-  const countLabel = n === 1 ? '1 PRODOTTO SELEZIONATO' : `${n} PRODOTTI SELEZIONATI`;
+  const countLabel = n === 1 ? '1 prodotto selezionato' : `${n} prodotti selezionati`;
   const ctaLabel = n === 0 ? 'Nessun prodotto'
                   : n === 1 ? `Registra <span class="cextra-cta-count">1</span> extra`
                   : `Registra <span class="cextra-cta-count">${n}</span> extra`;
@@ -8115,7 +8115,7 @@ function renderConfirmExtraScreen() {
       <button class="cextra-submit" onclick="confirmExtraScreenSubmit()" ${canSubmit?'':'disabled'}>Registra</button>
     </div>
     <div class="cextra-body">
-      <div class="cextra-eyebrow-mint">EVENTO MORDI-E-FUGGI · NESSUNA CONFIG. SALVATA</div>
+      <div class="cextra-eyebrow-mint">Evento mordi-e-fuggi · nessuna config. salvata</div>
       <h2 class="cextra-intro-title">Conferma dose &amp; orario</h2>
       <p class="cextra-intro-sub">${n === 0 ? 'Hai rimosso tutti i prodotti dalla selezione.' : `Stai registrando ${n === 1 ? '1 prodotto' : `${n} prodotti`} fuori dai pacchetti. Conferma per salvarli nel diario di oggi.`}</p>
       ${n > 0 ? `<div class="cextra-count">${countLabel}</div>` : ''}`;
@@ -8153,7 +8153,7 @@ function _renderCextraCard(it, idx) {
   const cls = idx < 3 ? 'cextra-card entering' : 'cextra-card';
   const code = esc(it.codice);
   const portion = `${it.defaultDose} ${esc(it.dose_unit || 'cps')}`;
-  const subRow = `${esc((it.categoria || '').toUpperCase())} · ${portion.toUpperCase()}`;
+  const subRow = `${esc(it.categoria || '')} · ${portion}`;
   return `<div class="${cls}"${stagger}>
     <div class="cextra-card-head">
       <div class="cextra-thumb" style="background:${tint.bg};">${tint.emoji}</div>
@@ -8163,7 +8163,7 @@ function _renderCextraCard(it, idx) {
       </div>
     </div>
     <div class="cextra-field">
-      <div class="cextra-field-label">DOSE</div>
+      <div class="cextra-field-label">Dose</div>
       <div class="cextra-stepper">
         <button onclick="confirmExtraScreenAdjust('${code}','dose',-0.5)">−</button>
         <input type="number" step="0.5" min="0.5" value="${it.dose}" oninput="confirmExtraScreenSet('dose','${code}',+this.value)"/>
@@ -8174,7 +8174,7 @@ function _renderCextraCard(it, idx) {
       </select>
     </div>
     <div class="cextra-field">
-      <div class="cextra-field-label">ORARIO</div>
+      <div class="cextra-field-label">Orario</div>
       <span class="cextra-time-val">${esc(it.slot || '--:--')}</span>
       <button class="cextra-time-edit" onclick="confirmExtraScreenEditTime('${code}')">Modifica ›</button>
     </div>

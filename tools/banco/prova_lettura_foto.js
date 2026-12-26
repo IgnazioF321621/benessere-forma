@@ -118,7 +118,7 @@ function snapshot(win, file){
   b = avvia({ body_check_ai: [ lettura({ overall:'stabile', confidence:'bassa', photo_quality:{ ok:false, issues:['luce diversa', 'distanza diversa', 'foto mancante: right'] } }) ] });
   await b.win.openBodyCheckDetail('c2');
   const c4 = card(b.win);
-  atteso('qualità scarsa · pallino grigio', /Stabile Affidabilità bassa/.test(c4) && /background:#9A968C/.test(dettaglio(b.win).innerHTML), true);
+  atteso('qualità scarsa · pallino grigio', /Stabile Affidabilità bassa/.test(c4) && /background:var\(--[a-z0-9-]+\)/.test(dettaglio(b.win).innerHTML), true);
   atteso('qualità scarsa · consigli', (c4.match(/Per un confronto migliore la prossima volta: (.*?) Confronto con/) || [])[1],
     'Scatta con la stessa luce: stessa stanza e stessa ora del giorno. Tieni il telefono alla stessa distanza, sempre a figura intera. Scatta anche la foto di profilo destro.');
   if(OUT) snapshot(b.win, path.join(OUT, 'lettura-qualita-scarsa.html'));

@@ -288,18 +288,18 @@ function bandPickerHTML(mb, verso){
   const btn = (c, full, testo) => {
     const active = ST.trainLogBandColor === c;
     return `<button type="button" onclick="ST.trainLogBandColor='${c}';renderTraining();"
-      style="${full ? 'width:100%;' : 'flex:1;'}padding:10px 6px;background:${active?'var(--acc)':'#fff'};color:${active?'#fff':'var(--t1)'};border:1.5px solid ${active?'var(--acc)':'var(--s2)'};border-radius:8px;font-size:12px;font-weight:${active?700:500};font-family:var(--font-sans);cursor:pointer;">${testo || c}</button>`;
+      style="${full ? 'width:100%;' : 'flex:1;'}padding:10px 6px;background:${active?'var(--acc)':'var(--s1)'};color:${active?'var(--bianco)':'var(--t1)'};border:1.5px solid ${active?'var(--acc)':'var(--s2)'};border-radius:8px;font-size:12px;font-weight:${active?700:500};font-family:var(--font-sans);cursor:pointer;">${testo || c}</button>`;
   };
   // L'elastico come resistenza (Training 390): i quattro colori dal più leggero al più duro, senza «Corpo libero»
   if(verso === 'resistenza') return `<div class="band-picker-resistenza" style="margin-bottom:${mb}px;">
-    <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:block;margin-bottom:6px;">ELASTICO</label>
+    <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:block;margin-bottom:6px;">Elastico</label>
     <div style="display:flex;gap:6px;">
       ${BAND_RESIST.map(c => btn(c, false, _ELASTICO_M[c].charAt(0).toUpperCase() + _ELASTICO_M[c].slice(1))).join('')}
     </div>
     <div style="font-size:10px;color:var(--t3);font-family:var(--font-mono);text-align:center;margin-top:6px;">Giallo = il più leggero · Viola = il più duro</div>
   </div>`;
   return `<div style="margin-bottom:${mb}px;">
-    <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:block;margin-bottom:6px;">ASSISTENZA</label>
+    <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);display:block;margin-bottom:6px;">Assistenza</label>
     ${btn(BAND_FREE, true)}
     <div style="display:flex;gap:6px;margin-top:6px;">
       ${BAND_COLORS.filter(c => c !== BAND_FREE).map(c => btn(c, false)).join('')}

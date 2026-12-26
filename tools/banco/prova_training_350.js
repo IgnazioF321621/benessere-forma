@@ -125,7 +125,7 @@ async function nuovo(o){
     const senzaId = (pp) => (pp.pause || []).map(({ id, ...r }) => r);
     atteso('foglio · scrive il periodo nell\'elenco del profilo, una riga per id', senzaId(a.scritture().pop()), [{ inizio:'2026-10-20', fine:'2026-10-30', motivo:'viaggio', moduli:['allenamento', 'cibo', 'pesate'] }]);
     atteso('foglio · il profilo in memoria è aggiornato e il foglio chiuso', [a.ST.profile.pause[0].inizio, a.ST.profile.pause[0].fine, !!a.ST.pausaModal], ['2026-10-20', '2026-10-30', false]);
-    atteso('striscia · pausa dichiarata per dopo, con «Togli»', [/PAUSA · VIAGGIO/.test(a.pagina()), /Pausa dal 20 ottobre al 30 ottobre/.test(a.pagina()), /Togli/.test(a.pagina())], [true, true, true]);
+    atteso('striscia · pausa dichiarata per dopo, con «Togli»', [/PAUSA · VIAGGIO/i.test(a.pagina()), /Pausa dal 20 ottobre al 30 ottobre/.test(a.pagina()), /Togli/.test(a.pagina())], [true, true, true]);
     atteso('app · una pausa futura non cambia la seduta proposta', a.win.sedutaProposta(), 'lowerB');
     await a.win.terminaPausa();
     atteso('striscia · «Togli» su una pausa futura la cancella', [a.scritture().pop(), !!a.doc.getElementById('pausa-bar')], [{ pause: [] }, false]);
@@ -143,7 +143,7 @@ async function nuovo(o){
   // 2 · in pausa: striscia, niente «da recuperare», «Rientro anticipato» chiude a ieri
   {
     const a = await nuovo({ pausa_inizio:'2026-10-10', pausa_fine:'2026-10-20', pausa_motivo:'vacanza' });
-    atteso('in pausa · la striscia dice fino a quando, con «Rientro anticipato»', [/In pausa fino al 20 ottobre/.test(a.pagina()), /Rientro anticipato/.test(a.pagina()), /PAUSA · VACANZA/.test(a.pagina())], [true, true, true]);
+    atteso('in pausa · la striscia dice fino a quando, con «Rientro anticipato»', [/In pausa fino al 20 ottobre/.test(a.pagina()), /Rientro anticipato/.test(a.pagina()), /PAUSA · VACANZA/i.test(a.pagina())], [true, true, true]);
     atteso('in pausa · nessuna seduta «da recuperare»', /DA RECUPERARE|da recuperare|debit/i.test(a.pagina()), false);
     await a.win.terminaPausa();
     atteso('in pausa · «Rientro anticipato»: la pausa finisce ieri, oggi conta (nell\'elenco, Training 360)', [a.scritture().pop(), a.win.getPausa().finita], [{ pause: [{ id:'pausa', inizio:'2026-10-10', fine:'2026-10-12', motivo:'vacanza', moduli:['allenamento', 'cibo', 'pesate'] }] }, true]);
@@ -160,11 +160,11 @@ async function nuovo(o){
   {
     const a = await nuovo({ inizio: add(OGGI, -50), pausa_inizio: add(OGGI, -26), pausa_fine: add(OGGI, -2), pausa_motivo:'lavoro',
       workouts: [ { id:'w0', user_id:U, session_type:'upperA', date: add(OGGI, -27), completed:true } ] });
-    atteso('rientro · 26 giorni fermo: la card dice «rientro dopo 26 giorni fermo», blocco pulito', [!!a.doc.getElementById('blocco-nuovo-card'), /RIENTRO DOPO 26 GIORNI FERMO/.test(a.pagina()), /blocco pulito/.test(a.pagina())], [true, true, true]);
+    atteso('rientro · 26 giorni fermo: la card dice «rientro dopo 26 giorni fermo», blocco pulito', [!!a.doc.getElementById('blocco-nuovo-card'), /RIENTRO DOPO 26 GIORNI FERMO/i.test(a.pagina()), /blocco pulito/.test(a.pagina())], [true, true, true]);
     const sr = a.win.getSoftReturn();
     atteso('rientro · la settimana leggera parte da sola (26 giorni, blocco nuovo)', [!!sr, sr && sr.stopGiorni, sr && sr.bloccoNuovo], [true, 26, true]);
     a.ST.trainSession = 'lowerA'; a.win.renderTraining();
-    atteso('rientro · la striscia dice «prima settimana leggera» e «Sei stato fermo 26 giorni»', [/PRIMA SETTIMANA LEGGERA/.test(a.pagina()), /Sei stato fermo 26 giorni/.test(a.pagina())], [true, true]);
+    atteso('rientro · la striscia dice «prima settimana leggera» e «Sei stato fermo 26 giorni»', [/PRIMA SETTIMANA LEGGERA/i.test(a.pagina()), /Sei stato fermo 26 giorni/.test(a.pagina())], [true, true]);
     const b = await nuovo({ inizio: add(OGGI, -30), pausa_inizio: add(OGGI, -16), pausa_fine: add(OGGI, -2) });
     atteso('rientro · 15 giorni di pausa: il blocco riprende, niente card', !!b.doc.getElementById('blocco-nuovo-card'), false);
     const c = await nuovo({ inizio: add(OGGI, -1), pausa_inizio: add(OGGI, -26), pausa_fine: add(OGGI, -2) });

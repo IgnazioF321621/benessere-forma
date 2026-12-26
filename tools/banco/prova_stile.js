@@ -65,11 +65,12 @@ const usati = new Set([...ora.matchAll(/var\(\s*--([\w-]+)/g)].map(m => m[1]));
 const misure = new Set(fs.readdirSync(path.join(REPO, 'app')).filter(f => f.endsWith('.js')).flatMap(f => [...fs.readFileSync(path.join(REPO, 'app', f), 'utf8').matchAll(/style="[^">]*/g)].flatMap(m => [...m[0].matchAll(/--([\w-]+):/g)].map(x => x[1]))));
 const nonDichiarati = [...usati].filter(n => !(n in N.nomi) && !misure.has(n));
 atteso('ogni nome usato è dichiarato in :root (o è una misura scritta dall\'app sull\'elemento)', nonDichiarati.length === 0, nonDichiarati.join(' '));
-// un blocco solo può ridefinire i nomi più in basso: quello che veste di verde unico le pagine già rifatte, e solo con altri nomi (mai un colore)
+// due blocchi soli possono ridefinire i nomi più in basso: quello che veste di verde unico le pagine (.hs) e, dal 26 dicembre 2026, quello di tutta l'app (html.v5); solo con altri nomi (mai un colore)
+const PONTE_APP = /html\.v5\{((?:\s*--[\w-]+\s*:\s*[^;{}]*;?)+)\s*(?:[a-z][^{}]*)?\}/;
 const PONTE = /html\.v5 \.hs,[^{}]*\{((?:\s*--[\w-]+\s*:\s*[^;{}]*;?)+)\s*(?:[a-z][^{}]*)?\}/;
-const ponte = N.fuori.match(PONTE), senzaPonte = N.fuori.replace(PONTE, '');
+const ponte = N.fuori.match(PONTE), senzaPonte = N.fuori.replace(PONTE, '').replace(PONTE_APP, '');
 const altrove = [...senzaPonte.matchAll(/(?:^|[;{\s])--([\w-]+)\s*:/g)].map(m => m[1]);
-atteso('i nomi si dichiarano solo in :root (li ridefinisce solo il blocco del verde unico)', altrove.length === 0, altrove.join(' '));
+atteso('i nomi si dichiarano solo in :root (li ridefiniscono solo i due blocchi del verde unico)', altrove.length === 0, altrove.join(' '));
 if(ponte){
   const nomiScuri = [...N.scuro.matchAll(/--([\w-]+)\s*:/g)].map(m => m[1]), nomiCasa = Object.keys(N.nomi).filter(n => n.startsWith('h-'));
   atteso(`versione scura: ridefinisce tutti e solo i ${nomiCasa.length} nomi --h-*`, JSON.stringify([...nomiScuri].sort()) === JSON.stringify([...nomiCasa].sort()), nomiCasa.filter(n => !nomiScuri.includes(n)).concat(nomiScuri.filter(n => !nomiCasa.includes(n))).join(' '));

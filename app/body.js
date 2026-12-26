@@ -38,21 +38,21 @@ function m2GoStep(stepId) {
   const sub = document.getElementById('m2-subtitle');
   const title = document.getElementById('m2-title');
   const M2_HEADERS = {
-    intro:   { label:'CHECK FISICO', title:'Il tuo check fisico',   sub:'Foto e misure restano nel tuo spazio privato: le foto escono solo se chiedi tu la lettura del coach.' },
-    resume:  { label:'CHECK FISICO', title:'Check in corso',         sub:'Hai un check fisico già avviato.' },
-    s0:      { label:'CHECK FISICO · FOTO',    title:'4 foto del corpo',  sub:'Restano nel tuo spazio privato: escono solo se chiedi tu la lettura del coach.' },
-    s1:      { label:'CHECK FISICO · FOTO 1/4', title:'Posa frontale',     sub:'Davanti, in posizione naturale.' },
-    s2:      { label:'CHECK FISICO · FOTO 2/4', title:'Posa lato destro',  sub:'Lato destro verso la fotocamera.' },
-    s3:      { label:'CHECK FISICO · FOTO 3/4', title:'Posa lato sinistro', sub:'Lato sinistro verso la fotocamera.' },
-    s4:      { label:'CHECK FISICO · FOTO 4/4', title:'Posa retro',        sub:'Spalle verso la fotocamera.' },
-    s5:      { label:'CHECK FISICO · FOTO',     title:'Foto pronte',       sub:'Rivedi e conferma per andare avanti.' },
-    s6:      { label:'CHECK FISICO · MISURE',   title:'Peso e altezza',    sub:'Servono per partire.' },
-    s7:      { label:'CHECK FISICO · MISURE',   title:'Circonferenze',     sub:'Metro morbido, aderente ma non stretto.' },
-    s8:      { label:'CHECK FISICO · MISURE',   title:'Composizione',      sub:'Se hai una bilancia bioimpedenziometrica.' },
-    s9:      { label:'CHECK FISICO · ESAMI',    title:'Esami del sangue',  sub:'Ne hai fatti nell\'ultimo mese?' },
-    s10:     { label:'CHECK FISICO · ESAMI',    title:'I tuoi valori',     sub:'Inserisci solo quelli che hai. Gli altri puoi saltarli.' },
-    s11:     { label:'CHECK FISICO · ESAMI',    title:'Va bene così',      sub:'Ti ricordo di farli prima del prossimo checkpoint.' },
-    s12:     { label:'CHECK FISICO · COMPLETATO', title:'Check completato', sub:`${COACH_NAME} sta preparando il tuo piano.` },
+    intro:   { label:'Check fisico', title:'Il tuo check fisico',   sub:'Foto e misure restano nel tuo spazio privato: le foto escono solo se chiedi tu la lettura del coach.' },
+    resume:  { label:'Check fisico', title:'Check in corso',         sub:'Hai un check fisico già avviato.' },
+    s0:      { label:'Check fisico · foto',    title:'4 foto del corpo',  sub:'Restano nel tuo spazio privato: escono solo se chiedi tu la lettura del coach.' },
+    s1:      { label:'Check fisico · foto 1/4', title:'Posa frontale',     sub:'Davanti, in posizione naturale.' },
+    s2:      { label:'Check fisico · foto 2/4', title:'Posa lato destro',  sub:'Lato destro verso la fotocamera.' },
+    s3:      { label:'Check fisico · foto 3/4', title:'Posa lato sinistro', sub:'Lato sinistro verso la fotocamera.' },
+    s4:      { label:'Check fisico · foto 4/4', title:'Posa retro',        sub:'Spalle verso la fotocamera.' },
+    s5:      { label:'Check fisico · foto',     title:'Foto pronte',       sub:'Rivedi e conferma per andare avanti.' },
+    s6:      { label:'Check fisico · misure',   title:'Peso e altezza',    sub:'Servono per partire.' },
+    s7:      { label:'Check fisico · misure',   title:'Circonferenze',     sub:'Metro morbido, aderente ma non stretto.' },
+    s8:      { label:'Check fisico · misure',   title:'Composizione',      sub:'Se hai una bilancia bioimpedenziometrica.' },
+    s9:      { label:'Check fisico · esami',    title:'Esami del sangue',  sub:'Ne hai fatti nell\'ultimo mese?' },
+    s10:     { label:'Check fisico · esami',    title:'I tuoi valori',     sub:'Inserisci solo quelli che hai. Gli altri puoi saltarli.' },
+    s11:     { label:'Check fisico · esami',    title:'Va bene così',      sub:'Ti ricordo di farli prima del prossimo checkpoint.' },
+    s12:     { label:'Check fisico · completato', title:'Check completato', sub:`${COACH_NAME} sta preparando il tuo piano.` },
   };
   const h = M2_HEADERS[stepId] || M2_HEADERS.intro;
   if(lbl) lbl.textContent = h.label;
@@ -855,7 +855,7 @@ function _ultimiLogHTML(){
           <div${rowOpen}>
             <div style="font-size:12px;color:var(--t3);font-family:var(--font-mono);display:flex;align-items:center;gap:6px;">
               ${fmtDate(l.date)}
-              ${isCheck ? `<span style="font-size:9px;font-family:var(--font-mono);color:#2A7A6F;text-transform:uppercase;letter-spacing:.5px;border:1px solid #2A7A6F;border-radius:3px;padding:1px 4px;">✓ check</span>` : ''}
+              ${isCheck ? `<span style="font-size:9px;font-family:var(--font-mono);color:var(--acc);text-transform:uppercase;letter-spacing:.5px;border:1px solid var(--acc);border-radius:3px;padding:1px 4px;">✓ check</span>` : ''}
             </div>
             <div style="font-size:12px;font-family:var(--font-mono);color:var(--t1);display:flex;gap:10px;align-items:center;">
               ${(l.weight_kg ?? l.check_weight_kg) ? `<span>${l.weight_kg ?? l.check_weight_kg} kg</span>` : ''}
@@ -999,7 +999,7 @@ function closeBodyCheckPhoto(){
 // Suggerimento, mai automatico: parte solo da un tocco, si salva in body_check_ai
 // (lo scrive il Worker), l'app la mostra e basta.
 const BCA_OVERALL = { migliorato:'Migliorato', stabile:'Stabile', peggiorato:'Peggiorato', primo_check:'Primo check' };
-const BCA_CONF = { bassa:{ lbl:'Affidabilità bassa', col:'#9A968C' }, media:{ lbl:'Affidabilità media', col:'var(--warn)' }, alta:{ lbl:'Affidabilità alta', col:'#2A7A6F' } };
+const BCA_CONF = { bassa:{ lbl:'Affidabilità bassa', col:'var(--t3)' }, media:{ lbl:'Affidabilità media', col:'var(--warn)' }, alta:{ lbl:'Affidabilità alta', col:'var(--acc)' } };
 const BCA_POSE = { front:'frontale', right:'di profilo destro', left:'di profilo sinistro', back:'da dietro' };
 const BCA_TIPS = {
   'luce diversa':          'Scatta con la stessa luce: stessa stanza e stessa ora del giorno.',
@@ -1228,7 +1228,7 @@ function fitdaysCardHTML(L){
       <button onclick="fitdaysTogli()" style="font-size:11px;color:var(--t3);background:none;border:none;padding:0;cursor:pointer;font-family:var(--font-mono);">Togli</button>
     </div>
     <div style="font-size:11px;color:var(--t3);font-family:var(--font-mono);margin-bottom:6px;">${L.letti} indicatori su ${F.CAMPI.length}. Peso, grasso, massa muscolare, grasso viscerale ed età corporea sono già nelle caselle: controlla e tocca «Salva misure».${L.note ? ' ' + esc(L.note) : ''}</div>
-    <details><summary style="font-size:11px;color:#854F0B;font-family:var(--font-mono);font-weight:700;cursor:pointer;">Tutti gli indicatori</summary><div style="margin-top:6px;">${righe}</div></details>
+    <details><summary style="font-size:11px;color:var(--ocra-2);font-family:var(--font-mono);font-weight:700;cursor:pointer;">Tutti gli indicatori</summary><div style="margin-top:6px;">${righe}</div></details>
   </div>`;
 }
 async function requestBodyCheckAI(checkId){
@@ -1272,7 +1272,7 @@ async function requestBodyCheckAI(checkId){
 function bcaCardHTML(d){
   if(d.status !== 'completed' || !ST.user || ST.user.id === 'test-user-001') return '';
   const nota = `<div class="bca-note">Lettura indicativa basata sulle foto: contano più le misure e la tendenza del peso.</div>`;
-  const head = `<div class="bca-head"><span class="bca-dot" style="background:#5E4A7A;"></span><span class="bca-title">Lettura di ${COACH_NAME}</span></div>`;
+  const head = `<div class="bca-head"><span class="bca-dot" style="background:var(--mod-body-forte);"></span><span class="bca-title">Lettura di ${COACH_NAME}</span></div>`;
   const a = d.ai;
   if(!a || !a.result){
     const busy = ST.bodyCheckAIBusy === d.checkId;
@@ -1353,7 +1353,7 @@ function renderBodyCheckDetail(){
       + ' · ' + dt.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
   }
   const incompleteBadge = d.status !== 'completed'
-    ? `<div style="display:inline-block;font-size:10px;font-family:var(--font-mono);color:#B84C2A;border:1px solid #B84C2A;border-radius:4px;padding:2px 6px;margin-top:6px;text-transform:uppercase;letter-spacing:.5px;">Check fisico incompleto</div>`
+    ? `<div style="display:inline-block;font-size:10px;font-family:var(--font-mono);color:var(--err);border:1px solid var(--err);border-radius:4px;padding:2px 6px;margin-top:6px;text-transform:uppercase;letter-spacing:.5px;">Check fisico incompleto</div>`
     : '';
 
   // Foto griglia 2×2
@@ -1610,7 +1610,7 @@ function renderBodyTrend(){
   if(timeline.length === 0){
     return `<div style="padding:60px 20px;text-align:center;">
       <div style="color:var(--t3);font-size:13px;font-family:var(--font-mono);line-height:1.8;margin-bottom:16px;">Nessun dato ancora.<br>Inizia a tracciare per vedere il tuo andamento qui.</div>
-      <button onclick="ST.bodyTab='misure';renderBody();" style="padding:10px 20px;background:#854F0B;color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Vai a Misure →</button>
+      <button onclick="ST.bodyTab='misure';renderBody();" style="padding:10px 20px;background:#854F0B;color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Vai a Misure →</button>
     </div>`;
   }
 
@@ -1746,7 +1746,7 @@ function renderBodyTrend(){
     } else if(checks.length === 1){
       sec3 = `<div class="trend-card" style="text-align:center;">
         <div style="font-size:13px;color:var(--t2);font-family:var(--font-sans);line-height:1.5;margin-bottom:12px;">Fai un nuovo check fisico per vedere come stai cambiando.</div>
-        <button onclick="m2EntryIntro();" style="padding:10px 20px;background:#2A7A6F;color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Nuovo check fisico →</button>
+        <button onclick="m2EntryIntro();" style="padding:10px 20px;background:#2A7A6F;color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Nuovo check fisico →</button>
       </div>`;
     }
     // checks.length === 0 → sec3 resta '' (card non mostrata)
@@ -1789,7 +1789,7 @@ function getBlockCheckReminder(opts){
 function _bodyCheckCtaHTML(){
   const inCorso = (ST.bodyChecks || []).some(c => c.status === 'in_progress');
   const label = inCorso ? 'Riprendi check fisico →' : 'Nuovo check fisico →';
-  const btn = (full) => `<button onclick="m2EntryIntro();" style="${full ? 'width:100%;margin-top:10px;' : ''}padding:10px 16px;background:#5E4A7A;color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;white-space:nowrap;">${label}</button>`;
+  const btn = (full) => `<button onclick="m2EntryIntro();" style="${full ? 'width:100%;margin-top:10px;' : ''}padding:10px 16px;background:#5E4A7A;color:var(--bianco);border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;white-space:nowrap;">${label}</button>`;
   const rem = getBlockCheckReminder();
   if(rem){
     const quando = rem.giorniDaUltimo === null
@@ -2198,7 +2198,7 @@ function renderBody(){
 
         ${fitdaysCardHTML(fitdaysLettura)}
         <button onclick="saveBodyLog();" ${ST.bodySaving?'disabled':''}
-          style="width:100%;padding:12px;margin-top:10px;background:#854F0B;color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:${ST.bodySaving?'default':'pointer'};${ST.bodySaving?'opacity:.6;':''}">
+          style="width:100%;padding:12px;margin-top:10px;background:#854F0B;color:var(--bianco);border:none;border-radius:var(--r);font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:${ST.bodySaving?'default':'pointer'};${ST.bodySaving?'opacity:.6;':''}">
           ${ST.bodySaving ? 'Salvataggio...' : 'Salva misure'}
         </button>
       </div>
@@ -2219,7 +2219,7 @@ function renderBody(){
             </div>
             <div style="font-size:16px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin-bottom:8px;">Nessun check fisico ancora.</div>
             <div style="font-size:13px;color:var(--t3);font-family:var(--font-sans);margin-bottom:20px;">Registra il tuo primo check periodico<br>per seguire i progressi nel tempo.</div>
-            <button onclick="m2EntryIntro();" style="width:100%;padding:14px;background:#2A7A6F;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Nuovo check fisico →</button>
+            <button onclick="m2EntryIntro();" style="width:100%;padding:14px;background:#2A7A6F;color:var(--bianco);border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:pointer;">Nuovo check fisico →</button>
           </div>
         </div>`;
     } else {
@@ -2417,7 +2417,7 @@ function renderWeighInSheet() {
       <div class="pianov4-weighin-band"></div>
       <div class="pianov4-weighin-handle"></div>
       <div class="pianov4-weighin-header">
-        <div class="pianov4-weighin-eyebrow">PESATA DI OGGI</div>
+        <div class="pianov4-weighin-eyebrow">Pesata di oggi</div>
         <div class="pianov4-weighin-title">Pesati ora</div>
         <button class="pianov4-weighin-close" onclick="closeWeighInSheet()" aria-label="Chiudi">×</button>
       </div>
@@ -2462,10 +2462,10 @@ function renderWeighInSheet() {
 
 const WEIGHT_FREQ_THRESHOLDS = ZTPromemoria.SOGLIE_PESATA;   // una fonte sola con l'avviso della pesata (Notifiche 180)
 const WEIGHT_FREQ_LABELS = {
-  daily:    { name:'Ogni giorno',   desc:'Reminder se passa 1 giorno',  short:'ogni giorno' },
-  every3:   { name:'Ogni 3 giorni', desc:'Reminder se passano 3 giorni',short:'ogni 3 giorni' },
-  weekly:   { name:'Ogni settimana',desc:'Reminder dopo 7 giorni',      short:'ogni settimana' },
-  flexible: { name:'Libero',        desc:'Reminder dopo 14 giorni',     short:'libero' },
+  daily:    { name:'Ogni giorno',   desc:'Promemoria se passa 1 giorno',  short:'ogni giorno' },
+  every3:   { name:'Ogni 3 giorni', desc:'Promemoria se passano 3 giorni',short:'ogni 3 giorni' },
+  weekly:   { name:'Ogni settimana',desc:'Promemoria dopo 7 giorni',      short:'ogni settimana' },
+  flexible: { name:'Libero',        desc:'Promemoria dopo 14 giorni',     short:'libero' },
 };
 const WEIGHT_REMINDER_DISMISS_MS = [
   48 * 3600 * 1000,        // 1° dismiss → 48h
@@ -2651,7 +2651,7 @@ function renderWeightFreqSheet() {
       <div class="weight-freq-band"></div>
       <div class="weight-freq-handle"></div>
       <div class="weight-freq-header">
-        <div class="weight-freq-eyebrow">PROMEMORIA PESATA</div>
+        <div class="weight-freq-eyebrow">Promemoria pesata</div>
         <div class="weight-freq-title">Ogni quanto pesarti?</div>
         <button class="weight-freq-close" onclick="closeWeightFreqSheet()" aria-label="Chiudi">×</button>
       </div>

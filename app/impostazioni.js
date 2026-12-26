@@ -20,7 +20,7 @@ function selectSetObiettivo(val) {
     const on = btn.dataset.val === val;
     btn.style.background   = on ? 'var(--acc)' : 'var(--s1)';
     btn.style.borderColor  = on ? 'var(--acc)' : 'var(--b2)';
-    btn.style.color        = on ? '#fff'        : 'var(--t2)';
+    btn.style.color        = on ? 'var(--bianco)'        : 'var(--t2)';
   });
 }
 

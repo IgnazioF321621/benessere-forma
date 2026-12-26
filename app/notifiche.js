@@ -168,7 +168,7 @@ function _promemoriaRigheHTML() {
     const entro = p ? 'entro le ' + p.entro : slot === 'pesata' ? 'alle ' + ZTPromemoria.ORA_PESATA : 'insieme ai pasti';
     return `<button type="button" class="prom-riga" data-slot="${slot}" role="switch" aria-checked="${on}" onclick="togglePromemoria('${slot}')" style="width:100%;display:flex;align-items:center;gap:12px;padding:10px 0;border:none;border-bottom:1px solid var(--s2);background:none;text-align:left;cursor:pointer;">
       <span style="flex:1;min-width:0;">
-        <span style="display:block;font-family:var(--font-sans);font-size:15px;font-weight:700;color:var(--t1);">${nome} <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.04em;color:${on ? 'var(--acc)' : 'var(--t3)'};">· ${entro.toUpperCase()}</span></span>
+        <span style="display:block;font-family:var(--font-sans);font-size:15px;font-weight:700;color:var(--t1);">${nome} <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.04em;color:${on ? 'var(--acc)' : 'var(--t3)'};">· ${entro}</span></span>
       </span>
       <span aria-hidden="true" style="flex-shrink:0;width:50px;height:30px;border-radius:999px;background:${on ? 'var(--acc)' : 'var(--s3)'};position:relative;transition:background .15s;">
         <span style="position:absolute;top:3px;left:${on ? '23px' : '3px'};width:24px;height:24px;border-radius:50%;background:var(--bianco);box-shadow:0 1px 3px rgba(var(--nero-rgb),.25);transition:left .15s;"></span>

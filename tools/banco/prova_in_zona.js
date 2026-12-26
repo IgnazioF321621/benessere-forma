@@ -66,7 +66,7 @@ const RIC = { kcal:2300, pCarbo:38, pProt:34, pFat:28 };
   // dettaglio del giorno: il margine scritto e' quello della regola
   win.openDayDetailScreen(OGGI); await attendi(5);
   const det = d.getElementById('daydetail-overlay');
-  atteso('dettaglio del giorno · «38 · 34 · 28 ±3» e «NELLA ZONA»', [det.querySelector('.daydetail-summary-target').textContent, /NELLA ZONA/.test(det.textContent)], ['38 · 34 · 28 ±3', true]);
+  atteso('dettaglio del giorno · «38 · 34 · 28 ±3» e «NELLA ZONA»', [det.querySelector('.daydetail-summary-target').textContent, /NELLA ZONA/i.test(det.textContent)], ['38 · 34 · 28 ±3', true]);
 
   // nel codice: nessun 40/30/30 fisso e nessuna tolleranza scritta a mano fuori dal modulo condiviso
   const src = fs.readFileSync(require('path').join(__dirname, '..', '..', 'app', 'nutrition.js'), 'utf8').replace(/\/\/.*$/gm, '');

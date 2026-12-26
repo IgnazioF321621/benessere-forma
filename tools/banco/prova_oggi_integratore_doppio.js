@@ -59,7 +59,7 @@ const t = {
   // il dettaglio del giorno in sola lettura (Analisi): stesso criterio
   win.openDayDetailScreen(OGGI); await attendi(5);
   const dettaglio = d.getElementById('daydetail-overlay');
-  atteso('dettaglio del giorno · All Plant Protein nel pacchetto, una volta; un solo EXTRA (Caffè verde)', [!!dettaglio, volte(dettaglio, 'All Plant Protein'), volte(dettaglio, 'EXTRA'), volte(dettaglio, 'Caffè verde')], [true, 1, 1, 1]);
+  atteso('dettaglio del giorno · All Plant Protein nel pacchetto, una volta; un solo EXTRA (Caffè verde)', [!!dettaglio, volte(dettaglio, 'All Plant Protein'), volte(dettaglio, 'Extra'), volte(dettaglio, 'Caffè verde')], [true, 1, 1, 1]);
   win.closeDayDetailScreen(); await attendi(250);
 
   // una copia locale vecchia, senza l'id nel log: si va per nome preferendo la riga attiva
