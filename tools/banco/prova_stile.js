@@ -56,6 +56,12 @@ const ora = fs.readFileSync(STILE, 'utf8');
 const N = dividi(ora);
 const aMano = [...N.fuori.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d[^)]*\)|hsla?\([^)]*\)/g)].map(m => m[0]);
 atteso('fuori da :root nessun colore scritto a mano', aMano.length === 0, aMano.slice(0, 8).join(' '));
+// 26 dicembre 2026: nemmeno negli style scritti dall'app. Un colore a mano non segue il verde unico: i macro del form pasto erano verdi su verde
+// (segnalazione di Ignazio). Fuori conto: commenti, i colori delle fasce degli integratori (pallini, mai testo) e Training, che ha _tsColori.
+const aManoApp = ['nutrition', 'body', 'pirsi', 'home', 'comune', 'analisi', 'impostazioni', 'conferma', 'notifiche', 'nutrition_scala', 'body_scala', 'home_scala'].flatMap(f =>
+  fs.readFileSync(path.join(REPO, 'app', f + '.js'), 'utf8').split('\n').map((l, i) => [l, `${f}.js:${i + 1}`])
+    .filter(([l]) => !/^\s*(\/\/|\*)|SLOT_COLOR_MAP=|SLOT_PAL=/.test(l) && /['":\s]#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b(?=['";\s])/.test(l.replace(/\/\/ .*$/, ''))).map(x => x[1]));
+atteso('nessun colore scritto a mano negli style di Nutrition, Body, Pirsi, Home e fogli', aManoApp.length === 0, aManoApp.slice(0, 8).join(' '));
 const caratteri = [...N.fuori.matchAll(/font-family\s*:\s*([^;}]*)/g)].map(m => m[1].trim()).filter(v => !/^(var\(--font-(sans|mono|casa)\)|inherit)$/.test(v));
 atteso('caratteri solo per nome (var(--font-sans), var(--font-mono), var(--font-casa), inherit)', caratteri.length === 0, caratteri.slice(0, 5).join(' | '));
 const scorciatoie = [...N.fuori.matchAll(/(?:^|[;{\s])font\s*:\s*([^;}]*)/g)].map(m => m[1]);

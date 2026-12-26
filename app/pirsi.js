@@ -370,11 +370,11 @@ function _cpTargetsFor(kcal, proteinFloor){
 
 const _CP_ORDINE = { weigh_in: 0, logging: 1, kcal: 10, protein: 11, keep: 12, eat_first: 19, training_volume: 20, deload: 21, check: 30, blood_test: 31 };
 const _CP_AREA = {
-  weigh_in: ['Peso', '#5E4A7A'], logging: ['Nutrizione', '#FAC775'], kcal: ['Nutrizione', '#FAC775'], protein: ['Nutrizione', '#FAC775'],
-  keep: ['Settimana', 'var(--acc)'], eat_first: ['Allenamento', '#B5D4F4'], training_volume: ['Allenamento', '#B5D4F4'], deload: ['Allenamento', '#B5D4F4'],
-  check: ['Corpo', '#5E4A7A'], blood_test: ['Esami', '#AFA9EC'],
+  weigh_in: ['Peso', 'var(--mod-body-forte)'], logging: ['Nutrizione', 'var(--mod-nutrition)'], kcal: ['Nutrizione', 'var(--mod-nutrition)'], protein: ['Nutrizione', 'var(--mod-nutrition)'],
+  keep: ['Settimana', 'var(--acc)'], eat_first: ['Allenamento', 'var(--mod-training)'], training_volume: ['Allenamento', 'var(--mod-training)'], deload: ['Allenamento', 'var(--mod-training)'],
+  check: ['Corpo', 'var(--mod-body-forte)'], blood_test: ['Esami', 'var(--mod-body)'],
 };
-const _CP_STATO = { pending: ['In attesa', '#FFF3DC', '#854F0B'], accepted: ['Accettata', '#E6F4F2', '#235F56'], rejected: ['Non ora', '#F0EDE6', '#555047'], expired: ['Scaduta', '#F0EDE6', '#9A9388'] };
+const _CP_STATO = { pending: ['In attesa', 'var(--carb-lt-2)', 'var(--ocra-2)'], accepted: ['Accettata', 'var(--acc-lt)', 'var(--acc2)'], rejected: ['Non ora', 'var(--s2)', 'var(--t2)'], expired: ['Scaduta', 'var(--s2)', 'var(--t3)'] };
 function _cpPending(){
   if(!_wpUsable() || !_cpTableOk) return [];
   return (ST.coachProposals || []).filter(p => p.status === 'pending')
