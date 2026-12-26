@@ -925,6 +925,8 @@ function _comeStaiHTML() {
     </div>`;
 }
 
+// La stessa card sta in Home e in Body › Energia
+function _csRidisegna(){ if (ST.page === 'body') renderBody(); else renderHome(); }
 async function comeStaiScegli(campo, valore) {
   if (!ST.user || !ST.user.id) return;
   const v = _dailyLogCampi({ [campo]: valore });
@@ -934,18 +936,18 @@ async function comeStaiScegli(campo, valore) {
   const prima = ST.dailyLog[oggi] ? Object.assign({}, ST.dailyLog[oggi]) : null;
   ST.dailyLog[oggi] = Object.assign({ date: oggi, sleep_hours: null, energy: null, stress: null, day_type: null, note: null }, prima || {}, v.campi);
   ST.comeStaiAperta = oggi;      // resta aperta finché non si tocca «Fatto»
-  renderHome();
+  _csRidisegna();
   const res = await scriviConCoda('salvare come stai oggi', {
     tabella: 'daily_log', tipo: 'upsert', onConflict: 'user_id,date',
     righe: [Object.assign({ user_id: ST.user.id, date: oggi }, v.campi)],
   });
   if (res && res.error) {           // rifiutato dal database: la scelta torna com'era
     if (prima) ST.dailyLog[oggi] = prima; else delete ST.dailyLog[oggi];
-    renderHome();
+    _csRidisegna();
   }
 }
-function comeStaiApri() { ST.comeStaiAperta = todayKey(); renderHome(); }
-function comeStaiChiudi() { ST.comeStaiAperta = null; renderHome(); }
+function comeStaiApri() { ST.comeStaiAperta = todayKey(); _csRidisegna(); }
+function comeStaiChiudi() { ST.comeStaiAperta = null; _csRidisegna(); }
 
 // ── «Come stai adesso?» (Home 170, 14 ottobre 2026, scelte di Ignazio) ──
 // Un foglio che compare a orari fissi (di base 11 · 15 · 19, massimo 3, si cambiano nelle Impostazioni)

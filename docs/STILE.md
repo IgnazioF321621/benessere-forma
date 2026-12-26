@@ -96,7 +96,7 @@ Scelte di Ignazio sul Passo 0 (tavola in `docs/prototipi/passo0/` sul ramo `clau
 
 ## Il verde unico (dal 25 dicembre 2026)
 
-Scelta di Ignazio: un colore solo per tutta l'app, in più sfumature, e il corallo riservato a ciò che conta adesso. Si estende una pagina alla volta; la prima è la Home (`app/home_scala.js`, classi `hs-`), la seconda Nutrition (`app/nutrition_scala.js`, classi `ns-`, dentro un contenitore `hs ns`: `hs` porta i colori), la terza Training (`app/training_scala.js`, classi `ts-`, dentro `hs ns ts`: riusa testata, schede, cerchio e sezioni di Nutrition).
+Scelta di Ignazio: un colore solo per tutta l'app, in più sfumature, e il corallo riservato a ciò che conta adesso. Si estende una pagina alla volta; la prima è la Home (`app/home_scala.js`, classi `hs-`), la seconda Nutrition (`app/nutrition_scala.js`, classi `ns-`, dentro un contenitore `hs ns`: `hs` porta i colori), la terza Training (`app/training_scala.js`, classi `ts-`, dentro `hs ns ts`: riusa testata, schede, cerchio e sezioni di Nutrition), la quarta Body (`app/body_scala.js`, classi `bs-`, dentro `hs ns bs`).
 
 Nei fogli di Training scritti prima della veste i colori sono nell'HTML: `_tsColori` li cambia nei nomi `--h-*` al momento di scrivere la pagina. Un colore nuovo si scrive già col suo nome.
 

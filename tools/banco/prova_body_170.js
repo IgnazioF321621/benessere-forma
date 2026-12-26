@@ -165,7 +165,7 @@ function csvGrande(n){
   {
     const L = E.leggiCSV(csvGrande(38));
     const righe = L.prelievi.map((p, i) => ({ id: 'c' + i, user_id: U, test_date: p.test_date, donazione: true, fonte: 'csv', esami: p.esami, ...E.inColonne(p.esami) }));
-    const b = await pronta(fixture(righe), { locale: { zt_v5: '1' } });   // la veste accesa, com'è sul telefono di Ignazio
+    const b = await pronta(fixture(righe), { locale: { zt_v5: '0' } });   // la scheda di prima; quella a veste accesa la prova prova_body_scala.js
     const d = b.d;
     const conta = (s) => d.querySelectorAll('#page-body ' + s).length;
     atteso('panoramica · 8 card (le chiavi di PANORAMICA presenti), ognuna con l\'ultimo valore, l\'unità, la tendenza', [conta('.an-pan-card'), [...d.querySelectorAll('.an-pan-nome')].map(testo), conta('.an-pan-card .an-tend'), conta('.an-pan-card .an-pan-num small')], [8, ['Emoglobina', 'Ferritina', 'Glicemia a digiuno', 'Colesterolo LDL', 'Colesterolo HDL', 'Trigliceridi', 'Piastrine', 'Globuli bianchi'], 8, 8]);
@@ -212,6 +212,7 @@ function csvGrande(n){
       const chrome = (args) => new Promise(ok => execFile(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--virtual-time-budget=6000', ...args], { maxBuffer: 64 * 1024 * 1024 }, (e, out) => ok(out || '')));
       const m = (await chrome(['--window-size=390,844', '--dump-dom', 'file://' + path.join(radice, 'chiusa.html')])).match(/data-misura="([^"]*)"/);
       const mis = m ? JSON.parse(m[1].replace(/&quot;/g, '"')) : null;
+      if(mis) mis.oltre = mis.oltre.filter(x => !/^nsn-pill/.test(x));   // le linguette della veste di prima scorrono di lato
       atteso('Chrome · la scheda chiusa con 38 prelievi è alta meno di 2 400 px con il corpo a 390 px, niente oltre il bordo', mis && [mis.alta < 2400, mis.larga <= 390, mis.oltre.length, mis.pan > 100], [true, true, 0, true]);
       console.log(`  --  altezza della scheda chiusa in Chrome: ${mis && mis.alta} px`, mis && mis.oltre.length ? 'oltre il bordo: ' + mis.oltre.join(' · ') : '');
       fs.rmSync(radice, { recursive: true, force: true });

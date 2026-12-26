@@ -433,8 +433,7 @@ header`);
     }
   } finally { fs.rmSync(radiceN, { recursive:true, force:true }); }
 
-  // ── 5. Giro 1 e giro 2 del Body: le quattro schede a veste accesa, Misure a veste spenta; l'intestazione nelle altre pagine;
-  //       giro 2: il check come riga sottile solo quando è da fare, il peso una volta con «Pesati ora», via il campo «Peso (kg)», il tab Check vuoto con un tasto ──
+  // ── 5. Il Body «verde unico» (26 dicembre 2026): le cinque schede a veste accesa in Chrome vero, Misure a veste spenta; l'intestazione nelle altre pagine ──
   const radiceB = fs.mkdtempSync(path.join(os.tmpdir(), 'zt-veste-b-'));
   fs.copyFileSync(path.join(REPO, 'app', 'stile.css'), path.join(radiceB, 'stile.css'));
   const pagB = {};
@@ -449,20 +448,10 @@ header`);
     if(v5){ W.showPage('training'); await attendi(200); pagB.training_dopo_body = fotografa(W); }
     W.close();
   }
-  const MISURA_B = MISURA_T.replace("const r={header", `const r={bTesta:g('.b5-testa','backgroundColor'),vecchieLinguette:!!document.querySelector('#page-body .nutrition-subnav'),
-sezioniB:[...document.querySelectorAll('#page-body .sez5')].map(e=>(e.querySelector('span')||e).textContent.trim()),
-pesoData:(e=>e?e.textContent.trim():null)(document.querySelector('#page-body .sez5 .sez5-dx')),
-schedeB:[...document.querySelectorAll('.b5-testa .t5-seg button')].map(e=>e.textContent.trim()),
-chipTesta:document.querySelectorAll('.b5-testa .t5-chip,.b5-testa .t5-tondo,.b5-testa .t5-dx,.b5-testa [onclick^="openSettingsModal"],.b5-testa [onclick^="openWeighInSheet"],.b5-testa [onclick^="logout"]').length,
-cta:(()=>{const e=document.querySelector('#page-body .b5-cta');return e?{fondo:getComputedStyle(e).backgroundColor,h:Math.round(e.getBoundingClientRect().height),largo:e.getBoundingClientRect().width>300,alto:Math.round((e.closest('.b5-vuoto')||e).getBoundingClientRect().top)}:null;})(),
-nNuovoCheck:[...document.querySelectorAll('#page-body button')].filter(b=>/Nuovo check fisico|Riprendi check fisico/.test(b.textContent)).length,
-riga:(e=>e?{t:e.textContent.replace(/\\s+/g,' ').trim(),h:Math.round(e.getBoundingClientRect().height)}:null)(document.querySelector('#page-body .b5-check-riga')),
-pesoCampo:(e=>e?e.type:null)(document.getElementById('bl-weight')),
-pesati:(e=>e?{h:Math.round(e.getBoundingClientRect().height),fondo:getComputedStyle(e).backgroundColor}:null)(document.querySelector('#page-body .b5-pesati')),
-testiB:testi('.b5-testa,#page-body .sez5,#page-body .b5-cta,#page-body .b5-check-riga,#page-body .b5-vuoto,#page-body .b5-peso,#page-body .b5-misure,#page-body .trend-card,#page-body .an-elenco,#page-body .an-card,#page-body .an-azioni').filter(x=>x.c<4.5),
-tastiB:alti('.b5-testa button,#page-body .b5-cta,#page-body .b5-check-riga,#page-body .b5-pesati,#page-body .b5-salva,#page-body .b5-misure button,#page-body .an-elenco button,#page-body .an-azioni button').filter(x=>x.h<44),
-nTastiB:alti('.b5-testa button,#page-body .b5-cta,#page-body .b5-check-riga,#page-body .b5-pesati,#page-body .b5-salva,#page-body .b5-misure button,#page-body .an-elenco button,#page-body .an-azioni button').length,
-analisi:(()=>{const e=document.querySelector('#page-body .an-elenco');return e?{righe:document.querySelectorAll('#page-body .an-riga').length,aperta:!!document.querySelector('#page-body .an-dettaglio'),pan:document.querySelectorAll('#page-body .an-pan-card').length,fam:[...document.querySelectorAll('#page-body .an-fam-testa .b5-log-data')].map(x=>x.textContent.trim()),grafici:document.querySelectorAll('#page-body svg.an-grafico').length,don:(x=>x?x.textContent.trim():null)(document.querySelector('#page-body .an-donazioni'))}:null;})(),
+  const MISURA_B = MISURA_T.replace("const r={header", `const r={bs:!!document.querySelector('#page-body .bs'),vecchieLinguette:!!document.querySelector('#page-body .nutrition-subnav'),
+schedeB:document.querySelectorAll('.bs .ns-schede button').length,cerchi:document.querySelectorAll('.bs .ns-cerchio').length,pieni:document.querySelectorAll('.bs .hs-vai').length,
+largoB:document.documentElement.scrollWidth-innerWidth,sezioniB:[...document.querySelectorAll('.bs .ns-sez h2')].map(e=>e.textContent.trim()),pesoCampo:(e=>e?e.type:null)(document.getElementById('bl-weight')),
+testiB:testi('#page-body .bs').filter(x=>x.c<4.5),tastiB:alti('#page-body .bs button,#page-body .bs label.hs-btn').filter(x=>x.h<44),nTastiB:alti('#page-body .bs button').length,
 header`);
   for(const [n, h] of Object.entries(pagB)){
     fs.writeFileSync(path.join(radiceB, n + '.html'), h.replace('</body>', MISURA_B + '</body>'));
@@ -474,19 +463,14 @@ header`);
     const bs = await misuraB('body_spenta_misure'), bm = await misuraB('body_misure'), bt = await misuraB('body_tendenza'), bc = await misuraB('body_check'), be = await misuraB('body_energia'), ba = await misuraB('body_analisi'), tb = await misuraB('training_dopo_body');
     atteso('Body: Chrome ha risposto per le sette pagine', [bs, bm, bt, bc, be, ba, tb].map(x => !!x), [true, true, true, true, true, true, true]);
     if(bs && bm && bt && bc && be && ba && tb){
-      atteso('Body spento: le linguette di prima, niente testata né titoli nuovi; il campo «Peso (kg)», il tasto «Nuovo check fisico» di prima, niente riga né «Pesati ora»', [bs.vecchieLinguette, bs.bTesta, bs.sezioniB, bs.header !== 'none', bs.pesoCampo, bs.nNuovoCheck, bs.riga, bs.pesati], [true, null, [], true, 'number', 1, null, null]);
-      atteso('Body Analisi (Body 160 e 170): due righe per data, la prima aperta, una donazione, due card in panoramica, le famiglie chiuse, nessun grafico', ba.analisi, { righe: 2, aperta: true, pan: 2, fam: ['Ferro', 'Ematologia'], grafici: 0, don: '1 donazione' });
+      atteso('Body spento: le linguette di prima, niente pagina nuova, il campo «Peso (kg)»', [bs.vecchieLinguette, bs.bs, bs.header !== 'none', bs.pesoCampo], [true, false, true, 'number']);
       for(const [nome, m] of [['Misure', bm], ['Tendenza', bt], ['Check', bc], ['Energia', be], ['Analisi', ba]]){
-        atteso(`Body ${nome}: testata della zona (#6A55A0) al posto dell'intestazione, cinque schede dentro (Analisi dal Body 160), senza fuoco, peso, ⚙ ed Esci`, [m.bTesta, m.header, m.vecchieLinguette, m.schedeB.length, m.chipTesta], ['rgb(106, 85, 160)', 'none', false, 5, 0]);
-        atteso(`Body ${nome}, giro 2: il check è una riga sottile (primo check da fare), alta almeno 44 px, e il tasto largo non sta più in cima`, [m.riga && m.riga.t, m.riga && m.riga.h >= 44, nome === 'Check' ? m.nNuovoCheck : m.cta], ['Primo check fisico da fare›', true, nome === 'Check' ? 1 : null]);
-        atteso(`Body ${nome}: ogni testo della testata e dei gruppi almeno 4,5:1`, m.testiB, []);
+        atteso(`Body ${nome}: cinque schede, un cerchio solo, al massimo un tasto pieno, niente intestazione, niente fuori dal bordo`, [m.bs, m.schedeB, m.cerchi, m.pieni <= 1, m.header, m.vecchieLinguette, m.largoB], [true, 5, 1, true, 'none', false, 0]);
+        atteso(`Body ${nome}: ogni testo almeno 4,5:1`, m.testiB, []);
         atteso(`Body ${nome}: ogni tasto alto almeno 44 px (${m.nTastiB} tasti)`, m.tastiB, []);
       }
-      atteso('Body Check vuoto, giro 2: un tasto solo «Nuovo check fisico», largo nel viola della zona, in alto (il riquadro comincia sotto la riga del check, entro 320 px)', bc.cta && [bc.cta.fondo, bc.cta.h >= 44, bc.cta.largo, bc.cta.alto < 320], ['rgb(106, 85, 160)', true, true, true]);
-      atteso('Body Misure, giro 2: il peso una volta sola, con la data nel titolo e «Pesati ora» accanto (viola, 44 px); nel modulo delle misure niente campo «Peso (kg)» (solo la casella nascosta per il report)', [bm.pesoData, bm.pesati && bm.pesati.fondo, bm.pesati && bm.pesati.h >= 44, bm.pesoCampo], ['dom 4 ott', 'rgb(106, 85, 160)', true, 'hidden']);
-      atteso('Body Misure: i titoli di sezione nell\'HTML, nell\'ordine (Stile 040: le registrazioni in fondo)', bm.sezioniB, ['Il peso', 'Le misure', 'Le ultime registrazioni']);
-      // Stile 040: a veste accesa il peso sta solo nel progresso; con le sole pesate dei dati di prova «Evoluzione del corpo» non ha card e non compare
-      atteso('Body Tendenza: i titoli di sezione nell\'HTML (solo il progresso: il peso non si ripete in «Evoluzione del corpo»)', bt.sezioniB, ['Progresso verso l\'obiettivo']);
+      atteso('Body Misure: le sezioni, le registrazioni in fondo; il peso si scrive solo da «Pesati ora» (casella nascosta per il report)', [bm.sezioniB.slice(-2), bm.pesoCampo], [['Aggiungi misure', 'Le ultime registrazioni'], 'hidden']);
+      atteso('Body Analisi: fuori fascia per primo', ba.sezioniB[0], 'Fuori fascia');
       atteso('dopo il Body, il Training (Programma) non ha l\'intestazione dell\'app né la testata del Body', [tb.header, tb.testa], ['none', null]);
     }
     if(process.env.FOTO){
