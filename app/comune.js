@@ -336,7 +336,7 @@ function kgEsatto(n, separatore){ return Number(n).toFixed(2).replace(/0$/, '').
 function kcalRimaste(consumate,target){return Math.round((Number(target)||0)-(Number(consumate)||0));}
 function macroRimasti(consumati,target){return Math.round((Number(target)||0)-(Number(consumati)||0));}
 function isOverTarget(consumati,target){return (Number(consumati)||0)>(Number(target)||0);}
-const OVER_COLOR='#B45309'; // ambra scuro per stato "oltre target" — leggibile, non allarmante
+const OVER_COLOR='var(--over)'; // ambra scuro per stato "oltre target" — leggibile, non allarmante
 // Ogni giornata porta con sé la propria data (`key`). Serve a dayTotals per
 // sapere quali extra le appartengono senza doversi far passare la chiave da
 // fuori: prima il confronto era per identità con il giorno visualizzato, ed è il

@@ -3260,6 +3260,9 @@ html.v5 .ns-consiglio .hs-riga{border:0;padding:0;min-height:0;} html.v5 .ns-ris
 /* i pezzi di sempre dentro la veste: il form del pasto, la card in modifica, il promemoria della pesata */
 html.v5 .ns-modulo{margin:0 0 8px;} html.v5 .ns-modifica{padding:6px 0;} html.v5 .ns :is(.ns-modulo,.ns-modifica) button{min-height:44px;}
 html.v5 .ns :is([style*="background:var(--acc);"],.weight-reminder-cta,.slot-tab.active,.smart-porz.on){color:var(--h-bg)!important;} html.v5 .ns :is(.slot-tab,.soliti-sotto,.soliti-titolo){font-size:12px;letter-spacing:0;text-transform:none;} html.v5 .ns .ns-modulo :is(input,textarea){background:var(--h-bg);color:var(--h-t);} html.v5 .ns .ns-modulo input[type=time]{width:112px!important;font-size:16px!important;}
+/* 26 dicembre 2026: nel form del pasto e nella card in modifica i macro si leggono (erano 9-11 px) */
+html.v5 .ns :is(.ns-modulo,.ns-modifica) :is([style*="font-size:9px"],[style*="font-size:10px"],[style*="font-size:11px"],[style*="font-size:12px"]):not(input,select,textarea){font-size:13px!important;}
+html.v5 .ns :is(.ns-modulo,.ns-modifica) :is([data-smart-tot="carbs"],[data-smart-tot="protein"],[data-smart-tot="fat"]){font-size:18px!important;font-weight:700;}
 html.v5 .ns .weight-reminder-banner{border:0;background:var(--h-s);} html.v5 .ns .weight-reminder-icon{display:none;} html.v5 .ns .weight-reminder-text{font-size:15px;}
 html.v5 .ns :is(.weight-reminder-cta,.weight-reminder-dismiss){min-height:44px;font-size:15px;letter-spacing:0;text-transform:none;}
 /* Analisi: il periodo, le barre, il calendario della zona */

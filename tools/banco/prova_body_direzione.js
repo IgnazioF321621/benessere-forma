@@ -13,7 +13,7 @@ const atteso = (nome, got, exp) => {
   if(!ko && !ok) {} if(!ok) ko++;
   console.log((ok ? '  OK  ' : '  KO  ') + nome.padEnd(66), JSON.stringify(got), ok ? '' : '≠ atteso ' + JSON.stringify(exp));
 };
-const VERDE = '#2A7A6F', ROSSO = '#B84C2A';
+const VERDE = 'var(--acc)', ROSSO = 'var(--err)';
 
 function avvia(profilo, misure){
   const tabelle = {
@@ -32,7 +32,7 @@ function avvia(profilo, misure){
 const coloreCard = (b, nome) => {
   const card = [...b.win.document.querySelectorAll('.trend-metric-card')].find(c => c.querySelector('.trend-metric-name') && c.querySelector('.trend-metric-name').textContent === nome);
   if(!card) return null;
-  const m = card.innerHTML.match(/color:(#[0-9A-Fa-f]{6}|var\(--t3\))[^>]*>[^<]*(?:\+|−)/);
+  const m = card.innerHTML.match(/color:(var\(--(?:acc|err|t3)\))[^>]*>[^<]*(?:\+|−)/);
   return m ? m[1] : null;
 };
 
@@ -53,8 +53,8 @@ const coloreCard = (b, nome) => {
   await b.win.loadBodyLogs();
   b.ST.bodyTab = 'misure'; b.win.renderBody();
   let html = b.win.document.getElementById('page-body').innerHTML;
-  const colorePeso = (h) => (h.match(/color:(#[0-9A-Fa-f]{6}|var\(--t3\));margin-left:6px;">\+1\.0/) || [])[1] || null;
-  const coloreVita = (h) => (h.match(/color:(#[0-9A-Fa-f]{6}|var\(--t3\));margin-left:4px;">\+1\.0/) || [])[1] || null;
+  const colorePeso = (h) => (h.match(/color:(var\(--(?:acc|err|t3)\));margin-left:6px;">\+1\.0/) || [])[1] || null;
+  const coloreVita = (h) => (h.match(/color:(var\(--(?:acc|err|t3)\));margin-left:4px;">\+1\.0/) || [])[1] || null;
   atteso('Misure dimagrimento · peso +1 rosso, vita +1 rossa', [colorePeso(html), coloreVita(html)], [ROSSO, ROSSO]);
   atteso('Misure · niente «89 → 85» fisso, vita con valore e variazione senza barra', [/89 → 85/.test(html), /obiettivo &lt; 85/.test(html), /Vita<\/span>/.test(html)], [false, false, true]);
 
