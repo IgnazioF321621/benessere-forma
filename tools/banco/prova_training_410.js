@@ -99,6 +99,7 @@ const atteso = (nome, got, exp) => {
   atteso('finito il blocco A: il timer è la preparazione del blocco B (2 minuti), poi B1 Trazioni', [ST.trainCountdown.total, ST.trainCountdown.blocco.prepara && ST.trainCountdown.blocco.prepara.lettera, ST.trainCountdown.blocco.tag], [120, 'B', 'B1']);
   W.renderTraining();
   atteso('il timer di preparazione lo dice', /Prepara il blocco B/i.test(doc.body.innerHTML), true);
+  atteso('mentre si prepara il blocco B si vedono tutti i suoi esercizi, non solo il primo (feedback 9bc4bfe5)', [...doc.querySelectorAll('#adesso5 .ts-insieme li b')].map(x => x.textContent), blA[1].voci.map(v => v.tag));
   // ── Training 411: le trazioni hanno i colori dell'assistenza, non le libbre ──
   ST.trainCountdown = null; W.renderTraining();
   atteso('411 · B1 Trazioni: i colori dell\'assistenza al posto del carico', [ST.trainAdesso.exName, !!doc.getElementById('adesso5-carico'), [...doc.querySelectorAll('.adesso5-banda')].length > 2], ['Trazioni sbarra presa inversa stretta', false, true]);
