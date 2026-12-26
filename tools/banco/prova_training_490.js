@@ -92,14 +92,14 @@ async function nuovo(o){
   {
     const a = await nuovo();
     atteso('1 · senza scelta nel profilo il Tabata è spento', a.W.tabataModo(), 'spento');
-    atteso('1 · spento: in fondo a Upper A niente «Tabata finale» (il finisher resta nel jsonb)', [/TABATA FINALE/.test(a.seduta('upperA')), !!a.W.getTrainingSession('upperA').finisher], [false, true]);
+    atteso('1 · spento: in fondo a Upper A niente «Tabata finale» (il finisher resta nel jsonb)', [/TABATA FINALE/i.test(a.seduta('upperA')), !!a.W.getTrainingSession('upperA').finisher], [false, true]);
     a.W.tabataFlowStart();
     atteso('1 · spento: il timer non parte', a.ST.trainTabataFlow, null);
     atteso('1 · spento: nel Programma nessun «Tabata a parte»', !!a.programma().querySelector('#tabata-a-parte'), false);
   }
   {
     const a = await nuovo({ tabata:'coda' });
-    atteso('1 · «in fondo a ogni seduta»: il Tabata finale c\'è, coi 4 esercizi veri', /TABATA FINALE · ~4 MIN .*Burpee.*Jumping jack low-impact/.test(a.seduta('upperA')), true);
+    atteso('1 · «in fondo a ogni seduta»: il Tabata finale c\'è, coi 4 esercizi veri', /TABATA FINALE · ~4 MIN .*Burpee.*Jumping jack low-impact/i.test(a.seduta('upperA')), true);
     a.W.tabataFlowStart();
     atteso('1 · e il timer parte sulla seduta', [a.ST.trainTabataFlow && a.ST.trainTabataFlow.sessionId, a.ST.trainTabataFlow && a.ST.trainTabataFlow.finisher.exercises[0].name], ['upperA', 'Burpee']);
     a.W.tabataFlowEnd();
@@ -107,19 +107,19 @@ async function nuovo(o){
   {
     const sab = await nuovo({ tabata:'giorni', giorni:[6] });
     const ven = await nuovo({ tabata:'giorni', giorni:[6], oggi:VENERDI });
-    atteso('1 · «solo in certi giorni» (sabato): il sabato c\'è, il venerdì no', [/TABATA FINALE/.test(sab.seduta('lowerA')), /TABATA FINALE/.test(ven.seduta('lowerA'))], [true, false]);
+    atteso('1 · «solo in certi giorni» (sabato): il sabato c\'è, il venerdì no', [/TABATA FINALE/i.test(sab.seduta('lowerA')), /TABATA FINALE/i.test(ven.seduta('lowerA'))], [true, false]);
   }
   {
     const a = await nuovo({ tabata:'a_parte' });
-    atteso('1 · «a parte»: in fondo alla seduta non c\'è', /TABATA FINALE/.test(a.seduta('upperA')), false);
+    atteso('1 · «a parte»: in fondo alla seduta non c\'è', /TABATA FINALE/i.test(a.seduta('upperA')), false);
     const card = a.programma().querySelector('#tabata-a-parte');
     // sabato = 6: (6 - 1) % 4 sedute = la seconda, Lower A
-    atteso('1 · «a parte»: nel Programma, coi 4 esercizi di una seduta (a rotazione col giorno)', [!!card, /TABATA A PARTE · ~4 MIN/.test(testo(card)), /Burpee navy seal.*Skip ginocchia alte.*Boxe diretto alternato.*Mountain climber controllato/.test(testo(card))], [true, true, true]);
+    atteso('1 · «a parte»: nel Programma, coi 4 esercizi di una seduta (a rotazione col giorno)', [!!card, /TABATA A PARTE · ~4 MIN/i.test(testo(card)), /Burpee navy seal.*Skip ginocchia alte.*Boxe diretto alternato.*Mountain climber controllato/.test(testo(card))], [true, true, true]);
     const prima = a.supa._calls.filter(c => c.op !== 'select').length;
     a.W.tabataFlowStart('a_parte');
     atteso('1 · «a parte»: il timer parte senza una seduta aperta', [!!a.ST.trainTabataFlow, a.ST.trainTabataFlow && a.ST.trainTabataFlow.sessionId], [true, null]);
     a.W.renderTraining();
-    atteso('1 · e si vede il timer a schermo intero', /TABATA · ROUND 1\/8/.test(testo(a.d.getElementById('page-training'))), true);
+    atteso('1 · e si vede il timer a schermo intero', /Tabata · giro 1 di 8/.test(testo(a.d.getElementById('page-training'))), true);
     a.W.tabataFlowEnd();
     atteso('1 · solo il timer: nessuna scrittura (né workouts né altro)', a.supa._calls.filter(c => c.op !== 'select').length - prima, 0);
   }

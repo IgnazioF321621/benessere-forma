@@ -514,8 +514,8 @@ header`);
     atteso('Impostazioni: Chrome ha risposto (elenco spento e acceso)', [!!sp, !!el], [true, true]);
     if(sp && el){
       atteso('Impostazioni spente: la testata di prima (senza fondo), titolo a 17 px', [sp.sTesta, sp.sTitolo], ['rgba(0, 0, 0, 0)', '17px']);
-      atteso('Impostazioni accese: testata evergreen (#2A7A6F) e titolo a 24 px', [el.sTesta, el.sTitolo], ['rgb(42, 122, 111)', '24px']);
-      atteso('Impostazioni accese: il quadratino del colore della zona su ogni voce (Obiettivo, Cibo, Allenamento, Come stai)', el.quadratini.slice(0, 5), ['rgb(42, 122, 111)', 'rgb(163, 95, 0)', 'rgb(46, 109, 164)', 'rgb(85, 80, 71)', 'rgb(106, 85, 160)']);
+      atteso('Impostazioni accese: testata senza fascia colorata (il fondo della pagina) e titolo a 28 px', [el.sTesta, el.sTitolo], ['rgb(242, 240, 230)', '28px']);
+      atteso('Impostazioni accese: verde unico, nessun quadratino colorato sulle voci', el.quadratini.filter(c => c !== 'rgba(0, 0, 0, 0)'), []);
     }
     if(el) atteso('giro 2, Impostazioni accese: le voci dell\'elenco senza Crediti', el.voci, ['obiettivo', 'cibo', 'allenamento', 'pausa', 'come-stai', 'salute', 'profilo', 'dati']);
     for(const n of ['set_elenco', 'set_obiettivo', 'set_cibo', 'set_allenamento', 'set_salute', 'set_profilo', 'set_dati']){

@@ -199,7 +199,7 @@ function tsGifRotta(img){ const d = document.createElement('div'); d.className =
 // A ogni ridisegno (un tocco su + o −) la GIF che si sta guardando resta la stessa e non riparte dal primo fotogramma
 // I fogli e i blocchi di sempre (attivazione, riscaldamento, Tabata, infortunio, dettaglio del giorno) hanno colori scritti nell'HTML:
 // dentro la veste diventano i suoi nomi, chiari e scuri. A veste spenta restano com'erano.
-const _TS_COLORI = [[/([^-])color:#fff\b/gi, '$1color:var(--h-bg)'], [/background:\s*#fff\b/gi, 'background:var(--h-s)'], [/#1A1A1A\b/g, 'var(--h-t)'], [/#(?:2A7A6F|6FA99B|16A34A)\b/g, 'var(--h-testa)'], [/#(?:5A2A0A|3A1A0A|7A5500|BBB|9A9388)\b/g, 'var(--h-t2)'],
+const _TS_COLORI = [[/([^-])color:var(--bianco)\b/gi, '$1color:var(--h-bg)'], [/background:\s*#fff\b/gi, 'background:var(--h-s)'], [/#1A1A1A\b/g, 'var(--h-t)'], [/#(?:2A7A6F|6FA99B|16A34A)\b/g, 'var(--h-testa)'], [/#(?:5A2A0A|3A1A0A|7A5500|BBB|9A9388)\b/g, 'var(--h-t2)'],
   [/#(?:D97706|C4880A|B84C2A|B45309|9A8F73|DC2626)\b/g, 'var(--h-ora-testo)'], [/#(?:F3EFE5|FEF3C7|FFF7E0|FFF7E6|F0F7F5|F1F8F4|F0F4F0|F0F6FA|FFE4D5|FFCAB0|E0F2EE|B5DFD5)\b/g, 'var(--h-solco)'], [/#(?:DDD|CCC|E5E7EB|F0B85A)\b/g, 'var(--h-l)'], [/#111\b/g, 'var(--h-testa)'], [/'Syne',\s*sans-serif/g, 'var(--font-casa)']];
 const _tsColori = (html) => _TS_COLORI.reduce((h, [da, a]) => h.replace(da, a), html);
 function _tsTieniGif(pagina, html){

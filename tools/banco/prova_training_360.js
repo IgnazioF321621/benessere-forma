@@ -191,7 +191,7 @@ async function nuovo(o){
     const o = a.W.obiettivoPrimaSerie('Panca elastico', 'upperA');
     atteso('4d · la prima serie: 90% dell\'ultima (40 → 35 lbs, a passi di 5), RIR +1', [o && o.resistance, o && o.rir], [35, 3]);
     a.ST.trainSession = 'upperA'; a.W.renderTraining();
-    atteso('4d · la striscia della settimana leggera, con «Riprendo com\'era»', [/PRIMA SETTIMANA LEGGERA/.test(a.pagina()), /Dopo la malattia \(12 giorni senza allenarti\)/.test(a.pagina()), /Riprendo com'era/.test(a.pagina())], [true, true, true]);
+    atteso('4d · la striscia della settimana leggera, con «Riprendo com\'era»', [/PRIMA SETTIMANA LEGGERA/i.test(a.pagina()), /Dopo la malattia \(12 giorni senza allenarti\)/.test(a.pagina()), /Riprendo com'era/.test(a.pagina())], [true, true, true]);
     atteso('4d · la card del blocco nuovo: malattia alla settimana 4 o oltre', /rientro dopo la malattia/i.test(a.pagina()) || (() => { a.ST.trainSession = null; a.W.renderTraining(); return /rientro dopo la malattia/i.test(a.pagina()); })(), true);
     // revisione: una seconda volta nella settimana leggera il carico non scende ancora (90% una volta sola)
     a.ST.lastLoggedSets = { 'Panca elastico': { reps:10, resistance:'35', rir_actual:3, date:'2026-11-16' } };

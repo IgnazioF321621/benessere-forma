@@ -75,7 +75,7 @@ const pasto = (id, date) => ({ user_id:U, id, date, slot:'pranzo', kcal:500, pro
   atteso('lun 12 · il quadratino è «nessun dato» ma si tocca', perGiorno['2026-10-12'].classList.contains('no-data'), true);
   perGiorno['2026-10-12'].click(); await attendi(5);
   const dettaglio = d.getElementById('daydetail-overlay');
-  atteso('tocco su lun 12 · si apre il dettaglio di quel giorno, senza dati, con «Modifica giorno»', [ST.dayDetailScreen && ST.dayDetailScreen.date, !!dettaglio, /NESSUN DATO/.test(dettaglio ? dettaglio.textContent : ''), !!(dettaglio && dettaglio.querySelector('.daydetail-kebab:not(.hidden)'))], ['2026-10-12', true, true, true]);
+  atteso('tocco su lun 12 · si apre il dettaglio di quel giorno, senza dati, con «Modifica giorno»', [ST.dayDetailScreen && ST.dayDetailScreen.date, !!dettaglio, /NESSUN DATO/i.test(dettaglio ? dettaglio.textContent : ''), !!(dettaglio && dettaglio.querySelector('.daydetail-kebab:not(.hidden)'))], ['2026-10-12', true, true, true]);
   win.dayDetailToggleMenu(); await attendi(5);
   [...d.querySelectorAll('#daydetail-overlay button')].find(x => x.textContent === 'Modifica giorno').click();
   await attendi(260);

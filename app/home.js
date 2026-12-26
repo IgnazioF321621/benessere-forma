@@ -737,7 +737,7 @@ function renderQuadroView(){
   const head = `
     <div class="wp-top"><button class="wp-back" onclick="closeQuadro()">‹ Home</button></div>
     <div>
-      <div class="home-v2-date">QUADRO SETTIMANALE</div>
+      <div class="home-v2-date">Quadro settimanale</div>
       <div class="wp-title">La tua settimana</div>
       <div class="wp-nav">
         <button class="wp-nav-btn" onclick="quadroShift(-1)" ${first && ws <= first ? 'disabled' : ''} aria-label="Settimana precedente">‹</button>
@@ -763,7 +763,7 @@ function renderQuadroView(){
   // Peso
   // Peso: il numero grande è l'ultima pesata; media, confronto e obiettivo nelle righe sotto
   const w = pic.weight || {};
-  const secPeso = sezione('#5E4A7A', 'Peso', '',
+  const secPeso = sezione('var(--mod-body-forte)', 'Peso', '',
     (pic.weight ? _wpWeightHeroHTML(pic) : _wpStat('Peso attuale', null)) +
     _wpStat('Pesate', w.weight_n ? String(w.weight_n) : null, '') +
     _wpStat('Tendenza 4 sett.', _wpSigned(w.weight_trend_4w, 1), 'kg/sett'),
@@ -778,7 +778,7 @@ function renderQuadroView(){
   else if(n.partial) ctxNutr = `Dato parziale: in ${n.days_partial} giorni su ${n.days_logged} mancano almeno due pasti fra colazione, pranzo e cena. I numeri non sono corretti con stime.`;
   else ctxNutr = `Media sui ${n.days_logged} giorni con almeno un pasto, integratori compresi${n.supp_kcal_avg ? ` (${_wpNum(n.supp_kcal_avg)} kcal al giorno)` : ''}${n.kcal_target ? ` · target ${_wpNum(n.kcal_target)} kcal` : ''}`;
   const dentro = (n.adherence_kcal != null && n.days_logged) ? Math.round(n.adherence_kcal * n.days_logged) : null;
-  const secNutr = sezione('#FAC775', 'Nutrizione', n.partial ? _wpPill('Parziale', '#FFF3DC', '#854F0B') : '',
+  const secNutr = sezione('var(--mod-nutrition)', 'Nutrizione', n.partial ? _wpPill('Parziale', 'var(--carb-lt-2)', 'var(--ocra-2)') : '',
     _wpStat('Kcal medie', _wpNum(n.kcal_avg), n.kcal_target ? `/ ${_wpNum(n.kcal_target)}` : '') +
     _wpStat('Proteine medie', _wpNum(n.protein_avg), 'g') +
     _wpStat('Giorni registrati', n.days_logged ? String(n.days_logged) : null, '/ 7') +
@@ -789,7 +789,7 @@ function renderQuadroView(){
   const t = pic.training;
   let secTrain;
   if(!t){
-    secTrain = sezione('#B5D4F4', 'Allenamento', '',
+    secTrain = sezione('var(--mod-training)', 'Allenamento', '',
       _wpStat('Sessioni', null) + _wpStat('Serie', null),
       failed(['workouts','sets']) ? nonLetto : 'Nessun allenamento registrato',
       hasTraining() ? vai('allenamento', 'Allenamento') : '');
@@ -802,8 +802,8 @@ function renderQuadroView(){
     if(t.recovery_done) parti.push(`${t.recovery_done} ${t.recovery_done === 1 ? 'recupero attivo' : 'recuperi attivi'}`);
     if(t.injury_days) parti.push(`${t.injury_days} ${t.injury_days === 1 ? 'giorno' : 'giorni'} di infortunio segnati`);
     else if(t.injury_active) parti.push('Infortunio o rientro in corso');
-    const pills = (t.is_deload ? _wpPill('Scarico', '#E6F0FA', '#2F5E8C') : '') + (t.injury_active ? _wpPill('Infortunio', 'var(--err-lt)', 'var(--err)') : '');
-    secTrain = sezione('#B5D4F4', 'Allenamento', pills,
+    const pills = (t.is_deload ? _wpPill('Scarico', 'var(--scarico-lt)', 'var(--scarico)') : '') + (t.injury_active ? _wpPill('Infortunio', 'var(--err-lt)', 'var(--err)') : '');
+    secTrain = sezione('var(--mod-training)', 'Allenamento', pills,
       // Un conteggio a zero a schermo è "Non registrato" (regola del quadro); nell'oggetto resta 0.
       _wpStat('Sessioni', !t.sessions_done ? null : t.sessions_planned != null ? `${t.sessions_done}/${t.sessions_planned}` : String(t.sessions_done), '') +
       _wpStat('Serie', t.volume_sets ? String(t.volume_sets) : null, '') +
@@ -830,14 +830,14 @@ function renderQuadroView(){
     const conf = BCA_CONF[b.ai_confidence] || BCA_CONF.bassa;
     ctxCorpo += `<div class="wp-ai-line"><span class="bca-dot" style="background:${conf.col};"></span>Lettura foto del ${_wpShortDate(b.ai_check_date)}: ${(BCA_OVERALL[b.ai_overall] || b.ai_overall).toLowerCase()} · ${conf.lbl.toLowerCase()}</div>`;
   }
-  const secCorpo = sezione('#5E4A7A', 'Corpo', b.check_due ? _wpPill('Check da fare', '#EDE9F8', '#5E4A7A') : '',
+  const secCorpo = sezione('var(--mod-body-forte)', 'Corpo', b.check_due ? _wpPill('Check da fare', 'var(--body-velo)', 'var(--mod-body-forte)') : '',
     _wpStat('Ultimo check', b.days_since_check != null ? String(b.days_since_check) : null, b.days_since_check === 1 ? 'giorno fa' : 'giorni fa') +
     misura('waist_cm', 'Vita') + misura('hips_cm', 'Fianchi') + misura('chest_cm', 'Petto'),
     ctxCorpo, vai('check', 'Check'));
 
   // Esami
   const e = pic.blood || {};
-  const secEsami = sezione('#AFA9EC', 'Esami', '',
+  const secEsami = sezione('var(--mod-body)', 'Esami', '',
     _wpStat('Ultimo esame', e.last_test_date ? _wpShortDate(e.last_test_date) : null, '') +
     _wpStat('Giorni fa', e.days_since_test != null ? String(e.days_since_test) : null, '') +
     _wpStat('Esami registrati', pic.blood && e.test_count ? String(e.test_count) : null, ''),

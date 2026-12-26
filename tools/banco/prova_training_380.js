@@ -89,12 +89,12 @@ atteso('1 · mai oltre 4', Q.rirSettimana(1, 4, { leggera: true }), 4);
   const anteprima = () => (W.document.getElementById('blocco-nuovo-sheet') || {}).textContent.replace(/\s+/g, ' ');
   const a1 = anteprima();
   atteso('3 · settimana leggera: la riga con la data e le serie a ⅔ (3 → 2, 4 → 3)', [/PRIMA SETTIMANA LEGGERA FINO AL .*23/i.test(a1), a1.includes('2 × 6-10'), a1.includes('3 × 8-12')], [true, true, true]);
-  atteso('3 · il RIR della prima settimana per seduta: Forza 3, Ipertrofia 2 (leggera: il massimo)', [a1.includes('FORZA · RIR 3 LA PRIMA SETTIMANA'), a1.includes('IPERTROFIA · RIR 2 LA PRIMA SETTIMANA')], [true, true]);
+  atteso('3 · il RIR della prima settimana per seduta: Forza 3, Ipertrofia 2 (leggera: il massimo)', [/FORZA · RIR 3 LA PRIMA SETTIMANA/i.test(a1), /IPERTROFIA · RIR 2 LA PRIMA SETTIMANA/i.test(a1)], [true, true]);
   atteso('3 · la rampa detta in una riga', a1.includes('RIR 3 la prima settimana, poi 2 · 2 · 1 · 1'), true);
   W.__rl = null;
   W.renderBloccoNuovoSheet();
   const a2 = anteprima();
-  atteso('3 · senza settimana leggera: niente riga, serie intere', [/SETTIMANA LEGGERA/.test(a2), a2.includes('3 × 6-10'), a2.includes('4 × 8-12')], [false, true, true]);
+  atteso('3 · senza settimana leggera: niente riga, serie intere', [/SETTIMANA LEGGERA/i.test(a2), a2.includes('3 × 6-10'), a2.includes('4 × 8-12')], [false, true, true]);
 
   // 3b · la settimana leggera promessa dall'anteprima resta dopo «Accetto» (revisione): stop di 25 giorni, una seduta nel
   // blocco di prima al rientro (lunedì 10), blocco nuovo accettato mercoledì 12. Con la sola ultima seduta prima del
