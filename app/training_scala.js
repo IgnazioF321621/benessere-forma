@@ -260,9 +260,11 @@ function tsRecupero(delta){
 // «Poi»: quello che tocca dopo il recupero, con la sua GIF, i numeri e cosa preparare
 function _tsPoiHTML(cd, sel, a, testo){
   const ex = a.voce.ex, safe = _tsAttr(ex.name), cue = ST.aiCue[`${sel}_${ex.name}`], prima = cd.daEx && _ultimaChiave(sel, cd.daEx);
-  const prepara = cd.blocco.prepara ? `Prepara: ${_tsAttrezzi(cd.blocco.prepara.attrezzi)}.` : '';
+  // Mentre si prepara un blocco si vedono tutti i suoi esercizi, ognuno col suo attrezzo, non solo il primo (feedback 9bc4bfe5, 26 dicembre 2026)
+  const coppia = cd.blocco.prepara && a.blocco.voci.length > 1 ? `<ul class="ts-insieme" aria-label="Esercizi del blocco ${a.blocco.lettera}">${a.blocco.voci.map(v => `<li><b>${v.tag}</b><span>${nomeCortoConTag(v.ex.name)}<small>${esc(_tsAttrezzi(ZTRotazione.attrezziDi([v.ex])).replace('niente: ', ''))}</small></span></li>`).join('')}</ul>` : '';
+  const prepara = cd.blocco.prepara && !coppia ? `Prepara: ${_tsAttrezzi(cd.blocco.prepara.attrezzi)}.` : '';
   return `<section class="hs-adesso ns-adesso ts-adesso" id="adesso5" aria-label="Poi"><p class="ns-ora-qui"><b>Poi</b>${a.voce.tag}, serie ${a.serie} di ${ex.sets}</p>
-    <h2><button onclick="openExerciseAI('${safe}','${sel}','','')">${nomeCortoConTag(ex.name)}</button></h2>${_tsGif(ex)}
+    <h2><button onclick="openExerciseAI('${safe}','${sel}','','')">${nomeCortoConTag(ex.name)}</button></h2>${coppia}${_tsGif(ex)}
     ${testo ? `<p class="ts-riferimento" id="adesso5-riferimento">${testo}</p>` : ''}${prepara ? `<p>${esc(prepara)}</p>` : ''}
     <button class="hs-vai" id="ts-pronto" onclick="skipCountdown()">Sono pronto</button>
     <div class="hs-altri"><button onclick="tsRecupero(-15)">− 15 secondi</button><button onclick="tsRecupero(15)">+ 15 secondi</button></div>
