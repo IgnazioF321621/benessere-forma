@@ -1,7 +1,7 @@
 // Body 170 (14 ottobre 2026): «Ultimi log» era uscito da Body › Misure per le Impostazioni. Stile 040 (1 novembre
 // 2026, scelta di Ignazio): torna in fondo a Body › Misure, e le Impostazioni non lo hanno più. Stesse righe
 // (timeline unificata, peso da weighInsByDay), tocco su un check = dettaglio, × = elimina con il foglio di conferma
-// dell'app; a veste accesa le righe sono tasti alti 52 px e il tocco apre la stessa correzione (dettaglio del check,
+// dell'app; a veste accesa le righe sono tasti alti 60 px (app/body_scala.js) e il tocco apre la stessa correzione (dettaglio del check,
 // foglio «Elimina log peso»): confirmDeleteBodyLog → deleteBodyLogConfirmed, nessuna seconda via. Nessuna lettura in più.
 //   node tools/banco/prova_ultimi_log.js [file di prima]
 process.env.TZ = 'Europe/Rome';
@@ -31,7 +31,7 @@ async function app(opts){
   b.letture = () => b.supa._calls.filter(c => c.op === 'select').map(c => c.table);
   b.pagina = () => b.d.getElementById('page-body');
   b.righe = () => [...b.pagina().querySelectorAll('[style*="justify-content:space-between"]')].filter(r => r.querySelector('button[title="Elimina"]'));
-  b.righeV5 = () => [...b.pagina().querySelectorAll('.b5-log-riga')];
+  b.righeV5 = () => [...b.pagina().querySelectorAll('.bs-log')];
   return b;
 }
 
@@ -72,7 +72,7 @@ async function app(opts){
   await W.loadBodyLogs();
   ST.page = 'body'; ST.bodyTab = 'misure'; W.renderBody();
   atteso('veste accesa: «Le ultime registrazioni» in fondo, tre righe-tasto, niente ×', [/Le ultime registrazioni/.test(testo(b.pagina())), b.righeV5().length, b.righe().length, b.righeV5().map(r => testo(r))],
-    [true, 3, 0, ['mar 13 ott 72.1 kg · 85 cm›', 'sab 10 ott 72.6 kg›', 'gio 1 ott ✓ check 72.9 kg · 86 cm›']]);
+    [true, 3, 0, ['ieri72,1 kgvita 85 cm›', 'sab 10 ott72,6 kg›', 'gio 1 ott72,9 kgvita 86 cm, check fisico›']]);
   aperto = null; W.openBodyCheckDetail = (id) => { aperto = id; };
   b.righeV5()[2].click();
   atteso('veste accesa: tocco sul check = dettaglio', aperto, 'c1');

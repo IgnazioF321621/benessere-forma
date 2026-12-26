@@ -869,20 +869,6 @@ function _ultimiLogHTML(){
       </div>`;
 }
 
-// Stile 040 (1 novembre 2026), a veste accesa: «Le ultime registrazioni» come righe toccabili alte 52 px (niente ×
-// piccola). Il tocco apre la stessa correzione di sempre: il dettaglio per un check, il foglio «Elimina log peso»
-// per una pesata o una misura (confirmDeleteBodyLog → deleteBodyLogConfirmed: una scrittura sola, nessuna seconda via).
-function _ultimiLogV5HTML(){
-  const uTimeline = getUnifiedBodyTimeline();
-  if(!uTimeline.length) return '';
-  return `<h2 class="sez5">Le ultime registrazioni</h2><div class="b5-gruppo">${uTimeline.slice(0,8).map(l => {
-    const isCheck = l.source === 'check';
-    const valori = [(l.weight_kg ?? l.check_weight_kg) ? `${l.weight_kg ?? l.check_weight_kg} kg` : '', l.waist_cm ? `${l.waist_cm} cm` : '', l.bf_pct ? `BF ${l.bf_pct}%` : ''].filter(Boolean).join(' · ');
-    return `<button class="b5-log-riga" onclick="correggiRegistrazione('${isCheck ? 'check' : 'log'}','${l.id || ''}','${l.check_id || ''}','${l.date}')">
-      <span class="b5-log-data">${fmtDate(l.date)}${isCheck ? ' <small>✓ check</small>' : ''}</span>
-      <span class="b5-log-valori">${valori}</span><span class="b5-check-chev">›</span></button>`;
-  }).join('')}</div>`;
-}
 function correggiRegistrazione(kind, id, checkId, date){
   if(kind === 'check') return openBodyCheckDetail(checkId);
   return confirmDeleteBodyLog('log', id, checkId, date);
@@ -1574,6 +1560,47 @@ function trendRangeSuffix(range, firstDateStr){
   return `negli ultimi ${days} giorni`;
 }
 
+// Le misure della Tendenza: una lista sola per le due vesti
+function _bodyMetriche(H){
+  return [
+    { name:'Peso',            unit:'kg', col:'#854F0B', get: r => r.weight_kg, metrica:'peso', precise: true },
+    { name:'Vita',            unit:'cm', col:'#854F0B', get: r => r.waist_cm,  metrica:'vita', precise: true },
+    { name:'BF%',             unit:'%',  col:'#854F0B', get: r => r.bf_pct,    metrica:'bf' },
+    { name:'Massa magra',     unit:'kg', col:'#2A7A6F', get: r => (r.weight_kg!=null && r.bf_pct!=null) ? r.weight_kg*(1-r.bf_pct/100) : null, metrica:'magra' },
+    { name:'Massa grassa',    unit:'kg', col:'#854F0B', get: r => (r.weight_kg!=null && r.bf_pct!=null) ? r.weight_kg*(r.bf_pct/100) : null,   metrica:'grassa' },
+    { name:'Fianchi',         unit:'cm', col:'#854F0B', get: r => r.hip_cm,    metrica:'fianchi', precise: true },
+    { name:'Petto',           unit:'cm', col:'#854F0B', get: r => r.chest_cm,  metrica:'petto', precise: true },
+    { name:'Grasso viscerale',unit:'',   col:'#854F0B', get: r => r.visceral_fat, metrica:'viscerale' },
+    { name:'BMI',             unit:'',   col:'#854F0B', get: r => (H && r.weight_kg!=null) ? r.weight_kg/((H/100)**2) : null, metrica:'bmi' },
+  ];
+}
+// I check completati con le misure, dal primo, e la coppia da confrontare: quella dentro il periodo se ce ne sono due, altrimenti il primo e l'ultimo
+function _bodyCoppiaCheck(range){
+  const completedIds = new Set((ST.bodyChecks || []).filter(c => c.status === 'completed').map(c => c.id));
+  const checks = (ST.bodyMeasurements || []).filter(m => completedIds.has(m.check_id)).slice().sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+  if(checks.length < 2) return { checks };
+  let pair = [checks[0], checks[checks.length-1]];
+  if(range !== 'all'){
+    const cutoff = Date.now() - bodyTrendRangeDays(range) * 86400000;
+    const inRange = checks.filter(c => new Date(c.created_at).getTime() >= cutoff);
+    if(inRange.length >= 2) pair = [inRange[0], inRange[inRange.length-1]];
+  }
+  const [first, last] = pair;
+  return { checks, first, last, days: Math.max(1, Math.round((new Date(last.created_at) - new Date(first.created_at)) / 86400000)) };
+}
+const _bodyMagra = m => (m.weight_kg!=null && m.body_fat_pct!=null) ? m.weight_kg*(1-m.body_fat_pct/100) : null;
+const _bodyGrassa = m => (m.weight_kg!=null && m.body_fat_pct!=null) ? m.weight_kg*(m.body_fat_pct/100) : null;
+const _BODY_CONFRONTO = [
+  { name:'Peso',            unit:'kg', get: m => m.weight_kg,      metrica:'peso' },
+  { name:'Vita',            unit:'cm', get: m => m.waist_cm,       metrica:'vita' },
+  { name:'Fianchi',         unit:'cm', get: m => m.hips_cm,        metrica:'fianchi' },
+  { name:'Petto',           unit:'cm', get: m => m.chest_cm,       metrica:'petto' },
+  { name:'BF%',             unit:'%',  get: m => m.body_fat_pct,   metrica:'bf' },
+  { name:'Massa magra',     unit:'kg', get: _bodyMagra,                  metrica:'magra' },
+  { name:'Massa grassa',    unit:'kg', get: _bodyGrassa,                   metrica:'grassa' },
+  { name:'Grasso viscerale',unit:'',   get: m => m.visceral_fat,   metrica:'viscerale' },
+];
+
 function renderBodyTrend(){
   const timeline = getUnifiedBodyTimeline();   // DESC
   const uData    = getLatestBodyData();
@@ -1648,9 +1675,8 @@ function renderBodyTrend(){
         }
         complHTML = `<div style="font-size:12px;color:var(--t2);font-family:var(--font-mono);margin-top:12px;padding-top:10px;border-top:1px solid var(--s2);">${txt}</div>`;
       }
-      const v5 = document.documentElement.classList.contains('v5');   // veste nuova: il titolo fuori dal riquadro
-      sec1 = `${v5 ? '<h2 class="sez5">Progresso verso l\'obiettivo</h2>' : ''}<div class="trend-card">
-        ${v5 ? '' : `<div style="font-size:13px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin-bottom:8px;">Progresso verso l'obiettivo</div>`}
+      sec1 = `<div class="trend-card">
+        <div style="font-size:13px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin-bottom:8px;">Progresso verso l'obiettivo</div>
         ${heroLine}${targetLine}${barHTML}${complHTML}
       </div>`;
     }
@@ -1660,21 +1686,8 @@ function renderBodyTrend(){
   let sec2 = '';
   {
     const H = uData.height_cm ?? ST.profile?.height_cm ?? null;
-    const metricDefs = [
-      { name:'Peso',            unit:'kg', col:'#854F0B', get: r => r.weight_kg, metrica:'peso', precise: true },
-      { name:'Vita',            unit:'cm', col:'#854F0B', get: r => r.waist_cm,  metrica:'vita', precise: true },
-      { name:'BF%',             unit:'%',  col:'#854F0B', get: r => r.bf_pct,    metrica:'bf' },
-      { name:'Massa magra',     unit:'kg', col:'#2A7A6F', get: r => (r.weight_kg!=null && r.bf_pct!=null) ? r.weight_kg*(1-r.bf_pct/100) : null, metrica:'magra' },
-      { name:'Massa grassa',    unit:'kg', col:'#854F0B', get: r => (r.weight_kg!=null && r.bf_pct!=null) ? r.weight_kg*(r.bf_pct/100) : null,   metrica:'grassa' },
-      { name:'Fianchi',         unit:'cm', col:'#854F0B', get: r => r.hip_cm,    metrica:'fianchi', precise: true },
-      { name:'Petto',           unit:'cm', col:'#854F0B', get: r => r.chest_cm,  metrica:'petto', precise: true },
-      { name:'Grasso viscerale',unit:'',   col:'#854F0B', get: r => r.visceral_fat, metrica:'viscerale' },
-      { name:'BMI',             unit:'',   col:'#854F0B', get: r => (H && r.weight_kg!=null) ? r.weight_kg/((H/100)**2) : null, metrica:'bmi' },
-    ];
-    // Stile 040 (1 novembre 2026), a veste accesa: il peso sta gia' in «Progresso verso l'obiettivo» (numero, obiettivo,
-    // quanto e' cambiato nell'intervallo): qui non si ripete
-    const v5Evoluzione = document.documentElement.classList.contains('v5');
-    const cards = metricDefs.filter(def => !(v5Evoluzione && def.metrica === 'peso')).map(def => {
+    const metricDefs = _bodyMetriche(H);
+    const cards = metricDefs.map(def => {
       const fmt = def.precise ? fmtMeasure : fmtMetric;
       const pts  = filtered.filter(r => { const v = def.get(r); return v != null && !isNaN(v); });
       const vals = pts.map(def.get);
@@ -1703,7 +1716,7 @@ function renderBodyTrend(){
       </div>`;
     }).filter(Boolean).join('');
     if(cards){
-      sec2 = `${document.documentElement.classList.contains('v5') ? '<h2 class="sez5">Evoluzione del corpo</h2>' : `<div style="font-size:13px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin:4px 0 10px;">Evoluzione del corpo</div>`}
+      sec2 = `<div style="font-size:13px;font-weight:700;color:var(--t1);font-family:var(--font-sans);margin:4px 0 10px;">Evoluzione del corpo</div>
         <div class="trend-metric-grid">${cards}</div>`;
     }
   }
@@ -1711,36 +1724,9 @@ function renderBodyTrend(){
   // ══ SEZIONE 3 — Confronto check fisici M2 ══
   let sec3 = '';
   {
-    const completedIds = new Set((ST.bodyChecks || []).filter(c => c.status === 'completed').map(c => c.id));
-    // check completed con misure, ordinati cronologicamente ASC
-    const checks = (ST.bodyMeasurements || [])
-      .filter(m => completedIds.has(m.check_id))
-      .slice()
-      .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+    const { checks, first, last, days } = _bodyCoppiaCheck(range);
     if(checks.length >= 2){
-      // selezione coppia: nel range se ≠ 'all' e ce ne sono ≥2, altrimenti primo/ultimo assoluti
-      let pair = [checks[0], checks[checks.length-1]];
-      if(range !== 'all'){
-        const cutoff = Date.now() - bodyTrendRangeDays(range) * 86400000;
-        const inRange = checks.filter(c => new Date(c.created_at).getTime() >= cutoff);
-        if(inRange.length >= 2) pair = [inRange[0], inRange[inRange.length-1]];
-      }
-      const [first, last] = pair;
-      const days = Math.max(1, Math.round((new Date(last.created_at) - new Date(first.created_at)) / 86400000));
-      // metriche confrontabili: nome, valore-getter dalla riga body_measurements
-      const lean = m => (m.weight_kg!=null && m.body_fat_pct!=null) ? m.weight_kg*(1-m.body_fat_pct/100) : null;
-      const fat  = m => (m.weight_kg!=null && m.body_fat_pct!=null) ? m.weight_kg*(m.body_fat_pct/100) : null;
-      const cmpDefs = [
-        { name:'Peso',            unit:'kg', get: m => m.weight_kg,      metrica:'peso' },
-        { name:'Vita',            unit:'cm', get: m => m.waist_cm,       metrica:'vita' },
-        { name:'Fianchi',         unit:'cm', get: m => m.hips_cm,        metrica:'fianchi' },
-        { name:'Petto',           unit:'cm', get: m => m.chest_cm,       metrica:'petto' },
-        { name:'BF%',             unit:'%',  get: m => m.body_fat_pct,   metrica:'bf' },
-        { name:'Massa magra',     unit:'kg', get: lean,                  metrica:'magra' },
-        { name:'Massa grassa',    unit:'kg', get: fat,                   metrica:'grassa' },
-        { name:'Grasso viscerale',unit:'',   get: m => m.visceral_fat,   metrica:'viscerale' },
-      ];
-      const rows = cmpDefs.map(def => {
+      const rows = _BODY_CONFRONTO.map(def => {
         const a = def.get(first), b = def.get(last);
         if(a == null || b == null) return '';
         const delta = b - a;
@@ -1803,8 +1789,7 @@ function getBlockCheckReminder(opts){
 function _bodyCheckCtaHTML(){
   const inCorso = (ST.bodyChecks || []).some(c => c.status === 'in_progress');
   const label = inCorso ? 'Riprendi check fisico →' : 'Nuovo check fisico →';
-  const v5 = document.documentElement.classList.contains('v5');
-  const btn = (full) => `<button${v5 ? ' class="b5-cta"' : ''} onclick="m2EntryIntro();" style="${full ? 'width:100%;margin-top:10px;' : ''}padding:10px 16px;background:#5E4A7A;color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;white-space:nowrap;">${label}</button>`;
+  const btn = (full) => `<button onclick="m2EntryIntro();" style="${full ? 'width:100%;margin-top:10px;' : ''}padding:10px 16px;background:#5E4A7A;color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;font-family:var(--font-sans);cursor:pointer;white-space:nowrap;">${label}</button>`;
   const rem = getBlockCheckReminder();
   if(rem){
     const quando = rem.giorniDaUltimo === null
@@ -1819,29 +1804,6 @@ function _bodyCheckCtaHTML(){
   }
   return `<div style="margin:12px 16px 0;display:flex;justify-content:flex-end;">${btn(false)}</div>`;
 }
-// Giro 2 del Body (schizzo approvato da Ignazio il 31/10/2026), solo con html.v5: il «Nuovo check fisico» largo in cima ai tre tab
-// diventa una riga sottile col puntino del Body, e c'è solo quando c'è da farlo, con le stesse parole della Home (checkDaFareV5:
-// primo check, in ritardo, oggi; niente in pausa delle pesate) o quando un check è rimasto a metà. Chi vuole il check fuori tempo
-// lo trova nel tab Check. Il tocco apre lo stesso m2EntryIntro di sempre.
-function _bodyCheckRigaV5(){
-  const inCorso = (ST.bodyChecks || []).some(c => c.status === 'in_progress');
-  const testo = inCorso ? 'Riprendi il check fisico' : (typeof checkDaFareV5 === 'function' ? checkDaFareV5() : null);
-  if(!testo) return '';
-  return `<div class="b5-gruppo"><button class="b5-check-riga" onclick="m2EntryIntro();"><span><span class="home-v2-dafare-pt" style="background:var(--z-body);"></span>${testo}</span><span class="b5-check-chev" aria-hidden="true">›</span></button></div>`;
-}
-// La testata del Body nella tinta della zona (veste nuova, Giro 1): la data, il titolo e le quattro schede, con gli stessi tocchi
-// delle linguette di prima (giro 2, 31 ottobre 2026: via fuoco, peso, ⚙ ed Esci dalla testata, stanno in Home e nelle Impostazioni).
-function _testaBodyV5(tab, tabs){
-  const oggi = new Date();
-  const data = `${['DOM','LUN','MAR','MER','GIO','VEN','SAB'][oggi.getDay()]} ${oggi.getDate()} ${['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'][oggi.getMonth()]}`;
-  return `
-    <div class="b5-testa">
-      <div class="t5-su"><span class="n5-sopra">${data}</span></div>
-      <h1 class="t5-titolo">Body</h1>
-      <nav class="t5-seg">${tabs.map(t => `<button class="${tab === t.id ? 'on' : ''}" onclick="ST.bodyTab='${t.id}';renderBody();">${t.label}</button>`).join('')}</nav>
-    </div>`;
-}
-
 // ── Tab Energia: l'andamento di energia, stress, sonno e riposini (Home 170 passo 2, 14 ottobre 2026) ──
 // Scelte di Ignazio: nel tab Body, linee come la Tendenza, il valore del mattino di «Come stai oggi»
 // (daily_log) come primo punto di ogni giorno, poi le rilevazioni di «Come stai adesso?».
@@ -1987,12 +1949,14 @@ function renderBody(){
     { id:'energia',  label:'Energia' },
     { id:'analisi',  label:'Analisi' },   // Body 160: le analisi del sangue (app/analisi.js)
   ];
-  // La veste nuova, Giro 1 del Body (schizzo approvato da Ignazio il 29/10/2026): con html.v5 le schede stanno nella testata della zona
-  // (_testaBodyV5) e le sezioni hanno i titoli fuori dai riquadri; a veste spenta l'HTML è quello di prima.
+  // La veste «verde unico» (26 dicembre 2026): la pagina la disegna app/body_scala.js; qui sotto quella di prima
   const v5 = document.documentElement.classList.contains('v5');
-  const navHTML = v5 ? _testaBodyV5(tab, tabs) : `<nav class="nutrition-subnav">
+  const pagina = document.getElementById('page-body');
+  const navHTML = `<nav class="nutrition-subnav">
     ${tabs.map(t=>`<button class="nsn-pill${tab===t.id?' active':''}" onclick="ST.bodyTab='${t.id}';renderBody();">${t.label}</button>`).join('')}
   </nav>`;
+
+  if(v5 && (ST.bodyLogs === null || ST.bodyMeasurements === null)){ pagina.innerHTML = bodyScalaHTML(tab, { caricando:true }); return; }
 
   let body = '';
 
@@ -2029,6 +1993,7 @@ function renderBody(){
     if(fitdaysLettura.fresca) Object.assign(todayLog, caselle);
     else Object.keys(caselle).forEach(k => { if(todayLog[k] == null) todayLog[k] = caselle[k]; });
   }
+  if(v5){ pagina.innerHTML = bodyScalaHTML(tab, { giorno: giornoLog, valori: todayLog, fitdays: fitdaysLettura }); return; }
   // Dati unificati body_logs + body_measurements
   const uData     = getLatestBodyData();
   const uTimeline = getUnifiedBodyTimeline();
@@ -2099,15 +2064,14 @@ function renderBody(){
     const fv  = (val, def='') => val != null ? val : def;
     const adv = ST.bodyAdvOpen;
 
-    // giro 2 (31 ottobre 2026): a veste accesa la data della pesata sta nel titolo di sezione e accanto al numero c'è «Pesati ora»
-    body = `${v5 ? `<h2 class="sez5"><span>Il peso</span>${wDate ? `<span class="sez5-dx">${fmtDate(wDate)}</span>` : ''}</h2>` : ''}
-      <div class="b5-peso" style="background:var(--s1);border:1px solid var(--b1);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);">
-        <div class="b5-peso-riga" style="display:flex;align-items:baseline;gap:4px;margin-bottom:12px;">
+    body = `
+      <div style="background:var(--s1);border:1px solid var(--b1);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);">
+        <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:12px;">
           <span style="font-size:28px;font-weight:700;font-family:var(--font-mono);color:var(--t1);line-height:1;">${w ?? '—'}</span>
           ${w ? `<span style="font-size:13px;font-family:var(--font-mono);color:var(--t3);">kg</span>` : ''}
           ${wTrend}
           <span style="flex:1;"></span>
-          ${v5 ? `<button class="b5-pesati" onclick="openWeighInSheet()">Pesati ora</button>` : `<span style="font-size:11px;color:var(--t3);font-family:var(--font-mono);">${wDate ? fmtDate(wDate) : ''}</span>`}
+          <span style="font-size:11px;color:var(--t3);font-family:var(--font-mono);">${wDate ? fmtDate(wDate) : ''}</span>
         </div>
         ${wProgressHTML}
         ${waistProgressHTML}
@@ -2149,10 +2113,9 @@ function renderBody(){
         </div>`;
       })()}
 
-      ${v5 ? '<h2 class="sez5">Le misure</h2>' : ''}
-      <div class="b5-misure" style="background:var(--s1);border:1px solid var(--b1);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);">
+      <div style="background:var(--s1);border:1px solid var(--b1);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <div class="b5-misure-titolo" style="font-size:14px;font-weight:700;color:var(--t1);font-family:var(--font-sans);">${v5 ? 'Giorno' : 'Misure col metro e bilancia'}</div>
+          <div style="font-size:14px;font-weight:700;color:var(--t1);font-family:var(--font-sans);">Misure col metro e bilancia</div>
           <input id="bl-date" type="date" value="${giornoLog}" max="${today}" onchange="bodyLogSetDate(this.value)" aria-label="Giorno delle misure"
             style="padding:6px 8px;border:1px solid var(--b1);border-radius:var(--r);font-size:12px;font-family:var(--font-mono);background:var(--s2);color:var(--t1);outline:none;">
         </div>
@@ -2161,12 +2124,12 @@ function renderBody(){
           ${ST.fitdaysBusy ? 'Sto leggendo il report…' : `Leggi il report Fitdays con ${COACH_NAME} →`}
           <input id="bl-fitdays-file" type="file" accept="image/*,application/pdf" onchange="leggiReportFitdays(this)" ${ST.fitdaysBusy ? 'disabled' : ''} style="display:none;">
         </label>` : ''}
-        <div style="display:grid;grid-template-columns:${v5 ? '1fr' : '1fr 1fr'};gap:10px;margin-bottom:10px;">
-          ${v5 ? `<input id="bl-weight" type="hidden" value="${fitdaysLettura ? fv(todayLog.weight_kg) : ''}">` : `<div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
             <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px;">Peso (kg)</label>
             <input id="bl-weight" type="number" step="0.01" min="40" max="200" value="${fv(todayLog.weight_kg)}" placeholder="es. 72.5"
               style="width:100%;padding:8px 10px;border:1px solid var(--b1);border-radius:var(--r);font-size:14px;font-family:var(--font-mono);background:var(--s2);color:var(--t1);box-sizing:border-box;outline:none;">
-          </div>`}
+          </div>
           <div>
             <label style="font-size:10px;color:var(--t3);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px;">Vita (cm)</label>
             <input id="bl-waist" type="number" step="0.1" min="50" max="200" value="${fv(todayLog.waist_cm)}" placeholder="es. 89"
@@ -2234,12 +2197,12 @@ function renderBody(){
         </div>`}
 
         ${fitdaysCardHTML(fitdaysLettura)}
-        <button class="b5-salva" onclick="saveBodyLog();" ${ST.bodySaving?'disabled':''}
+        <button onclick="saveBodyLog();" ${ST.bodySaving?'disabled':''}
           style="width:100%;padding:12px;margin-top:10px;background:#854F0B;color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:700;font-family:var(--font-sans);cursor:${ST.bodySaving?'default':'pointer'};${ST.bodySaving?'opacity:.6;':''}">
           ${ST.bodySaving ? 'Salvataggio...' : 'Salva misure'}
         </button>
       </div>
-      ${v5 ? _ultimiLogV5HTML() : _ultimiLogHTML()}
+      ${_ultimiLogHTML()}
     `;
 
   } else if(tab === 'check'){
@@ -2248,15 +2211,7 @@ function renderBody(){
       .sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
 
     if(completedChecks.length === 0){
-      // giro 2 (31 ottobre 2026), a veste accesa: il riquadro in alto e non a metà schermo, il tasto nel viola del Body (b5-cta,
-      // l'unico «Nuovo check fisico» della pagina), il testo dice a cosa serve il check
-      body = v5 ? `
-        <div class="b5-vuoto">
-          <div class="b5-vuoto-tondo" aria-hidden="true">🧍</div>
-          <h3>Nessun check fisico ancora</h3>
-          <p>Foto, misure ed esami ogni sei settimane: servono a ${COACH_NAME} per calibrare il piano.</p>
-          <button class="b5-cta" onclick="m2EntryIntro();">Nuovo check fisico →</button>
-        </div>` : `
+      body = `
         <div style="display:flex;align-items:center;justify-content:center;min-height:60vh;padding:24px;">
           <div style="background:var(--s1);border:1px solid var(--b1);border-radius:var(--r-lg);padding:32px 24px;text-align:center;width:100%;box-shadow:var(--shadow);">
             <div style="width:48px;height:48px;border-radius:50%;background:#EDE9F8;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
@@ -2305,7 +2260,7 @@ function renderBody(){
     body = renderBodyAnalisi();
   }
 
-  document.getElementById('page-body').innerHTML = navHTML + (v5 ? _bodyCheckRigaV5() : _bodyCheckCtaHTML()) + avvisoLettura + body + versionFooter();
+  document.getElementById('page-body').innerHTML = navHTML + _bodyCheckCtaHTML() + avvisoLettura + body + versionFooter();
 }
 
 // ─── STEP D.1 (22 mag 2026): Modal pesata "Pesati ora" ───

@@ -34,8 +34,8 @@ function homeRinvia(chiave, tuttoIlGiorno){
 
 // ── Conferma e salto con un tocco (le stesse scritture del foglio «Da confermare») ──
 let _hsInCorso = null;
-// Gli stessi tasti stanno nella scheda «Adesso» della Home e di Nutrition: si ridisegna la pagina da cui si è toccato
-function _hsRidisegna(){ if(ST.page === 'oggi') renderOggi(); else renderHome(); }
+// Gli stessi tasti stanno nella scheda «Adesso» della Home di Nutrition e di Body: si ridisegna la pagina da cui si è toccato
+function _hsRidisegna(){ if(ST.page === 'oggi') renderOggi(); else if(ST.page === 'body') renderBody(); else renderHome(); }
 async function homeConferma(id){
   if(_hsInCorso) return;
   const v = confermaVoci().find(x => x.id === id);

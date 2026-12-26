@@ -168,12 +168,15 @@ function _anTabellaHTML(valori, righe){
       <span class="b5-log-data">Tutti i valori</span>
       <span class="b5-log-valori">${valori.length} × ${righe.length} date</span><span class="b5-check-chev" aria-hidden="true">${aperta ? '⌄' : '›'}</span></button>`;
   if(!aperta) return `<h2 class="sez5">La tabella</h2><div class="b5-gruppo an-tab-gruppo">${testa}</div>`;
+  return `<h2 class="sez5">La tabella</h2><div class="b5-gruppo an-tab-gruppo an-tab-aperta">${testa}${_anTabellaCorpo(valori, righe)}</div>`;
+}
+function _anTabellaCorpo(valori, righe){
   const date = righe.map(r => r.test_date);   // dalla più recente
   const corpo = valori.map(x => {
     const per = new Map(x.serie.map(p => [p.date, p]));
     return `<tr><th scope="row">${esc(x.label)}<small>${esc(x.unita)}</small></th>${date.map(d => { const p = per.get(d); const s = p ? ZTEsami.fuoriFascia(p.valore, p.fascia) : null; return `<td${s ? ' class="an-fuori"' : ''}>${p ? esc(_anIt(p.valore)) : '·'}</td>`; }).join('')}</tr>`;
   }).join('');
-  return `<h2 class="sez5">La tabella</h2><div class="b5-gruppo an-tab-gruppo an-tab-aperta">${testa}<div class="an-tab-scroll"><table class="an-tab"><thead><tr><th scope="col">Esame</th>${date.map(d => `<th scope="col">${esc(_anDataBreve(d))}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div></div>`;
+  return `<div class="an-tab-scroll"><table class="an-tab"><thead><tr><th scope="col">Esame</th>${date.map(d => `<th scope="col">${esc(_anDataBreve(d))}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div>`;
 }
 
 function _anRigaHTML(r, righe){
@@ -184,7 +187,11 @@ function _anRigaHTML(r, righe){
   const riga = `<button type="button" class="b5-log-riga an-riga${aperta ? ' an-aperta' : ''}" onclick="apriAnalisi('${esc(r.id)}')" aria-expanded="${aperta}">
       <span class="b5-log-data">${_anDataRiga(r.test_date)}${r.donazione ? ' <small>donazione</small>' : ''}</span>
       <span class="b5-log-valori">${valori.length} valor${valori.length === 1 ? 'e' : 'i'}${fuori ? ` · ${fuori} fuori fascia` : ''}</span><span class="b5-check-chev" aria-hidden="true">${aperta ? '⌄' : '›'}</span></button>`;
-  if(!aperta) return riga;
+  return aperta ? riga + _anDettaglioHTML(r, righe) : riga;
+}
+// Il prelievo aperto: i valori con la fascia e la differenza dalla volta prima, Pirsi, i tasti
+function _anDettaglioHTML(r, righe){
+  const valori = ZTEsami.daRiga(r), sesso = _anSesso();
   const prec = _anPrecedente(righe, r);
   const precValori = prec ? ZTEsami.daRiga(prec) : [];
   const dettaglio = valori.map(v => {
@@ -198,7 +205,7 @@ function _anRigaHTML(r, righe){
       </div>`;
   }).join('');
   const pirsi = _anPirsiHTML(r, prec);
-  return riga + `<div class="an-dettaglio">
+  return `<div class="an-dettaglio">
       ${dettaglio || `<div style="font-size:12px;color:var(--t3);font-family:var(--font-mono);">Nessun valore registrato per questa data.</div>`}
       ${pirsi}
       <div class="an-medico">${BLOOD_MEDICO}${r.notes ? ` · ${esc(r.notes)}` : ''}</div>
