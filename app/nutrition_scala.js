@@ -15,7 +15,7 @@ const _nsArticolo = (slot) => slot === 'pranzo' ? 'il' : /^snack_m/.test(slot) ?
 const _nsPiu = (n, uno, tanti) => `${fmtNum(n)} ${n === 1 ? uno : tanti}`;
 
 function _nsTesta(attiva){
-  const schede = [['oggi', 'Oggi'], ['integratori', 'Integratori'], ['analisi', 'Analisi'], ['piano', 'Piano']];
+  const schede = [['oggi', 'Oggi'], ['integratori', 'Integratori'], ['analisi', 'Analisi'], ['ricette', 'Ricette'], ['piano', 'Piano']];
   return `<header class="ns-testa"><h1>Nutrition</h1><nav class="ns-schede" aria-label="Schede di Nutrition">${schede.map(([id, n]) =>
     `<button class="${id === attiva ? 'on' : ''}"${id === attiva ? ' aria-current="page"' : ''} onclick="showPage('${id}')">${n}</button>`).join('')}</nav></header>`;
 }

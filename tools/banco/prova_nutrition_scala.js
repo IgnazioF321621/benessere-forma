@@ -42,7 +42,7 @@ const pulito = (e) => /\bAI\b|NaN|undefined|null|Infinity/.test(e.textContent);
 (async () => {
   { // Oggi
     const { W, ST, q, tt, tocca, fai, supa, pag } = await app('14:00');
-    atteso('Oggi: quattro schede, un cerchio solo, un solo tasto pieno', [tt('.ns-schede button'), tt('.ns-cerchio').length, tt('.hs-vai').length], [['Oggi', 'Integratori', 'Analisi', 'Piano'], 1, 1]);
+    atteso('Oggi: quattro schede, un cerchio solo, un solo tasto pieno', [tt('.ns-schede button'), tt('.ns-cerchio').length, tt('.hs-vai').length], [['Oggi', 'Integratori', 'Analisi', 'Ricette', 'Piano'], 1, 1]);
     atteso('il cerchio dice le kcal che restano', /1\.880/.test(tt('.ns-cerchio')[0]) && /restano oggi/.test(tt('.ns-cerchio')[0]), true);
     atteso('Adesso è il pranzo del piano', [tt('.ns-adesso h2')[0], tt('.hs-vai')[0]], ['Riso e pollo', 'Conferma il pranzo']);
     atteso('tre macro con quello che resta', tt('.ns-mr').length, 3);
