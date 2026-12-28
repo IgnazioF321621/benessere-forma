@@ -312,6 +312,7 @@ function nutritionPianoHTML(dati){
   }).join('');
   const detox = !!getDay(todayKey()).fasting, pesate = ST.bodyLogs === null ? [] : getWeighIns(), kg = pesate[0] ? pesate[0].weight_kg : (ST.profile || {}).weight_kg;
   const altro = `<div class="ns-4 ns-altro"><div class="hs-riga"><span class="hs-riga-testo"><b>Giorno detox</b><small>${detox ? 'Oggi digiuno: acqua, tè e caffè senza zucchero' : 'Oggi niente pasti, solo acqua, tè e caffè'}</small></span><button type="button" class="ns-leva" role="switch" aria-checked="${detox}" aria-label="Giorno detox" onclick="toggleDetoxOggi()"><i></i></button></div>
+    ${pianoRicetteRigaHTML()}
     ${_hsRiga(`Che cosa sa ${COACH_NAME} dei tuoi gusti`, 'Impara dai pasti e dalle sostituzioni', _hsBtn('Vedi', 'nsGusti()'))}
     ${_hsRiga(kg != null ? `Peso ${kgEsatto(kg)} kg` : 'Peso', kg != null ? `Il piano ne tiene conto. ${pesoOgni === 'Libero' ? 'Ti pesi quando vuoi' : 'Ti pesi ' + pesoOgni.toLowerCase()}` : 'Nessuna pesata ancora: comincia da oggi', _hsLinea(pesate) + _hsBtn('Pesati', 'openWeighInSheet()'))}
     ${_hsRiga([obiettivo, kcal].filter(Boolean).join(', ') || 'Obiettivi del piano', macro ? `Carboidrati ${macro[0]}, proteine ${macro[1]}, grassi ${macro[2]} per cento` : 'Da scegliere nelle impostazioni', _hsBtn('Modifica', 'openSettingsModal()'))}</div>`;

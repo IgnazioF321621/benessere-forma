@@ -102,13 +102,16 @@ function _ricettaApriFoglio(stato){
     _ricettaFoglioDisegna();
   }).then(() => { _ricettaFoglio = null; });
 }
-function ricettaApri(id){ if(_ricetteMemoria().some(r => r.id === id)) _ricettaApriFoglio({ vista: 'leggi', id, porzioni: 1 }); }
+// piano = gli ingredienti con le dosi di un pasto del piano (app/piano_ricette.js): la ricetta si apre su quelle
+function ricettaApri(id, piano){ if(_ricetteMemoria().some(r => r.id === id)) _ricettaApriFoglio({ vista: 'leggi', id, piano, porzioni: piano ? 0 : 1 }); }
+const _ricettaVista = (f, r) => f.piano && !f.porzioni ? { ...r, ingredienti: f.piano } : r;
 function ricettaNuova(){ _ricettaApriFoglio({ vista: 'testo', testo: '' }); }
 
 const _rcTasto = (cosa, testo, classe, arg) => `<button type="button" class="${classe}" data-rc="${cosa}"${arg != null ? ` data-arg="${esc(String(arg))}"` : ''}>${testo}</button>`;
 const _rcPrimo = 'btn btn-primary btn-full', _rcAltro = 'btn btn-ghost btn-full';
 
-function _ricettaLeggiHTML(f, r){
+function _ricettaLeggiHTML(f, ricetta){
+  const r = _ricettaVista(f, ricetta), nelPiano = r !== ricetta;
   const manca = _dispensaMemoria().some(d => d.in_casa) ? dispensaManca(r) : [];
   const t = ricettaTotali(r), pezzo = (titolo, testo) => testo ? `<h4>${titolo}</h4><p>${esc(testo)}</p>` : '';
   const slot = f.scegli ? `<h4>Che pasto era?</h4><div class="rc-scelte">${MEAL_SLOTS.map(s => _rcTasto('slot', s.label, 'rc-pill', s.id)).join('')}</div>` : '';
@@ -117,9 +120,9 @@ function _ricettaLeggiHTML(f, r){
     : (f.scegli ? '' : _rcTasto('mangiata', 'L\'ho mangiata', _rcPrimo)) + `<div class="rc-due">${_rcTasto('modifica', 'Modifica', _rcAltro)}${_rcTasto('togli', 'Togli', _rcAltro)}</div>`;
   return `<h3>${esc(r.nome)}</h3><p class="rc-sotto">${[r.tempo_min ? `${r.tempo_min} minuti` : '', ...r.tag].filter(Boolean).map(esc).join(' · ')}</p>
     <div class="rc-valori">${[['kcal', t.kcal, ''], ['proteine', t.protein, ' g'], ['carboidrati', t.carbs, ' g'], ['grassi', t.fat, ' g']].map(([n, v, u]) => `<span><b>${fmtNum(v)}${u}</b>${n}</span>`).join('')}</div>
-    <p class="rc-sotto">Valori stimati, per una porzione</p>
-    <div class="rc-testa"><h4>Ingredienti</h4><div class="rc-scelte">${[1, 2].map(n => `<button type="button" class="rc-pill" data-rc="porzioni" data-arg="${n}" aria-pressed="${f.porzioni === n}">${n === 1 ? '1 porzione' : '2 porzioni'}</button>`).join('')}</div></div>
-    <ul class="rc-ing">${r.ingredienti.map(i => `<li><span>${esc(i.name)}${manca.includes(i.name) ? '<small>non in casa</small>' : ''}</span><b>${_ricettaQta(i, f.porzioni)}</b></li>`).join('')}</ul>
+    <p class="rc-sotto">Valori stimati, ${nelPiano ? 'per la porzione del piano' : 'per una porzione'}</p>
+    <div class="rc-testa"><h4>Ingredienti</h4><div class="rc-scelte">${(f.piano ? [0, 1, 2] : [1, 2]).map(n => `<button type="button" class="rc-pill" data-rc="porzioni" data-arg="${n}" aria-pressed="${f.porzioni === n}">${n ? (f.piano ? n : n === 1 ? '1 porzione' : '2 porzioni') : 'Nel piano'}</button>`).join('')}</div></div>
+    <ul class="rc-ing">${r.ingredienti.map(i => `<li><span>${esc(i.name)}${manca.includes(i.name) ? '<small>non in casa</small>' : ''}</span><b>${_ricettaQta(i, f.porzioni || 1)}</b></li>`).join('')}</ul>
     ${r.procedura.length ? `<h4>Procedura</h4><ol class="rc-passi">${r.procedura.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
     ${pezzo('Spezie', r.spezie)}${pezzo('Varianti', r.varianti)}${slot}
     <div class="rc-tasti">${tasti}${_rcTasto('chiudi', 'Chiudi', _rcAltro)}</div>`;
@@ -219,7 +222,7 @@ async function _ricettaTocco(cosa, arg){
     if(await chiediConferma(`«${r.nome}» esce dal ricettario. I pasti già registrati restano.`, { titolo: 'Togliere la ricetta?', ok: 'Togli', pericolo: true })) await ricettaStato(r.id, 'scartata');
     return;
   }
-  if(cosa === 'slot'){ await fai(() => ricettaMangiata(r, arg)).then(ok => { if(ok) f.chiudi(null); }); return; }
+  if(cosa === 'slot'){ await fai(() => ricettaMangiata(_ricettaVista(f, r), arg)).then(ok => { if(ok) f.chiudi(null); }); return; }
   if(cosa === 'altra'){ f.vista = 'idea'; f.box.scrollTop = 0; }
   if(cosa === 'idea'){
     await fai(async () => {

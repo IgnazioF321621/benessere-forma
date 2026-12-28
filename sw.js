@@ -40,6 +40,7 @@ const APP_FILES = [
   'app/conferma.js',
   'app/ricette.js',
   'app/dispensa.js',
+  'app/piano_ricette.js',
   'app/analisi.js',
 ];
 

@@ -31,6 +31,7 @@ node tools/banco/funzioni_morte.js  # funzioni dichiarate e mai chiamate: deve d
 node tools/banco/prova_versione_nuova.js  # versione nuova: striscia «tocca per aggiornare», mai ricarica da sola, in allenamento aspetta; la versione si legge dalla pagina in rete (APP_VERSION), non solo da sw.js (Fondamenta 140)
 node tools/banco/prova_ricette.js  # il ricettario (Nutrition 300): proposte da confermare, porzioni, «L'ho mangiata», modifica, ricetta incollata, senza rete; con FOTO e SEMI fotografa le pagine
 node tools/banco/prova_dispensa.js  # «Cosa ho in casa» (Nutrition 310): confronto dei nomi, ricette fattibili, segnare e aggiungere, idea di Pirsi, senza rete, rifiuto del database
+node tools/banco/prova_piano_ricette.js  # le ricette nel piano di Pirsi (Nutrition 320): scelta, porzioni, prompt e suo peso, risposte sbagliate del coach, «Da confermare» con gli ingredienti veri
 node tools/banco/prova_senza_rete.js  # senza rete: pasti, digiuni, integratori presi e pesate in coda, inviati al ritorno della rete; striscia «Sei senza rete»; errore dell'API non in coda (Fondamenta 120)
 node tools/banco/prova_tabella_unica.js  # una tabella sola per le serie (training_logs, id del telefono, coda unica), codice esercizio e supplement_id scritti e letti, scrivi-o-aggiorna per allenamenti e misure, vecchia WS-QUEUE tolta (Fondamenta 070/080/090)
 node tools/banco/prova_privacy.js  # informativa prima del primo accesso, consenso prima che le foto partano, niente nome nei testi al coach, «Scarica i miei dati» (Fondamenta 170)
