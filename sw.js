@@ -39,6 +39,7 @@ const APP_FILES = [
   'app/notifiche.js',
   'app/conferma.js',
   'app/ricette.js',
+  'app/dispensa.js',
   'app/analisi.js',
 ];
 
