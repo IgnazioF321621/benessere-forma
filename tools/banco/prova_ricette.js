@@ -13,7 +13,7 @@ const ricetta = (id, nome, stato, tag, altro = {}) => ({ id, user_id: U, nome, s
   ingredienti: [ing('Ceci', 200, 'g', 240, 14, 34, 4), ing('Uovo', 1, 'pz', 75, 6.5, 0.4, 5)], ...altro });
 const fixture = () => ({ __veri: ['ricette'], profiles: [{ id: U, first_name: 'A', m2_skipped: true, obiettivo: 'ricomposizione', target_kcal: 2300, target_protein: 170, target_carbs: 220, target_fat: 75 }], meals: [], meal_items: [], fasting_days: [],
   supplements: [], supplement_packages: [], supplement_package_items: [], supplements_log: [], weight_logs: [], body_logs: [], body_measurements: [], body_checks: [],
-  ricette: [ricetta('r1', 'Ceci e uovo', 'proposta', ['Veloce', 'Vegetariana']), ricetta('r2', 'Burger', 'confermata', ['Vegetariana']), ricetta('r3', 'Tonno', 'confermata', ['Pesce']), ricetta('r4', 'Vecchia', 'scartata', []), { ...ricetta('x', 'Di un altro', 'confermata', []), user_id: 'u2' }] });
+  dispensa: [], ricette: [ricetta('r1', 'Ceci e uovo', 'proposta', ['Veloce', 'Vegetariana']), ricetta('r2', 'Burger', 'confermata', ['Vegetariana']), ricetta('r3', 'Tonno', 'confermata', ['Pesce']), ricetta('r4', 'Vecchia', 'scartata', []), { ...ricetta('x', 'Di un altro', 'confermata', []), user_id: 'u2' }] });
 async function app(t = fixture()){
   const b = boot(t, { now: OGGI + 'T14:00:00', locale: { zt_v5: '1' } }); await b.avviato;
   const W = b.win, ST = W.eval('ST'), D = W.document;
@@ -26,7 +26,7 @@ async function app(t = fixture()){
 }
 (async () => {
   { const { W, ST, D, tt, tocca, t, supa } = await app();
-    atteso('la scheda: titoli delle sezioni, proposte e ricette, niente scartate né altrui', [tt('#page-ricette h2'), tt('#page-ricette .hs-riga-testo b')], [['Da confermare', 'Le mie ricette'], ['Ceci e uovo', 'Burger', 'Tonno']]);
+    atteso('la scheda: titoli delle sezioni, proposte e ricette, niente scartate né altrui', [tt('#page-ricette h2'), tt('#page-ricette .hs-riga-testo b')], [['Cosa ho in casa', 'Da confermare', 'Le mie ricette'], ['Segna cosa c\'è in cucina', 'Ceci e uovo', 'Burger', 'Tonno']]);
     atteso('un cerchio solo, conta le confermate', [tt('#page-ricette .ns-cerchio').length, /^2/.test(tt('#page-ricette .ns-cerchio')[0])], [1, true]);
     W.ricetteFiltra('Pesce'); atteso('il filtro per tipo', tt('#page-ricette .ns-4 .hs-riga-testo b'), ['Tonno']); W.ricetteFiltra(null);
     W.ricettaApri('r1');
@@ -35,7 +35,7 @@ async function app(t = fixture()){
     await tocca('porzioni', 2);
     atteso('due porzioni: raddoppiano gli ingredienti, i valori restano per una', [tt('.rc-ing b'), tt('.rc-valori b')[0]], [['400 g', '2 pz'], '315']);
     await tocca('tieni');
-    atteso('«La tengo»: confermata nel database e in pagina, foglio chiuso', [t.ricette[0].stato, tt('#page-ricette h2'), !!D.querySelector('.rc-foglio')], ['confermata', ['Le mie ricette'], false]);
+    atteso('«La tengo»: confermata nel database e in pagina, foglio chiuso', [t.ricette[0].stato, tt('#page-ricette h2'), !!D.querySelector('.rc-foglio')], ['confermata', ['Cosa ho in casa', 'Le mie ricette'], false]);
     W.ricettaApri('r1'); await tocca('porzioni', 2); await tocca('mangiata');
     supa._calls.length = 0; D.querySelector('[data-rc=slot][data-arg=pranzo]').click(); D.querySelector('[data-rc=slot][data-arg=pranzo]').click(); await attendi(200);
     const m = W.getDay(OGGI).meals;
@@ -55,7 +55,7 @@ async function app(t = fixture()){
     atteso('ingrediente nuovo: i valori li stima il coach', [chiamate, r.ingredienti[2].quantity, r.ingredienti[2].kcal], [1, 5.5, 50]);
     // togliere
     W.ricettaApri('r3'); await tocca('togli'); [...D.querySelectorAll('.foglio-overlay button')].find(x => x.textContent === 'Togli').click(); await attendi(80);
-    atteso('«Togli» chiede conferma e scarta', [t.ricette.find(x => x.id === 'r3').stato, tt('#page-ricette .hs-riga-testo b')], ['scartata', ['Burger piccolo', 'Ceci e uovo']]);
+    atteso('«Togli» chiede conferma e scarta', [t.ricette.find(x => x.id === 'r3').stato, tt('#page-ricette .ns-4 .hs-riga-testo b')], ['scartata', ['Burger piccolo', 'Ceci e uovo']]);
     // da un testo incollato
     W.callAI = async (p) => { chiamate = p; return '```json\n{"nome":"Pasta e ceci","tempo_min":20,"ingredienti":[{"name":"Pasta","quantity":80,"unit":"g","kcal":280,"protein":10,"carbs":56,"fat":1}],"procedura":["Cuoci."],"spezie":"Rosmarino","varianti":"","tag":["Veloce","Inventato"]}\n```'; };
     W.ricettaNuova(); D.querySelector('#rc-testo').value = 'pasta e ceci per 2'; await tocca('prepara');
@@ -70,7 +70,7 @@ async function app(t = fixture()){
     t.__rete = false; await W.ricettaStato('r1', 'confermata');
     atteso('senza rete: la scelta resta sul telefono e aspetta in coda', [ST.ricette.find(r => r.id === 'r1').stato, W.codaInAttesa()], ['confermata', 1]);
     await W.ricetteCarica(); atteso('con la coda in attesa non si rilegge il vecchio', ST.ricette.find(r => r.id === 'r1').stato, 'confermata');
-    ST.ricetteDi = null; W.renderRicette(); atteso('riaperta senza rete: le ricette ci sono', tt('#page-ricette .hs-riga-testo b').length, 3);
+    ST.ricetteDi = null; W.renderRicette(); atteso('riaperta senza rete: le ricette ci sono', tt('#page-ricette .hs-riga-testo b').length, 4);
     W.close(); }
   { const { W, ST, t } = await app(); t.__rifiuta = { ricette: { code: '23514', message: 'no' } };
     const ok = await W.ricettaStato('r1', 'confermata');

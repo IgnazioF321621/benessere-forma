@@ -78,6 +78,9 @@ Bucket Storage `biblioteca-gif`: **686 oggetti in 9 cartelle** (misurato 31 agos
 ### `ricette`
 *(28 dicembre 2026, Nutrition 300, migrazione `20261228_300_ricette.sql`)* `id, user_id CASCADE, nome, stato (proposta/confermata/scartata), tempo_min, ingredienti jsonb [{name, quantity, unit, kcal, protein, carbs, fat}], procedura jsonb, spezie, varianti, tag jsonb, created_at, updated_at`. Quantità e valori per UNA porzione. RLS: solo le proprie righe.
 
+### `dispensa`
+*(28 dicembre 2026, Nutrition 310, migrazione `20261228_310_dispensa.sql`)* `id, user_id CASCADE, nome, in_casa boolean, created_at, updated_at`. Gli ingredienti che la persona tiene di solito: c'è o è finito, senza quantità. UNIQUE `(user_id, lower(btrim(nome)))`. RLS: solo le proprie righe.
+
 ### `weekly_plans`
 `id, user_id, week_start, target_kcal/protein/carbs/fat, ai_reasoning, status (draft/active/archived)`. UNIQUE `(user_id, week_start)`. `plan_generation_day` CHECK: solo `'fri'/'sat'/'sun'`.
 

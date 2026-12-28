@@ -4527,7 +4527,8 @@ function _pianoV4F2aBuildPantry(dieta, intolleranze) {
 
 const _PIANOV4_GIORNI_IT = ['', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
 // daGiorno (Nutrition 080): primo giorno ISO da pianificare; 1 = la settimana intera, com'era
-function _pianoV4F2aBuildPrompt(profile, targets, perMeal, daGiorno) {
+// casa (Nutrition 320): ricette confermate e ingredienti in casa, da pianoRicetteDati; senza, il prompt è quello di prima
+function _pianoV4F2aBuildPrompt(profile, targets, perMeal, daGiorno, casa) {
   daGiorno = Math.min(7, Math.max(1, Number(daGiorno) || 1));
   const nGiorni = 8 - daGiorno;
   const dieta = (profile.dieta || '').toString().trim();
@@ -4554,6 +4555,7 @@ function _pianoV4F2aBuildPrompt(profile, targets, perMeal, daGiorno) {
   ];
 
   const pantry = _pianoV4F2aBuildPantry(dieta, intolleranze);
+  const conRicette = !!(casa && casa.quante), ogni = conRicette ? 'Ogni piatto nuovo' : 'Ogni pasto';
 
   return [
     ZTCoachRules.voce(),
@@ -4567,9 +4569,10 @@ function _pianoV4F2aBuildPrompt(profile, targets, perMeal, daGiorno) {
     "BERSAGLI NUTRIZIONALI:",
     targetLines.join("\n"),
     "",
-    "DISPENSA AMMESSA (whitelist per categorie — tutto ciò che NON è qui dentro è VIETATO):",
+    "DISPENSA AMMESSA (whitelist per categorie — tutto ciò che NON è qui dentro è VIETATO" + (conRicette ? ", tranne le ricette dell'utente più sotto" : "") + "):",
     pantry,
     "",
+    ...(casa ? pianoRicettePrompt(casa, nGiorni * 2) : []),
     "REGOLE FERREE (NON NEGOZIABILI, in ordine di priorità):",
     "1. DIVIETO DI INVENZIONE. Usa SOLO ingredienti reali, esistenti in natura, con il loro nome corretto e riconoscibile in italiano. È VIETATO inventare nomi di ingredienti, usare nomi ambigui, accostare termini per costruire ingredienti che non esistono.",
     "2. DIVIETO DI MASCHERAMENTO. È VIETATO \"camuffare\" un ingrediente vietato con un nome che sembra ammesso. ESEMPIO NEGATIVO ESPLICITO: \"pollo di mare\" NON ESISTE — il pollo è carne, non c'è alcun pesce chiamato così; un piatto del genere è una violazione gravissima del regime alimentare ed è inaccettabile. Lo stesso vale per qualunque altro accostamento simile.",
@@ -4581,8 +4584,8 @@ function _pianoV4F2aBuildPrompt(profile, targets, perMeal, daGiorno) {
     "8. BERSAGLI MACRO: le kcal/macro per pasto devono avvicinarsi ai bersagli sopra (oscillazioni ragionevoli ammesse).",
     "9. description: 1 frase concisa che descrive il piatto e i suoi ingredienti principali con nomi corretti e riconoscibili (es. \"Pasta integrale al pesto di basilico con pomodorini e fiocchi di mandorle\").",
     "10. explanation: OBBLIGATORIO per ogni pasto (mai vuoto, mai placeholder generico). 1-2 frasi brevi in italiano, SCRITTE IN PRIMA PERSONA da chi ha scelto quel piatto e ne spiega il motivo (\"ti metto...\", \"ho scelto... perché...\", \"qui punto su...\") — NON una didascalia da menù che descrive il piatto in terza persona, NON un elenco di proprietà degli ingredienti (max 25 parole) sul PERCHÉ proponi proprio QUESTO pasto a QUESTO utente: collega al regime alimentare, all'obiettivo, agli ingredienti scelti, al bilanciamento Zona o agli orari della giornata. È il testo che l'utente leggerà sotto \"PERCHÉ TI PROPONGO QUESTO\" — deve essere personalizzato e specifico, mai una frase di servizio interscambiabile tra pasti. Vale anche qui il REGISTRO dichiarato in testa: amico diretto e schietto, concreto, senza enfasi.",
-    "11. INGREDIENTI CON DOSI PRECISE. Ogni pasto include una lista 'ingredients' di 3-5 voci, ognuna nella forma 'NomeIngrediente NUMEROg' (es. 'Filetto salmone 150g', 'Quinoa 70g (peso secco)', 'Olio EVO 10g'). Le dosi devono essere REALISTICHE (da bilancia, tipicamente multipli di 5 o 10g) e COERENTI coi macro dichiarati del pasto: la somma calorica e per macro degli ingredienti deve avvicinarsi a kcal/protein/carbs/fat del pasto. Riferimenti di coerenza utili: 150g salmone ≈ 30g proteine + 15g grassi + ~270 kcal; 70g quinoa secca ≈ 53g carboidrati + 9g proteine + ~250 kcal; 10g olio EVO ≈ 10g grassi + 90 kcal. FALLO QUADRARE: se i macro non tornano, aggiusta le dosi PRIMA di rispondere. Specifica '(peso secco)' o '(peso a crudo)' per cereali e legumi quando ha senso. Tutti gli ingredienti devono essere nella DISPENSA AMMESSA e rispettare le intolleranze (regole 1-5 valgono anche dentro la lista 'ingredients').",
-    "12. ORARIO PASTO. Ogni oggetto pasto include 'time': '13:00' per i pranzi, '20:00' per le cene. Sempre questi due valori fissi.",
+    "11. INGREDIENTI CON DOSI PRECISE. " + ogni + " include una lista 'ingredients' di 3-5 voci, ognuna nella forma 'NomeIngrediente NUMEROg' (es. 'Filetto salmone 150g', 'Quinoa 70g (peso secco)', 'Olio EVO 10g'). Le dosi devono essere REALISTICHE (da bilancia, tipicamente multipli di 5 o 10g) e COERENTI coi macro dichiarati del pasto: la somma calorica e per macro degli ingredienti deve avvicinarsi a kcal/protein/carbs/fat del pasto. Riferimenti di coerenza utili: 150g salmone ≈ 30g proteine + 15g grassi + ~270 kcal; 70g quinoa secca ≈ 53g carboidrati + 9g proteine + ~250 kcal; 10g olio EVO ≈ 10g grassi + 90 kcal. FALLO QUADRARE: se i macro non tornano, aggiusta le dosi PRIMA di rispondere. Specifica '(peso secco)' o '(peso a crudo)' per cereali e legumi quando ha senso. Tutti gli ingredienti devono essere nella DISPENSA AMMESSA e rispettare le intolleranze (regole 1-5 valgono anche dentro la lista 'ingredients').",
+    "12. ORARIO PASTO. " + (conRicette ? ogni : "Ogni oggetto pasto") + " include 'time': '13:00' per i pranzi, '20:00' per le cene. Sempre questi due valori fissi.",
     "",
     "VARIETÀ DI STRUTTURA (oltre alla varietà di ingredienti):",
     "Non basta cambiare l'ingrediente: varia anche la STRUTTURA/forma dei piatti lungo la settimana. Una settimana intera con lo stesso stampo \"carboidrato + pesce\" a pranzo e \"pesce + contorno\" a cena è MONOTONA, anche se gli ingredienti cambiano. Attingi a questa tavolozza, alternando (NON usarle tutte ogni giorno):",
@@ -4595,6 +4598,7 @@ function _pianoV4F2aBuildPrompt(profile, targets, perMeal, daGiorno) {
     "FORMATO RISPOSTA (RIGIDO):",
     "Rispondi SOLO con JSON valido, nessun preambolo, nessun testo extra, nessun blocco ```. Schema:",
     "{\"meals\":[{\"day\":1,\"slot\":\"pranzo\",\"time\":\"13:00\",\"description\":\"...\",\"ingredients\":[\"Ingrediente1 100g\",\"Ingrediente2 70g (peso secco)\",\"Ingrediente3 10g\"],\"kcal\":N,\"protein\":N,\"carbs\":N,\"fat\":N,\"explanation\":\"...\"}, ...]}",
+    ...(conRicette ? ["Un pasto preso dalle ricette dell'utente si scrive invece SOLO così: {\"day\":1,\"slot\":\"cena\",\"ricetta\":NUMERO,\"explanation\":\"...\"}"] : []),
     "",
     "- day: " + daGiorno + "=" + _PIANOV4_GIORNI_IT[daGiorno] + " .. 7=domenica (ISO)" + (daGiorno > 1 ? " — SOLO i giorni da " + daGiorno + " a 7, nessun giorno prima" : ""),
     "- slot: \"pranzo\" oppure \"cena\" (esattamente queste due stringhe)",
@@ -4603,14 +4607,14 @@ function _pianoV4F2aBuildPrompt(profile, targets, perMeal, daGiorno) {
     "- ingredients: array di 3-5 stringhe, formato 'NomeIngrediente NUMEROg', dosi coerenti coi macro",
     "- kcal/protein/carbs/fat: numeri interi",
     "",
-    "Prima di rispondere, ricontrolla mentalmente: ogni piatto ha SOLO ingredienti dalla DISPENSA AMMESSA, nessuna invenzione, nessun mascheramento, nessuna ripetizione, intolleranze rispettate, varietà di STRUTTURA (non tutti pranzi \"carbo+proteina\" e tutte cene \"pesce+contorno\"), metodi di cottura del pesce alternati (no pesce crudo/tartare), ogni pasto ha 3-5 ingredienti con dosi in grammi e i macro tornano coi totali dichiarati, 'time' = '13:00' per i pranzi / '20:00' per le cene, e OGNI pasto ha la sua 'explanation' personalizzata e specifica (NON vuota, NON generica, NON uguale tra pasti diversi). Poi inizia subito col JSON.",
+    "Prima di rispondere, ricontrolla mentalmente: " + (conRicette ? casa.quante + " pasti dalle ricette dell'utente col loro numero, ogni piatto nuovo" : "ogni piatto") + " ha SOLO ingredienti dalla DISPENSA AMMESSA, nessuna invenzione, nessun mascheramento, nessuna ripetizione, intolleranze rispettate, varietà di STRUTTURA (non tutti pranzi \"carbo+proteina\" e tutte cene \"pesce+contorno\"), metodi di cottura del pesce alternati (no pesce crudo/tartare), " + ogni.toLowerCase() + " ha 3-5 ingredienti con dosi in grammi e i macro tornano coi totali dichiarati, 'time' = '13:00' per i pranzi / '20:00' per le cene, e OGNI pasto ha la sua 'explanation' personalizzata e specifica (NON vuota, NON generica, NON uguale tra pasti diversi). Poi inizia subito col JSON.",
   ].join("\n");
 }
 
 // Helper: parse + validazione robusta della risposta AI.
 // Ritorna { ok:true, meals:[...] } oppure { ok:false, reason:'...' }.
 // MAI throw — sempre risposta strutturata.
-function _pianoV4F2aParseAndValidate(text, daGiorno) {
+function _pianoV4F2aParseAndValidate(text, daGiorno, casa, perMeal) {
   daGiorno = Math.min(7, Math.max(1, Number(daGiorno) || 1));
   const nPasti = (8 - daGiorno) * 2;
   if (!text || typeof text !== 'string') return { ok: false, reason: 'empty-response' };
@@ -4629,6 +4633,7 @@ function _pianoV4F2aParseAndValidate(text, daGiorno) {
   }
   // Prendiamo i primi N nel caso ne ritorni di più (paranoia)
   const meals = parsed.meals.slice(0, nPasti);
+  if (casa) pianoRicetteRiempi(meals, casa, perMeal);   // i pasti scritti come «ricetta: numero» prendono i dati della ricetta
   const validSlots = { pranzo: true, cena: true };
   const seen = {}; // chiave "day-slot" → bool, per garantire 7+7 e niente duplicati
   for (let i = 0; i < meals.length; i++) {
@@ -4708,10 +4713,14 @@ async function _pianoV4GenerateAndInsertMeals(planId, profile, targets, opts) {
     const perMeal = _pianoV4F2aTargets(targets);
 
     // Prompt + chiamata AI
-    const prompt = _pianoV4F2aBuildPrompt(profile, targets, perMeal, opts.daGiorno);
+    const nPasti = (8 - Math.min(7, Math.max(1, Number(opts.daGiorno) || 1))) * 2, casa = await pianoRicetteLeggi(nPasti);
+    const prompt = _pianoV4F2aBuildPrompt(profile, targets, perMeal, opts.daGiorno, casa);
+    // Groq ammette una richiesta contando domanda + spazio per la risposta (8000 al minuto, piano gratuito): quello che le ricette
+    // aggiungono alla domanda si toglie dalla risposta, che con le ricette è più corta (un numero al posto di un piatto intero)
+    const inPiu = Math.ceil((prompt.length - _pianoV4F2aBuildPrompt(profile, targets, perMeal, opts.daGiorno).length) / 3);
     let text = '';
     try {
-      text = await callAI(prompt, 4000);
+      text = await callAI(prompt, Math.max(2600, 4000 - inPiu - casa.quante * 60));
     } catch (e) {
       console.warn('[postino-meals] callAI error:', e);
       return { ok: false, reason: 'ai-call-failed', error: (e && e.message) || String(e), aiKind: e && e.aiKind };
@@ -4722,7 +4731,7 @@ async function _pianoV4GenerateAndInsertMeals(planId, profile, targets, opts) {
     // comunque per garantire il log di fallimento in ogni caso.
     let v;
     try {
-      v = _pianoV4F2aParseAndValidate(text, opts.daGiorno);
+      v = _pianoV4F2aParseAndValidate(text, opts.daGiorno, casa, perMeal);
     } catch (e) {
       console.warn('[postino-meals] validation exception:', e);
       return { ok: false, reason: 'validation-exception', error: (e && e.message) || String(e) };
@@ -5724,6 +5733,7 @@ function renderPianoV4MealsList(originalMeals, isRealPlan) {
       </div>
       <div class="pianov4-meal-ingredients-label">Ingredienti</div>
       <ul class="pianov4-meal-ingredients">${ingredientsHTML}</ul>
+      ${isRealPlan ? pianoRicettaTasto(m) : ''}
       <div class="pianov4-meal-reasoning">
         <div class="pianov4-meal-reasoning-label">Perché ti propongo questo</div>
         <div class="pianov4-meal-reasoning-text">${esc(m.reasoning)}</div>

@@ -35,8 +35,9 @@ async function saltaOggi(chiavi, si) {
 function confermaProposta(slot) {
   if(slot === 'pranzo' || slot === 'cena') {
     const p = _nutrPianoDiOggi(slot);
-    if(p && p.piatto && p.kcal > 0) return { tipo:'piano', descrizione:p.piatto, kcal:p.kcal, ora:p.ora, ingredienti:p.ingredienti,
-      items:[{ name:p.piatto, quantity:1, unit:'pz', kcal:p.kcal, protein:p.protein, carbs:p.carbs, fat:p.fat, source:'manual' }] };
+    const veri = p && p.piatto && p.kcal > 0 ? pianoRicettaItems(p.piatto, p.righe) : null;   // una sua ricetta: gli ingredienti veri, non «1 porzione»
+    if(p && p.piatto && p.kcal > 0) return { tipo:'piano', ricetta:!!veri, descrizione:p.piatto, kcal:p.kcal, ora:p.ora, ingredienti:p.ingredienti,
+      items: veri ? veri.filter(i => i.quantity > 0).map(i => ({ ...i, source:'manual' })) : [{ name:p.piatto, quantity:1, unit:'pz', kcal:p.kcal, protein:p.protein, carbs:p.carbs, fat:p.fat, source:'manual' }] };
   }
   const dal = _giornoAccanto(todayKey(), -CONFERMA_GIORNI), giorni = {};
   Object.keys((ST.db && ST.db.days) || {}).filter(k => k >= dal && k < todayKey()).forEach(k => { giorni[k] = ST.db.days[k]; });
@@ -139,7 +140,7 @@ function _confermaCambiaHTML(v) {
   const alimenti = !p ? '' : p.items.map((it, i) => `<div class="conf-alimento conf-cibo">
       <span class="conf-alimento-nome">${esc(it.name)}<span>${fmtNum(Math.round(it.kcal))} kcal</span></span>
       ${_confermaTasto('conf-passo', 'meno', v.id, '−', i, 'Meno ' + it.name)}
-      <span class="conf-qta">${String(it.quantity).replace('.', ',')} ${esc(p.tipo === 'piano' ? 'porz.' : it.unit)}</span>
+      <span class="conf-qta">${String(it.quantity).replace('.', ',')} ${esc(p.tipo === 'piano' && !p.ricetta ? 'porz.' : it.unit)}</span>
       ${_confermaTasto('conf-passo', 'piu', v.id, '+', i, 'Più ' + it.name)}
       ${p.items.length > 1 ? _confermaTasto('conf-togli', 'togli', v.id, '×', i, 'Togli ' + it.name) : ''}
     </div>`).join('');

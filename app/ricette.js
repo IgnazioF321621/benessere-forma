@@ -41,6 +41,7 @@ function renderRicette(){
   _ricetteMemoria();
   _ricetteDisegna();
   if(!_ricetteLette || Date.now() - _ricetteLette > RICETTE_RILEGGI_MS) ricetteCarica();
+  dispensaCarica();
 }
 
 function ricettaTotali(r){
@@ -62,7 +63,7 @@ function _ricetteDisegna(){
   const vuoto = legge ? 'Sto leggendo le ricette…' : _ricetteErrore && !tutte.length ? 'Non riesco a leggere le ricette adesso.' : nuove.length ? 'Ancora nessuna. Apri una proposta e tocca «La tengo».' : 'Ancora nessuna. Aggiungi la prima con «+ Nuova ricetta».';
   const filtri = tag.length > 1 ? `<div class="ns-periodi rc-filtri">${[null, ...tag].map(t => `<button class="${t === (ST.ricetteTag || null) ? 'on' : ''}" aria-pressed="${t === (ST.ricetteTag || null)}" onclick="ricetteFiltra(${t ? `'${t}'` : 'null'})">${t || 'Tutte'}</button>`).join('')}</div>` : '';
   pagina.innerHTML = _nsPagina('ricette', '', _nsHero(cerchio, lato) + `<div class="hs-scorciatoie ns-2"><button onclick="ricettaNuova()">+ Nuova ricetta</button></div>`,
-    (nuove.length ? _nsSezione('ns-3', 'Da confermare', 'Ricavate dai pasti che hai registrato', nuove.map(riga).join('')) : '')
+    dispensaSezioneHTML(tutte) + (nuove.length ? _nsSezione('ns-3', 'Da confermare', 'Ricavate dai pasti che hai registrato', nuove.map(riga).join('')) : '')
     + _nsSezione('ns-4', 'Le mie ricette', mie.length ? 'I valori sono per una porzione' : '', filtri + (viste.map(riga).join('') || `<p class="ns-vuoto">${vuoto}</p>${_ricetteErrore && !tutte.length ? _hsBtn('Riprova', 'ricetteCarica()') : ''}`)));
 }
 function ricetteFiltra(t){ ST.ricetteTag = t; _ricetteDisegna(); }
@@ -101,13 +102,17 @@ function _ricettaApriFoglio(stato){
     _ricettaFoglioDisegna();
   }).then(() => { _ricettaFoglio = null; });
 }
-function ricettaApri(id){ if(_ricetteMemoria().some(r => r.id === id)) _ricettaApriFoglio({ vista: 'leggi', id, porzioni: 1 }); }
+// piano = gli ingredienti con le dosi di un pasto del piano (app/piano_ricette.js): la ricetta si apre su quelle
+function ricettaApri(id, piano){ if(_ricetteMemoria().some(r => r.id === id)) _ricettaApriFoglio({ vista: 'leggi', id, piano, porzioni: piano ? 0 : 1 }); }
+const _ricettaVista = (f, r) => f.piano && !f.porzioni ? { ...r, ingredienti: f.piano } : r;
 function ricettaNuova(){ _ricettaApriFoglio({ vista: 'testo', testo: '' }); }
 
 const _rcTasto = (cosa, testo, classe, arg) => `<button type="button" class="${classe}" data-rc="${cosa}"${arg != null ? ` data-arg="${esc(String(arg))}"` : ''}>${testo}</button>`;
 const _rcPrimo = 'btn btn-primary btn-full', _rcAltro = 'btn btn-ghost btn-full';
 
-function _ricettaLeggiHTML(f, r){
+function _ricettaLeggiHTML(f, ricetta){
+  const r = _ricettaVista(f, ricetta), nelPiano = r !== ricetta;
+  const manca = _dispensaMemoria().some(d => d.in_casa) ? dispensaManca(r) : [];
   const t = ricettaTotali(r), pezzo = (titolo, testo) => testo ? `<h4>${titolo}</h4><p>${esc(testo)}</p>` : '';
   const slot = f.scegli ? `<h4>Che pasto era?</h4><div class="rc-scelte">${MEAL_SLOTS.map(s => _rcTasto('slot', s.label, 'rc-pill', s.id)).join('')}</div>` : '';
   const tasti = r.stato === 'proposta'
@@ -115,9 +120,9 @@ function _ricettaLeggiHTML(f, r){
     : (f.scegli ? '' : _rcTasto('mangiata', 'L\'ho mangiata', _rcPrimo)) + `<div class="rc-due">${_rcTasto('modifica', 'Modifica', _rcAltro)}${_rcTasto('togli', 'Togli', _rcAltro)}</div>`;
   return `<h3>${esc(r.nome)}</h3><p class="rc-sotto">${[r.tempo_min ? `${r.tempo_min} minuti` : '', ...r.tag].filter(Boolean).map(esc).join(' · ')}</p>
     <div class="rc-valori">${[['kcal', t.kcal, ''], ['proteine', t.protein, ' g'], ['carboidrati', t.carbs, ' g'], ['grassi', t.fat, ' g']].map(([n, v, u]) => `<span><b>${fmtNum(v)}${u}</b>${n}</span>`).join('')}</div>
-    <p class="rc-sotto">Valori stimati, per una porzione</p>
-    <div class="rc-testa"><h4>Ingredienti</h4><div class="rc-scelte">${[1, 2].map(n => `<button type="button" class="rc-pill" data-rc="porzioni" data-arg="${n}" aria-pressed="${f.porzioni === n}">${n === 1 ? '1 porzione' : '2 porzioni'}</button>`).join('')}</div></div>
-    <ul class="rc-ing">${r.ingredienti.map(i => `<li><span>${esc(i.name)}</span><b>${_ricettaQta(i, f.porzioni)}</b></li>`).join('')}</ul>
+    <p class="rc-sotto">Valori stimati, ${nelPiano ? 'per la porzione del piano' : 'per una porzione'}</p>
+    <div class="rc-testa"><h4>Ingredienti</h4><div class="rc-scelte">${(f.piano ? [0, 1, 2] : [1, 2]).map(n => `<button type="button" class="rc-pill" data-rc="porzioni" data-arg="${n}" aria-pressed="${f.porzioni === n}">${n ? (f.piano ? n : n === 1 ? '1 porzione' : '2 porzioni') : 'Nel piano'}</button>`).join('')}</div></div>
+    <ul class="rc-ing">${r.ingredienti.map(i => `<li><span>${esc(i.name)}${manca.includes(i.name) ? '<small>non in casa</small>' : ''}</span><b>${_ricettaQta(i, f.porzioni || 1)}</b></li>`).join('')}</ul>
     ${r.procedura.length ? `<h4>Procedura</h4><ol class="rc-passi">${r.procedura.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
     ${pezzo('Spezie', r.spezie)}${pezzo('Varianti', r.varianti)}${slot}
     <div class="rc-tasti">${tasti}${_rcTasto('chiudi', 'Chiudi', _rcAltro)}</div>`;
@@ -129,7 +134,8 @@ function _ricettaTestoHTML(f){
 }
 function _ricettaModuloHTML(f){
   const r = f.bozza, campo = (et, dentro) => `<label class="rc-campo"><span>${et}</span>${dentro}</label>`;
-  return `<h3>${r.id ? 'Modifica la ricetta' : 'Controlla e salva'}</h3>
+  const manca = f.idea ? dispensaManca(r) : [];
+  return `<h3>${r.id ? 'Modifica la ricetta' : 'Controlla e salva'}</h3>${manca.length ? `<p class="rc-sotto">Non ${manca.length === 1 ? 'risulta' : 'risultano'} in casa: ${esc(manca.join(', '))}</p>` : ''}
     ${campo('Nome', `<input class="inp" id="rc-nome" value="${esc(r.nome)}">`)}
     ${campo('Minuti', `<input class="inp" id="rc-tempo" inputmode="numeric" value="${r.tempo_min || ''}">`)}
     <h4>Ingredienti per una porzione</h4>
@@ -141,14 +147,14 @@ function _ricettaModuloHTML(f){
     ${campo('Spezie', `<input class="inp" id="rc-spezie" value="${esc(r.spezie)}">`)}
     ${campo('Varianti', `<textarea class="inp rc-lungo" id="rc-varianti" rows="3">${esc(r.varianti)}</textarea>`)}
     <div class="rc-scelte">${RICETTE_TAG.map(t => `<button type="button" class="rc-pill" data-rc="tag" data-arg="${t}" aria-pressed="${r.tag.includes(t)}">${t}</button>`).join('')}</div>
-    <div class="rc-tasti">${_rcTasto('salva', f.inCorso ? 'Salvo…' : 'Salva nel ricettario', _rcPrimo)}${_rcTasto('chiudi', 'Annulla', _rcAltro)}</div>`;
+    <div class="rc-tasti">${_rcTasto('salva', f.inCorso ? 'Salvo…' : 'Salva nel ricettario', _rcPrimo)}${f.idea ? _rcTasto('altra', 'Un\'altra idea', _rcAltro) : ''}${_rcTasto('chiudi', 'Annulla', _rcAltro)}</div>`;
 }
 function _ricettaFoglioDisegna(){
   const f = _ricettaFoglio; if(!f) return;
   const r = f.vista === 'leggi' ? _ricetteMemoria().find(x => x.id === f.id) : null;
   if(f.vista === 'leggi' && !r){ f.chiudi(null); return; }
   const scorri = f.box.scrollTop;
-  f.box.innerHTML = r ? _ricettaLeggiHTML(f, r) : f.vista === 'testo' ? _ricettaTestoHTML(f) : _ricettaModuloHTML(f);
+  f.box.innerHTML = r ? _ricettaLeggiHTML(f, r) : f.vista === 'testo' ? _ricettaTestoHTML(f) : f.vista === 'idea' ? _dispensaIdeaHTML(f) : _ricettaModuloHTML(f);
   f.box.scrollTop = scorri;
   if(f.inCorso) f.box.querySelectorAll('button,input,textarea,select').forEach(b => { b.disabled = true; });
 }
@@ -169,6 +175,8 @@ async function _ricettaIngrediente(i){
   if(_di && _di.name === ora.name && _di.unit === ora.unit && _di.quantity > 0) return _di.quantity === ora.quantity ? ora : { ...ora, ...ZTNutrizione.valoriPerQuantita(_di, ora.quantity) };
   return { ...ora, ...await estimateSingleItem(ora.name, ora.quantity, ora.unit) };
 }
+const _RICETTA_JSON = `Rispondi SOLO con JSON valido:
+{"nome":"string","tempo_min":number,"ingredienti":[{"name":"string","quantity":number,"unit":"g|ml|pz","kcal":number,"protein":number,"carbs":number,"fat":number}],"procedura":["string"],"spezie":"string","varianti":"string","tag":["string"]}`;
 async function ricettaDaTesto(testo){
   const prompt = `Metti in ordine questa ricetta, in italiano semplice.
 
@@ -183,8 +191,11 @@ Regole:
 - kcal, proteine, carboidrati e grassi riferiti alla quantità indicata.
 - "tag": solo tra ${RICETTE_TAG.map(t => `"${t}"`).join(', ')}, quelli che valgono davvero (Veloce = entro 20 minuti; Vegetariana = senza carne né pesce).
 
-Rispondi SOLO con JSON valido:
-{"nome":"string","tempo_min":number,"ingredienti":[{"name":"string","quantity":number,"unit":"g|ml|pz","kcal":number,"protein":number,"carbs":number,"fat":number}],"procedura":["string"],"spezie":"string","varianti":"string","tag":["string"]}`;
+${_RICETTA_JSON}`;
+  return _ricettaDaCoach(prompt);
+}
+// La risposta del coach, ripulita: solo i campi e i tipi che il ricettario conosce
+async function _ricettaDaCoach(prompt){
   const txt = await callAI(prompt, 2000), r = _ricettePulisci(JSON.parse(txt.replace(/```json|```/g, '').trim()));
   if(!r.nome.trim() || !r.ingredienti.length) throw new Error('ricetta vuota');
   return { nome: r.nome.trim(), tempo_min: Math.min(600, Math.round(Number(r.tempo_min) || 0)) || null, ingredienti: r.ingredienti.filter(i => i.name.trim()), procedura: r.procedura, spezie: String(r.spezie), varianti: String(r.varianti), tag: r.tag.filter(t => RICETTE_TAG.includes(t)) };
@@ -211,7 +222,15 @@ async function _ricettaTocco(cosa, arg){
     if(await chiediConferma(`«${r.nome}» esce dal ricettario. I pasti già registrati restano.`, { titolo: 'Togliere la ricetta?', ok: 'Togli', pericolo: true })) await ricettaStato(r.id, 'scartata');
     return;
   }
-  if(cosa === 'slot'){ await fai(() => ricettaMangiata(r, arg)).then(ok => { if(ok) f.chiudi(null); }); return; }
+  if(cosa === 'slot'){ await fai(() => ricettaMangiata(_ricettaVista(f, r), arg)).then(ok => { if(ok) f.chiudi(null); }); return; }
+  if(cosa === 'altra'){ f.vista = 'idea'; f.box.scrollTop = 0; }
+  if(cosa === 'idea'){
+    await fai(async () => {
+      try { const b = await dispensaIdea(arg, f.gia); if(_ricettaFoglio === f){ f.gia.push(b.nome); f.idea = true; f.bozza = _ricettaBozza(b); f.vista = 'modulo'; f.box.scrollTop = 0; } }
+      catch(e){ console.warn('[ricette] idea:', e); avvisa('Non mi è venuta una ricetta. ' + aiErrMsg(e.aiKind), { titolo: 'Riprova tra poco' }); }
+    });
+    return;
+  }
   if(cosa === 'prepara'){
     if(!f.testo.trim()){ showToast('Scrivi prima la ricetta', '✍️'); return; }
     await fai(async () => {
