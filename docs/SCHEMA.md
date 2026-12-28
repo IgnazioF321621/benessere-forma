@@ -75,6 +75,9 @@ Bucket Storage `biblioteca-gif`: **686 oggetti in 9 cartelle** (misurato 31 agos
 ### `training_logs`
 `id, user_id, date, session_id, exercise_name, exercise_code, set_number, reps, resistance, band_color, rir_actual, notes, reps_dx, reps_sx`. **`reps_dx` e `reps_sx`** (Training 280, migrazione `20261013_280_serie_per_lato.sql`): le ripetizioni dei due lati negli esercizi per lato (`esercizi_catalog.unilaterale = 'si'`); nulle per le serie bilaterali e per quelle di prima; in `reps` resta il lato più debole, che è quello che leggono «Ultima volta», PROSSIMA e Progressione. **Dal 3 ottobre 2026 è la tabella unica delle serie** (Fondamenta 080): `workout_sets` resta nel database, ferma — l'app non la legge e non la scrive più, e le serie che stavano solo lì le travasa la migrazione `20261003_070_080`. `exercise_code` (Fondamenta 070) lo scrive ogni salvataggio; nelle righe vecchie lo mette la stessa migrazione col ponte nome→codice, elencando quelle che non risolve. UNIQUE `(user_id, date, session_id, exercise_name, set_number)` dalla migrazione `20261003_090`. Stato il 2 ottobre 2026: 1.782 righe (`workout_sets` 1.778); il 17 luglio 912, divergenza 0, doppioni 0.
 
+### `ricette`
+*(28 dicembre 2026, Nutrition 300, migrazione `20261228_300_ricette.sql`)* `id, user_id CASCADE, nome, stato (proposta/confermata/scartata), tempo_min, ingredienti jsonb [{name, quantity, unit, kcal, protein, carbs, fat}], procedura jsonb, spezie, varianti, tag jsonb, created_at, updated_at`. Quantità e valori per UNA porzione. RLS: solo le proprie righe.
+
 ### `weekly_plans`
 `id, user_id, week_start, target_kcal/protein/carbs/fat, ai_reasoning, status (draft/active/archived)`. UNIQUE `(user_id, week_start)`. `plan_generation_day` CHECK: solo `'fri'/'sat'/'sun'`.
 

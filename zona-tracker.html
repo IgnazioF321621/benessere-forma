@@ -1071,6 +1071,7 @@
     <div id="page-integratori" class="page"></div>
     <div id="page-analisi" class="page"></div>
     <div id="page-piano" class="page"></div>
+    <div id="page-ricette" class="page"></div>
     <div id="page-training" class="page"></div>
     <div id="page-body" class="page"></div>
   </div>
@@ -1611,6 +1612,7 @@ function showClosedScreen() {
 <script src="app/notifiche.js?v=20261226-1757"></script>
 <script src="app/analisi.js?v=20261226-1757"></script>
 <script src="app/conferma.js?v=20261226-1757"></script>
+<script src="app/ricette.js?v=20261226-1757"></script>
 <script>
 // Onboarding: calcolo del fabbisogno (TDEE) con la soglia minima di calorie, M1 (benvenuto, accesso, 7 passi): spostato in app/onboarding.js (Fondamenta 035, tappa 9).
 
@@ -2509,6 +2511,7 @@ function renderPage(id){
   else if(id==='analisi') renderAnalisi();
   else if(id==='storico') renderAnalisi(); // [LEGACY-STORICO-V3] alias retrocompat: vecchi link 'storico' → Analisi
   else if(id==='piano') { renderPianoV4(); }
+  else if(id==='ricette') renderRicette();
   else if(id==='training') renderTraining();
   else if(id==='body') renderBody();
 }

@@ -13,7 +13,7 @@
   const MAX_TESTO = 1000;
   const MAX_LATO = 1200, QUALITA = 0.7, BUCKET = 'segnalazioni';
   // ST.page dell'app: i quattro tab e le tre pagine del tab Nutrition; impostazioni e onboarding sono fogli, non tab
-  const NOMI_PAGINE = { home: 'Home', oggi: 'Nutrition', integratori: 'Nutrition · Integratori', analisi: 'Nutrition · Analisi', piano: 'Nutrition · Piano', training: 'Training', body: 'Body', impostazioni: 'Impostazioni', onboarding: 'Onboarding' };
+  const NOMI_PAGINE = { home: 'Home', oggi: 'Nutrition', integratori: 'Nutrition · Integratori', analisi: 'Nutrition · Analisi', ricette: 'Nutrition · Ricette', piano: 'Nutrition · Piano', training: 'Training', body: 'Body', impostazioni: 'Impostazioni', onboarding: 'Onboarding' };
   const nomeMotivo = k => (MOTIVI.find(m => m[0] === k) || [])[1] || '';
   const nomePagina = p => NOMI_PAGINE[p] || String(p || '');
   const pulisci = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80);

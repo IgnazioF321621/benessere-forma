@@ -275,7 +275,7 @@ button:disabled{cursor:not-allowed;opacity:.45;transform:none!important;}
 .page{display:none;padding:18px 16px;}
 .page.active{display:block;}
 @media(max-width:768px){
-  .page,#page-home,#page-oggi,#page-integratori,#page-analisi,#page-storico,#page-piano,#page-training,#page-body{padding-bottom:calc(env(safe-area-inset-bottom)+180px);}
+  .page,#page-home,#page-oggi,#page-integratori,#page-analisi,#page-storico,#page-piano,#page-ricette,#page-training,#page-body{padding-bottom:calc(env(safe-area-inset-bottom)+180px);}
 }
 /* ── BOTTOM NAV SVG ── */
 #bottom-nav .nav-btn{flex:1;padding:6px 0 4px;border:none;border-top:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;cursor:pointer;color:var(--t3);transition:color .2s;}
@@ -3075,7 +3075,7 @@ html.v5 #bottom-nav{border-top-color:var(--h-l);border-radius:0;box-shadow:none;
 html.v5 #bottom-nav .nav-btn.active{color:var(--h-t);} html.v5 #bottom-nav .nav-btn.active .bn-pill{background:none;}
 html.v5:has(.page.active .hs) .segnala-bottone:not(.in-foglio){background:var(--h-s);border-color:var(--h-l);color:var(--h-t2);}
 html.v5 body:has(.page.active .hs) #header{display:none;}
-html.v5 :is(#page-home,#page-oggi,#page-integratori,#page-analisi,#page-piano,#page-training,#page-body):has(.hs){padding:0;}
+html.v5 :is(#page-home,#page-oggi,#page-integratori,#page-analisi,#page-piano,#page-ricette,#page-training,#page-body):has(.hs){padding:0;}
 html.v5 .hs{color-scheme:light dark;background:var(--h-bg);color:var(--h-t);font-family:var(--font-casa);font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums;padding:calc(env(safe-area-inset-top) + 16px) 18px 0;}
 html.v5 .hs :is(button){font-family:var(--font-casa);color:inherit;}
 html.v5 .hs button:focus-visible{outline:3px solid var(--h-t);outline-offset:2px;}
@@ -3433,3 +3433,19 @@ html.v5 .bs .an-dettaglio{padding:4px 0 14px;border:0;background:none;} html.v5 
 html.v5 .bs .an-numero{text-align:right;} html.v5 .bs .an-val-grafico{padding:0;border:0;} html.v5 .bs .an-fuori .an-numero{color:var(--h-ora-testo);} html.v5 .bs .an-tab{font-size:14px;} html.v5 .bs .an-tab th[scope=row] small{font-size:13px;} html.v5 .bs .an-tab th{background:var(--h-bg);} html.v5 .bs .an-tab td.an-fuori{color:var(--h-ora-testo);}
 @media(max-width:374px){ html.v5 .bs .ns-schede button{padding:0 2px;font-size:14px;} html.v5 .bs-co{grid-template-columns:repeat(2,minmax(0,1fr));} html.v5 .bs-fa{grid-template-columns:minmax(0,1fr) 60px 82px;gap:8px;} html.v5 .bs-ev{grid-template-columns:minmax(0,1fr) 70px 66px;gap:8px;} html.v5 .bs-mini{width:70px;} html.v5 .bs-cf{grid-template-columns:minmax(0,1fr) 46px 46px 56px;font-size:15px;} html.v5 .bs-giorno{width:74px;} html.v5 .bs-campo{padding:10px 10px 4px;} html.v5 .bs-sotto-sonno span{white-space:normal;} html.v5 .bs-tab{grid-template-columns:58px repeat(var(--n),minmax(46px,1fr));gap:10px 4px;} }
 @media(min-width:900px){ html.v5 .bs .ns-schede{gap:4px;} html.v5 .bs-campi{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));} }
+
+/* ── Ricette (28 dicembre 2026; le disegna app/ricette.js, classi rc-) ──
+   La pagina usa i pezzi di Nutrition; qui la fila delle cinque schede e il foglio di una ricetta. */
+html.v5 .ns:not(.bs,.ts) .ns-schede{justify-content:space-between;gap:0;} html.v5 .ns:not(.bs,.ts) .ns-schede button{padding:0 5px;}
+.rc-foglio{max-width:480px;} .rc-foglio h4{margin:18px 0 6px;} html.v5 .rc-foglio h4{font-size:17px;} .rc-foglio p{white-space:pre-line;} html.v5 .rc-foglio p{margin:0;font-size:16px;line-height:1.45;color:var(--h-t);} html.v5 .rc-foglio .rc-sotto{font-size:14px;color:var(--h-t2);}
+.rc-valori{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin:12px 0 4px;font-size:13px;color:var(--t2);} .rc-valori b{display:block;font-size:20px;font-weight:800;color:var(--t1);}
+.rc-testa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 10px;margin-top:14px;} .rc-testa h4{margin:0;}
+.rc-scelte{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;} .rc-pill{min-height:44px;padding:0 12px;border:2px solid var(--b1);border-radius:12px;background:none;color:var(--t1);font-family:var(--font-sans);font-size:15px;font-weight:600;cursor:pointer;}
+.rc-pill[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:var(--bianco);}
+.rc-ing,.rc-passi{margin:0;padding:0;font-size:16px;line-height:1.45;color:var(--t1);} .rc-ing{list-style:none;} .rc-ing li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--b1);} .rc-ing b{flex:none;}
+.rc-passi{padding-left:22px;list-style:decimal;} .rc-passi li{padding:4px 0;}
+.rc-tasti{display:grid;gap:8px;margin-top:20px;} .rc-due{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.rc-foglio .inp{margin-bottom:0;} .rc-campo{display:block;margin:14px 0;} .rc-campo span{display:block;margin-bottom:4px;font-size:14px;font-weight:600;color:var(--t2);} .rc-lungo{width:100%;box-sizing:border-box;line-height:1.45;resize:vertical;}
+.rc-riga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:16px;} .rc-riga .inp{min-width:0;} .rc-riga .inp:first-child{grid-column:1/-1;} .rc-foglio p + .rc-lungo{margin-top:12px;}
+@media(max-width:374px){ html.v5 .ns:not(.bs,.ts) .ns-schede button{padding:0 2px;font-size:14px;} }
+@media(min-width:900px){ html.v5 .ns:not(.bs,.ts) .ns-schede{gap:4px;} html.v5 .rc-filtri{max-width:none;} html.v5 .rc-filtri button{flex:0 1 auto;padding:0 14px;} }

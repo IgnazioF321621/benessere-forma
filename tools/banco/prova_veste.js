@@ -412,7 +412,7 @@ header`);
     atteso('Nutrition: Chrome ha risposto per le sei pagine', [!!ns, !!na, !!no, !!bo, !!bs, !!pd], [true, true, true, true, true, true]);
     if(ns && na && no && bo && bs && pd){
       atteso('Nutrition spenta: la testata, la card del pasto e il riassunto di prima', [ns.vecchiaTesta, ns.nTesta, ns.header !== 'none', ns.vecchiaRiga, ns.riassunto], [true, null, true, true, '650 consumate · su 2.300 obiettivo']);
-      atteso('Nutrition accesa: la sua testata al posto dell\'intestazione dell\'app, con le quattro schede', [!!na.nTesta, na.header, na.vecchiaTesta, na.linguetteTesta], [true, 'none', false, ['Oggi', 'Integratori', 'Analisi', 'Piano']]);
+      atteso('Nutrition accesa: la sua testata al posto dell\'intestazione dell\'app, con le cinque schede', [!!na.nTesta, na.header, na.vecchiaTesta, na.linguetteTesta], [true, 'none', false, ['Oggi', 'Integratori', 'Analisi', 'Ricette', 'Piano']]);
       atteso('nella testata niente fuoco, peso, ⚙, Esci', [na.chipTesta, no.chipTesta, bo.chipTesta], [0, 0, 0]);
       atteso('un cerchio solo: le kcal che restano, o quelle oltre l\'obiettivo', [na.cerchio.length, /1\.650/.test(na.cerchio[0]), no.cerchio.length, /800/.test(no.cerchio[0]) && /oltre/.test(no.cerchio[0]), no.oltre], [1, true, 1, true, [true, true, true]]);
       atteso('il pasto è una riga alta almeno 44 px che apre la modifica', [na.vecchiaRiga, na.pasti.length, na.pasti.filter(x => x.h < 44)], [false, 1, []]);
