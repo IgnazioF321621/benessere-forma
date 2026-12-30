@@ -19,7 +19,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232A7A6F'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='46' fill='white'%3EZT%3C/text%3E%3C/svg%3E"/>
 <link rel="apple-touch-icon" href="assets/icone/icona-180.png"/>
 
-<link rel="stylesheet" href="app/stile.css?v=20261230-1854"/>
+<link rel="stylesheet" href="app/stile.css?v=20261230-1904"/>
 <!-- La veste nuova, Giro 1 (Passo 0, Ignazio 29/10/2026): html.v5 la accende. Dal 29/10/2026 sera è accesa per tutti (Ignazio): la spegne solo
      zt_v5 = '0' sul telefono, messo da ?v5=0 o dall'interruttore in Impostazioni › Crediti; ?v5=1 la riaccende; letto, ?v5 esce dall'indirizzo (gli altri parametri, ?code= e #access_token compresi, restano), così una ricarica non la riaccende. Qui, prima del disegno, così la pagina non cambia veste sotto gli occhi -->
 <script>(function(){try{var q=new URLSearchParams(location.search).get('v5');if(q==='1')localStorage.removeItem('zt_v5');if(q==='0')localStorage.setItem('zt_v5','0');if(q!==null){var u=new URL(location.href);u.searchParams.delete('v5');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}if(localStorage.getItem('zt_v5')!=='0')document.documentElement.classList.add('v5');}catch(e){}})();</script>
@@ -1449,14 +1449,14 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Moduli condivisi con il Worker: una fonte sola, shared/. Vanno prima del codice dell'app. -->
-<script src="shared/nutrizione.js?v=20261230-1854"></script>
-<script src="shared/coach_rules.js?v=20261230-1854"></script>
-<script src="shared/quadro.js?v=20261230-1854"></script>
-<script src="shared/rotazione.js?v=20261230-1854"></script>
-<script src="shared/esami.js?v=20261230-1854"></script>
-<script src="shared/ritratto.js?v=20261230-1854"></script>
-<script src="shared/fitdays.js?v=20261230-1854"></script>
-<script src="shared/promemoria.js?v=20261230-1854"></script>
+<script src="shared/nutrizione.js?v=20261230-1904"></script>
+<script src="shared/coach_rules.js?v=20261230-1904"></script>
+<script src="shared/quadro.js?v=20261230-1904"></script>
+<script src="shared/rotazione.js?v=20261230-1904"></script>
+<script src="shared/esami.js?v=20261230-1904"></script>
+<script src="shared/ritratto.js?v=20261230-1904"></script>
+<script src="shared/fitdays.js?v=20261230-1904"></script>
+<script src="shared/promemoria.js?v=20261230-1904"></script>
 <script>
 // ═══════════════════════════════════════════════════════════
 // CONFIG
@@ -1563,7 +1563,7 @@ const DEFAULT_SLOT_TIP = 'Segui le indicazioni del prodotto';
 // ═══════════════════════════════════════════════════════════
 // VERSION (sostituita automaticamente da .git/hooks/pre-commit)
 // ═══════════════════════════════════════════════════════════
-const APP_VERSION = '2026.12.30 · 18:54';
+const APP_VERSION = '2026.12.30 · 19:04';
 
 // ═══════════════════════════════════════════════════════════
 // NOME DEL COACH — provvisorio, in prova.
@@ -1595,26 +1595,27 @@ function showClosedScreen() {
 }
 
 </script>
-<script src="app/comune.js?v=20261230-1854"></script>
-<script src="app/body.js?v=20261230-1854"></script>
-<script src="app/nutrition.js?v=20261230-1854"></script>
-<script src="app/home.js?v=20261230-1854"></script>
-<script src="app/home_scala.js?v=20261230-1854"></script>
-<script src="app/nutrition_scala.js?v=20261230-1854"></script>
-<script src="app/training_scala.js?v=20261230-1854"></script>
-<script src="app/body_scala.js?v=20261230-1854"></script>
-<script src="app/training_generatore.js?v=20261230-1854"></script>
-<script src="app/training.js?v=20261230-1854"></script>
-<script src="app/pirsi.js?v=20261230-1854"></script>
-<script src="app/onboarding.js?v=20261230-1854"></script>
-<script src="app/impostazioni.js?v=20261230-1854"></script>
-<script src="app/segnala.js?v=20261230-1854"></script>
-<script src="app/notifiche.js?v=20261230-1854"></script>
-<script src="app/analisi.js?v=20261230-1854"></script>
-<script src="app/conferma.js?v=20261230-1854"></script>
-<script src="app/ricette.js?v=20261230-1854"></script>
-<script src="app/dispensa.js?v=20261230-1854"></script>
-<script src="app/piano_ricette.js?v=20261230-1854"></script>
+<script src="app/comune.js?v=20261230-1904"></script>
+<script src="app/body.js?v=20261230-1904"></script>
+<script src="app/nutrition.js?v=20261230-1904"></script>
+<script src="app/home.js?v=20261230-1904"></script>
+<script src="app/home_scala.js?v=20261230-1904"></script>
+<script src="app/nutrition_scala.js?v=20261230-1904"></script>
+<script src="app/training_scala.js?v=20261230-1904"></script>
+<script src="app/body_scala.js?v=20261230-1904"></script>
+<script src="app/training_generatore.js?v=20261230-1904"></script>
+<script src="app/training.js?v=20261230-1904"></script>
+<script src="app/pirsi.js?v=20261230-1904"></script>
+<script src="app/onboarding.js?v=20261230-1904"></script>
+<script src="app/impostazioni.js?v=20261230-1904"></script>
+<script src="app/segnala.js?v=20261230-1904"></script>
+<script src="app/notifiche.js?v=20261230-1904"></script>
+<script src="app/analisi.js?v=20261230-1904"></script>
+<script src="app/conferma.js?v=20261230-1904"></script>
+<script src="app/ricette.js?v=20261230-1904"></script>
+<script src="app/dispensa.js?v=20261230-1904"></script>
+<script src="app/piano_ricette.js?v=20261230-1904"></script>
+<script src="app/movimento.js?v=20261230-1904"></script>
 <script>
 // Onboarding: calcolo del fabbisogno (TDEE) con la soglia minima di calorie, M1 (benvenuto, accesso, 7 passi): spostato in app/onboarding.js (Fondamenta 035, tappa 9).
 
@@ -2372,7 +2373,7 @@ const SG_FOGLI = '.weight-modal, .info-modal-overlay, .m2-modal-photo-overlay, .
 // I fogli aperti adesso, escluso quello di «Invia Feedback»: un foglio c'è se è nella pagina e non è nascosto
 function fogliAperti() {
   const visibile = (el) => { try { return getComputedStyle(el).display !== 'none'; } catch(e) { return true; } };
-  return [...document.querySelectorAll(SG_FOGLI)].filter(f => !f.classList.contains('sg-overlay') && visibile(f));
+  return [...document.querySelectorAll(SG_FOGLI)].filter(f => !f.classList.contains('sg-overlay') && !f.classList.contains('mv-uscita') && f.style.display !== 'none' && visibile(f));   // un foglio che sta svanendo (app/movimento.js) è già chiuso
 }
 function doveSono() {
   const fogli = fogliAperti()

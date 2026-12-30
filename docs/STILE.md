@@ -143,3 +143,16 @@ Dare i nomi non ha cambiato niente, quindi anche i colori quasi uguali sono rima
 | `app/impostazioni.js` | 1 | — | 1 |
 
 La sessione Stile non tocca il codice delle pagine: per ognuno c'è una nota nel taccuino della pagina, con la richiesta di passare ai nomi di qui (o a una classe in `app/stile.css`). Finché non sono fatte, il cambio di grafica non è un lavoro in un file solo.
+
+## Movimento (30 dicembre 2026)
+
+**Si muove quello che è cambiato, e solo quando è cambiato.** Un ridisegno con gli stessi dati non muove niente. Tutto sta in `app/movimento.js` (guarda la pagina dopo ogni disegno e la confronta con com'era) e in fondo ad `app/stile.css` (apertura dei fogli): **chi disegna una pagina non chiama niente e non aggiunge animazioni sue**.
+
+- **Che cosa**: cambio pagina (200 ms) e scheda (260 ms, dal lato della scheda toccata, con la riga che ci scorre) · «Adesso» quando propone un'altra cosa · le barre quando crescono · il pallino della serie fatta e la spunta dell'integratore · quello che si apre sotto una riga · i fogli che si aprono (300 ms) e si chiudono (170 ms). L'acqua nei cerchi resta in `app/home_scala.js`.
+- **Le curve hanno un nome** in `:root`: `--curva-entra` (fogli, barre), `--curva-esce` (contenuto), `--curva-acqua` (cerchi), `--curva-molla` (riga delle schede, spunte), `--curva-via`. Mai un `cubic-bezier` a mano.
+- **Solo `opacity`, `transform`, `clip-path`**: mai larghezze o altezze animate, che fanno ricalcolare la pagina.
+- **«Riduci movimento» vale per tutta l'app**: restano solo le rotelline di attesa.
+- Un foglio che si ridisegna tenendo lo stesso `id` resta fermo (`.mv-fermo`); un foglio tolto lascia per un attimo una copia che non si tocca (`.mv-uscita`), che per `fogliAperti()` non conta.
+- Un pezzo nuovo da seguire si aggiunge a `_MV_BARRE` o `_MV_APERTI`; un foglio nuovo a `SG_FOGLI`.
+- **Nessuna libreria**. Guardate il 30 dicembre 2026 (peso compresso, misurato): Motion 3,3 KB la versione mini e 30,7 KB intera, Anime.js 14,5 (5,2 la parte WAAPI), GSAP 27,7 (licenza propria, non MIT), AutoAnimate 4,2, NumberFlow 5,2. Quelle che seguono gli elementi da sole vogliono che l'elemento resti lo stesso, qui `innerHTML` lo rifà a ogni disegno; il resto lo fa già il browser con `element.animate`. Preso da Open Props (MIT) la curva a molla.
+- Lo prova `node tools/banco/prova_movimento.js` in Chrome vero, misura iPhone, Mac e «Riduci movimento».
