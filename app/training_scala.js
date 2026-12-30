@@ -257,13 +257,23 @@ function tsRecupero(delta){
   for(let i = 1; i <= 5; i++) cd.prepBeeped[i] = cd.seconds <= i;
   tsTicRecupero();
 }
+// Che cosa mettere pronto per un esercizio: l'attrezzo e il carico (o l'elastico) che la riga «Adesso» proporrà
+function _tsDaPreparare(sel, ex){
+  const v = _valoriProposti(sel, ex.name, _serieFatteOggi(sel, ex.name) + 1), carico = v.versoBanda ? v.band : v.conCarico && v.resist > 0 ? `${v.resist} ${(ST.profile && ST.profile.unit) || 'lbs'}` : '';
+  return _tsAttrezzi(ZTRotazione.attrezziDi([ex])).replace('niente: ', '') + (carico ? `, ${v.versoBanda ? 'banda ' + carico.toLowerCase() : carico}` : '');
+}
+function tsVediPrepara(nome){ ST.tsPrepara = nome; renderTraining(); }
 // «Poi»: quello che tocca dopo il recupero, con la sua GIF, i numeri e cosa preparare
 function _tsPoiHTML(cd, sel, a, testo){
-  const ex = a.voce.ex, safe = _tsAttr(ex.name), cue = ST.aiCue[`${sel}_${ex.name}`], prima = cd.daEx && _ultimaChiave(sel, cd.daEx);
-  // Mentre si prepara un blocco si vedono tutti i suoi esercizi, ognuno col suo attrezzo, non solo il primo (feedback 9bc4bfe5, 26 dicembre 2026)
-  const coppia = cd.blocco.prepara && a.blocco.voci.length > 1 ? `<ul class="ts-insieme" aria-label="Esercizi del blocco ${a.blocco.lettera}">${a.blocco.voci.map(v => `<li><b>${v.tag}</b><span>${nomeCortoConTag(v.ex.name)}<small>${esc(_tsAttrezzi(ZTRotazione.attrezziDi([v.ex])).replace('niente: ', ''))}</small></span></li>`).join('')}</ul>` : '';
+  // Mentre si prepara un blocco si vedono tutti i suoi esercizi, ognuno con attrezzo e carico da preparare, non solo il primo (feedback 9bc4bfe5,
+  // 26 dicembre 2026); al tocco la scheda mostra la GIF e i numeri di quello scelto (feedback 3e636d09, 28 dicembre). «Sono pronto» parte sempre dal primo.
+  const voci = cd.blocco.prepara && a.blocco.voci.length > 1 ? a.blocco.voci : [], voce = voci.find(v => v.ex.name === ST.tsPrepara) || a.voce, altra = voce !== a.voce;
+  voci.forEach(v => ensureRestGif(v.ex.name, v.ex.codice || null));
+  const ex = voce.ex, safe = _tsAttr(ex.name), cue = ST.aiCue[`${sel}_${ex.name}`], prima = cd.daEx && _ultimaChiave(sel, cd.daEx);
+  if(altra){ const r = rigaNumeriV5(ex.name, sel); testo = r ? varianteFacileHTML(ex.name, sel, r.testo + (r.ultima ? ` · ${r.ultima}` : '')) : ''; }
+  const coppia = voci.length ? `<ul class="ts-insieme" aria-label="Esercizi del blocco ${a.blocco.lettera}">${voci.map(v => `<li><button aria-pressed="${v === voce}" data-ex="${esc(v.ex.name)}" onclick="tsVediPrepara(this.dataset.ex)"><b>${v.tag}</b><span>${nomeCortoConTag(v.ex.name)}<small>${esc(_tsDaPreparare(sel, v.ex))}</small></span></button></li>`).join('')}</ul>` : '';
   const prepara = cd.blocco.prepara && !coppia ? `Prepara: ${_tsAttrezzi(cd.blocco.prepara.attrezzi)}.` : '';
-  return `<section class="hs-adesso ns-adesso ts-adesso" id="adesso5" aria-label="Poi"><p class="ns-ora-qui"><b>Poi</b>${a.voce.tag}, serie ${a.serie} di ${ex.sets}</p>
+  return `<section class="hs-adesso ns-adesso ts-adesso" id="adesso5" aria-label="Poi"><p class="ns-ora-qui"><b>Poi</b>${voce.tag}, serie ${altra ? Math.min(Number(ex.sets) || 1, _serieFatteOggi(sel, ex.name) + 1) : a.serie} di ${ex.sets}</p>
     <h2><button onclick="openExerciseAI('${safe}','${sel}','','')">${nomeCortoConTag(ex.name)}</button></h2>${coppia}${_tsGif(ex)}
     ${testo ? `<p class="ts-riferimento" id="adesso5-riferimento">${testo}</p>` : ''}${prepara ? `<p>${esc(prepara)}</p>` : ''}
     <button class="hs-vai" id="ts-pronto" onclick="skipCountdown()">Sono pronto</button>
