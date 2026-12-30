@@ -42,6 +42,7 @@ const APP_FILES = [
   'app/dispensa.js',
   'app/piano_ricette.js',
   'app/analisi.js',
+  'app/movimento.js',
 ];
 
 // Rete prima, ma non all'infinito (Fondamenta 120, 2 ottobre 2026): con rete debole la pagina e i file

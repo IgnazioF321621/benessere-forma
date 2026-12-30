@@ -1615,6 +1615,7 @@ function showClosedScreen() {
 <script src="app/ricette.js?v=20261228-1721"></script>
 <script src="app/dispensa.js?v=20261228-1721"></script>
 <script src="app/piano_ricette.js?v=20261228-1721"></script>
+<script src="app/movimento.js?v=20261228-1721"></script>
 <script>
 // Onboarding: calcolo del fabbisogno (TDEE) con la soglia minima di calorie, M1 (benvenuto, accesso, 7 passi): spostato in app/onboarding.js (Fondamenta 035, tappa 9).
 
@@ -2372,7 +2373,7 @@ const SG_FOGLI = '.weight-modal, .info-modal-overlay, .m2-modal-photo-overlay, .
 // I fogli aperti adesso, escluso quello di «Invia Feedback»: un foglio c'è se è nella pagina e non è nascosto
 function fogliAperti() {
   const visibile = (el) => { try { return getComputedStyle(el).display !== 'none'; } catch(e) { return true; } };
-  return [...document.querySelectorAll(SG_FOGLI)].filter(f => !f.classList.contains('sg-overlay') && visibile(f));
+  return [...document.querySelectorAll(SG_FOGLI)].filter(f => !f.classList.contains('sg-overlay') && !f.classList.contains('mv-uscita') && f.style.display !== 'none' && visibile(f));   // un foglio che sta svanendo (app/movimento.js) è già chiuso
 }
 function doveSono() {
   const fogli = fogliAperti()

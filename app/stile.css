@@ -46,6 +46,10 @@ body{color:var(--t1);font-family:var(--font-sans);-webkit-font-smoothing:antiali
   /* quello che resta bianco anche di notte: il fondo delle GIF e delle foto a tutto schermo */
   --fisso:#FFFFFF;--fisso-rgb:255,255,255;
   --font-casa:'Archivo','Helvetica Neue',Arial,sans-serif;
+  /* Movimento (30 dicembre 2026): le curve hanno un nome. entra = fogli che salgono e barre · esce = contenuto che appare o se ne va · acqua = i cerchi · via = chiusure
+     di prima · molla = un rimbalzo appena accennato (Open Props, --ease-spring-1, licenza MIT, github.com/argyleink/open-props) */
+  --curva-entra:cubic-bezier(.16,1,.3,1);--curva-esce:cubic-bezier(0,0,.3,1);--curva-acqua:cubic-bezier(.2,.8,.3,1);--curva-via:cubic-bezier(.7,0,.84,0);
+  --curva-molla:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001);
 }
 @media(prefers-color-scheme:dark){:root{
   --h-bg:#0D2528;--h-s:#15363A;--h-l:#2C5256;--h-t:#F3F1E8;--h-t2:#A9C1BF;--h-vu:#15363A;--h-solco:#24494D;--h-ci:#D2F0E0;--h-tr:#7FCBB0;--h-co:#549F8A;--h-bordo:#7FCBB0;
@@ -310,7 +314,7 @@ select.inp{cursor:pointer;}
 .mbar-val{font-size:11px;color:var(--t2);font-family:var(--font-mono);}
 .mbar-val.over{color:var(--err);}
 .mbar-track{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;}
-.mbar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.16,1,.3,1);}
+.mbar-fill{height:100%;border-radius:3px;transition:width .6s var(--curva-entra);}
 .donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
 .donut-info{flex:1;min-width:160px;}
 .legend{display:flex;gap:14px;margin-bottom:12px;flex-wrap:wrap;}
@@ -323,7 +327,7 @@ select.inp{cursor:pointer;}
 /* ── SWIPE TO DELETE ── */
 .swipe-wrap{position:relative;overflow:hidden;border-radius:10px;margin-bottom:8px;}
 .swipe-delete-btn{position:absolute;right:0;top:0;bottom:0;width:72px;background:var(--err);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border-radius:0 10px 10px 0;transition:opacity .15s;}
-.swipe-inner{transition:transform .25s cubic-bezier(.16,1,.3,1);will-change:transform;}
+.swipe-inner{transition:transform .25s var(--curva-entra);will-change:transform;}
 .swipe-inner.swiped{transform:translateX(-72px);}
 @media(pointer:coarse){.meal-delete-btn{display:none!important;}}
 .meal-card{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-left:3px solid var(--acc);margin-bottom:0;}
@@ -1839,8 +1843,8 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 .catalog-v3-macro-sep{color:var(--b2);}
 .catalog-v3-cost{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;line-height:1.3;color:var(--t3);font-weight:500;}
 .catalog-v3-in-package-tag{display:inline-block;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;line-height:1.3;text-transform:uppercase;color:var(--acc);margin-top:2px;}
-.catalog-v3-check{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--b2);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s cubic-bezier(.16,1,.3,1);color:transparent;font-size:14px;font-weight:700;}
-.catalog-v3-check.on{background:var(--acc);border-color:var(--acc);color:var(--bianco);animation:catalogCheckPop .2s cubic-bezier(.16,1,.3,1);}
+.catalog-v3-check{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--b2);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s var(--curva-entra);color:transparent;font-size:14px;font-weight:700;}
+.catalog-v3-check.on{background:var(--acc);border-color:var(--acc);color:var(--bianco);animation:catalogCheckPop .2s var(--curva-entra);}
 @keyframes catalogCheckPop{0%{transform:scale(.7);}100%{transform:scale(1);}}
 .catalog-v3-cta-bar{position:relative;padding:16px;flex-shrink:0;background:var(--bg);}
 .catalog-v3-cta-bar::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:32px;background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 0%,rgba(var(--bg-rgb),1) 60%);pointer-events:none;}
@@ -1856,9 +1860,9 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 
 /* ── CONFERMA EXTRA V3 — Step 2 modulo Integratori (18 mag 2026) ── */
 .cextra-overlay{position:fixed;inset:0;background:var(--bg);z-index:1700;overflow-y:auto;display:none;flex-direction:column;}
-.cextra-overlay.visible{display:flex;animation:cextraSlideUp .28s cubic-bezier(.16,1,.3,1);}
+.cextra-overlay.visible{display:flex;animation:cextraSlideUp .28s var(--curva-entra);}
 @keyframes cextraSlideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
-.cextra-overlay.dismissing{animation:cextraSlideDown .22s cubic-bezier(.7,0,.84,0) forwards;}
+.cextra-overlay.dismissing{animation:cextraSlideDown .22s var(--curva-via) forwards;}
 @keyframes cextraSlideDown{from{transform:translateY(0);opacity:1;}to{transform:translateY(-40px);opacity:0;}}
 .cextra-accent{height:3px;background:var(--mod-nutrition);flex-shrink:0;}
 .cextra-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--bg);flex-shrink:0;position:sticky;top:0;z-index:2;}
@@ -1874,7 +1878,7 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 .cextra-count{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.2em;line-height:1.4;text-transform:uppercase;color:var(--t3);margin-bottom:14px;}
 
 .cextra-card{display:flex;flex-direction:column;gap:0;padding:14px;background:var(--s1);border:0.5px solid var(--b1);border-radius:14px;box-shadow:0 1px 2px rgba(var(--ombra-rgb),.04);margin-bottom:10px;}
-.cextra-card.entering{animation:cextraCardIn .24s cubic-bezier(.16,1,.3,1);}
+.cextra-card.entering{animation:cextraCardIn .24s var(--curva-entra);}
 @keyframes cextraCardIn{from{transform:translateY(8px);opacity:0;}to{transform:translateY(0);opacity:1;}}
 .cextra-card-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
 .cextra-thumb{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;line-height:1;position:relative;overflow:hidden;}
@@ -2039,7 +2043,7 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 
 /* Cross-fade content su cambio finestra */
 @keyframes analisiContentIn{from{opacity:0;transform:translateY(2px);}to{opacity:1;transform:translateY(0);}}
-.analisi-v3-content{animation:analisiContentIn 180ms cubic-bezier(.16,1,.3,1);}
+.analisi-v3-content{animation:analisiContentIn 180ms var(--curva-entra);}
 
 /* ═══════════════════════════════════════════════════════════
    DAY DETAIL OVERLAY (drilldown da chart/heatmap)
@@ -2047,7 +2051,7 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 @keyframes daydetailSlideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
 @keyframes daydetailSlideDown{from{transform:translateY(0);}to{transform:translateY(100%);}}
 .daydetail-overlay{position:fixed;inset:0;background:rgba(var(--nero-rgb),.4);z-index:1500;display:flex;align-items:stretch;justify-content:center;}
-.daydetail-screen{background:var(--bg);width:100%;height:100%;max-width:520px;overflow-y:auto;animation:daydetailSlideUp 240ms cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;-webkit-overflow-scrolling:touch;}
+.daydetail-screen{background:var(--bg);width:100%;height:100%;max-width:520px;overflow-y:auto;animation:daydetailSlideUp 240ms var(--curva-entra);display:flex;flex-direction:column;-webkit-overflow-scrolling:touch;}
 .daydetail-screen.dismissing{animation:daydetailSlideDown 200ms ease forwards;}
 .daydetail-accent{height:3px;background:var(--mod-nutrition);flex-shrink:0;}
 .daydetail-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 16px 12px;flex-shrink:0;border-bottom:0.5px solid var(--b1);}
@@ -2196,7 +2200,7 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 @keyframes pianov4DaySlideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
 @keyframes pianov4DaySlideDown{from{transform:translateY(0);}to{transform:translateY(100%);}}
 .pianov4-day-overlay{position:fixed;inset:0;background:rgba(var(--nero-rgb),.4);z-index:1500;display:flex;align-items:stretch;justify-content:center;}
-.pianov4-day-screen{background:var(--bg);width:100%;height:100%;max-width:520px;overflow-y:auto;animation:pianov4DaySlideUp 240ms cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;-webkit-overflow-scrolling:touch;}
+.pianov4-day-screen{background:var(--bg);width:100%;height:100%;max-width:520px;overflow-y:auto;animation:pianov4DaySlideUp 240ms var(--curva-entra);display:flex;flex-direction:column;-webkit-overflow-scrolling:touch;}
 .pianov4-day-screen.dismissing{animation:pianov4DaySlideDown 200ms ease forwards;}
 .pianov4-day-header{position:relative;flex-shrink:0;padding:max(20px,env(safe-area-inset-top)) 20px 16px;border-bottom:0.5px solid var(--b1);}
 .pianov4-day-accent-bar{position:absolute;top:0;left:0;right:0;height:4px;background:var(--mod-nutrition);}
@@ -2287,7 +2291,7 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 @keyframes pianov4SubstSlideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
 @keyframes pianov4SubstSlideDown{from{transform:translateY(0);}to{transform:translateY(100%);}}
 .pianov4-subst-overlay{position:fixed;inset:0;background:rgba(var(--nero-rgb),.5);z-index:1600;display:flex;align-items:flex-end;justify-content:center;}
-.pianov4-subst-screen{background:var(--bg);width:100%;max-width:520px;max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;animation:pianov4SubstSlideUp 240ms cubic-bezier(.16,1,.3,1);padding-bottom:env(safe-area-inset-bottom);-webkit-overflow-scrolling:touch;}
+.pianov4-subst-screen{background:var(--bg);width:100%;max-width:520px;max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;animation:pianov4SubstSlideUp 240ms var(--curva-entra);padding-bottom:env(safe-area-inset-bottom);-webkit-overflow-scrolling:touch;}
 .pianov4-subst-screen.dismissing{animation:pianov4SubstSlideDown 200ms ease forwards;}
 .pianov4-subst-handle{width:44px;height:5px;background:rgba(var(--nero-rgb),.15);border-radius:3px;margin:10px auto 0;}
 .pianov4-subst-header{padding:16px 20px 12px;position:relative;border-bottom:1px solid rgba(var(--nero-rgb),.06);}
@@ -2309,7 +2313,7 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 /* Bottom sheet con stepper +/- 0.1 kg + tap su numero per keyboard iOS.    */
 /* Riusa keyframes pianov4SubstSlideUp/Down già definiti sopra.             */
 .pianov4-weighin-overlay{position:fixed;inset:0;background:rgba(var(--ombra-rgb),0.46);z-index:1650;display:flex;align-items:flex-end;justify-content:center;}
-.pianov4-weighin-screen{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;animation:pianov4SubstSlideUp 240ms cubic-bezier(.16,1,.3,1);padding-bottom:env(safe-area-inset-bottom);position:relative;overflow:hidden;}
+.pianov4-weighin-screen{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;animation:pianov4SubstSlideUp 240ms var(--curva-entra);padding-bottom:env(safe-area-inset-bottom);position:relative;overflow:hidden;}
 .pianov4-weighin-screen.dismissing{animation:pianov4SubstSlideDown 200ms ease forwards;}
 .pianov4-weighin-band{position:absolute;top:0;left:0;right:0;height:3px;background:var(--acc);z-index:1;}
 .pianov4-weighin-handle{width:44px;height:5px;background:rgba(var(--nero-rgb),.15);border-radius:3px;margin:14px auto 0;}
@@ -2355,7 +2359,7 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
 
 /* ─── STEP D.2 — Bottom sheet selettore frequenza pesate (componente riusabile) ─── */
 .weight-freq-overlay{position:fixed;inset:0;background:rgba(var(--ombra-rgb),0.46);z-index:1660;display:flex;align-items:flex-end;justify-content:center;}
-.weight-freq-screen{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;animation:pianov4SubstSlideUp 240ms cubic-bezier(.16,1,.3,1);padding-bottom:env(safe-area-inset-bottom);position:relative;overflow:hidden;}
+.weight-freq-screen{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;animation:pianov4SubstSlideUp 240ms var(--curva-entra);padding-bottom:env(safe-area-inset-bottom);position:relative;overflow:hidden;}
 .weight-freq-screen.dismissing{animation:pianov4SubstSlideDown 200ms ease forwards;}
 .weight-freq-band{position:absolute;top:0;left:0;right:0;height:3px;background:var(--acc);z-index:1;}
 .weight-freq-handle{width:44px;height:5px;background:rgba(var(--nero-rgb),.15);border-radius:3px;margin:14px auto 0;}
@@ -2415,7 +2419,7 @@ html.v5 #page-home .conf-riquadro{margin:14px 0 0;}
    ═══════════════════════════════════════════════════════════ */
 @keyframes pianov4WelcomeFadeIn{from{opacity:0;}to{opacity:1;}}
 @keyframes pianov4WelcomeFadeOut{from{opacity:1;}to{opacity:0;}}
-.pianov4-welcome-overlay{position:fixed;inset:0;background:var(--bg);z-index:1700;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:pianov4WelcomeFadeIn 220ms cubic-bezier(.16,1,.3,1);}
+.pianov4-welcome-overlay{position:fixed;inset:0;background:var(--bg);z-index:1700;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:pianov4WelcomeFadeIn 220ms var(--curva-entra);}
 .pianov4-welcome-overlay.dismissing{animation:pianov4WelcomeFadeOut 180ms ease forwards;}
 .pianov4-welcome-scroll{min-height:100%;display:flex;flex-direction:column;padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));max-width:540px;margin:0 auto;box-sizing:border-box;}
 
@@ -3091,7 +3095,7 @@ html.v5 .hs-bordo{fill:none;stroke-width:2.5;}
 html.v5 .hs-b-ci{stroke:var(--h-ci);} html.v5 .hs-b-tr{stroke:var(--h-tr);} html.v5 .hs-b-co{stroke:var(--h-co);}
 html.v5 .hs-p-ci{fill:var(--h-ci);} html.v5 .hs-p-tr{fill:var(--h-tr);} html.v5 .hs-p-co{fill:var(--h-co);} html.v5 .hs-p-ora{fill:url(#hs-righe);}
 html.v5 .hs-r1{fill:var(--h-ora);} html.v5 .hs-r2{fill:var(--h-ora-2);}
-html.v5 .hs-sale{animation:hs-sale .7s cubic-bezier(.2,.8,.3,1) both;}
+html.v5 .hs-sale{animation:hs-sale .7s var(--curva-acqua) both;}
 @keyframes hs-sale{from{transform:translateY(var(--su));}to{transform:none;}}
 @media(prefers-reduced-motion:reduce){html.v5 .hs-sale{animation:none;}}
 html.v5 .hs-testi{position:absolute;top:0;height:300px;text-align:center;font-size:15px;font-weight:600;line-height:1.15;pointer-events:none;}
@@ -3199,7 +3203,8 @@ html.v5 .ns h2{font-size:20px;font-weight:800;font-stretch:108%;line-height:1.15
 html.v5 .ns small{display:block;font-size:14px;font-weight:400;color:var(--h-t2);}
 html.v5 .ns-schede{position:relative;z-index:2;display:flex;gap:4px;margin:10px -6px 0;}
 html.v5 .ns-schede button{min-height:46px;padding:0 8px;border:0;background:none;font-size:16px;font-weight:600;color:var(--h-t2);cursor:pointer;}
-html.v5 .ns-schede .on{color:var(--h-t);font-weight:800;box-shadow:inset 0 -3px var(--h-ci);}
+html.v5 .ns-schede .on{position:relative;color:var(--h-t);font-weight:800;}
+html.v5 .ns-schede .on:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--h-ci);transform-origin:0 50%;}
 html.v5 .ns-cor{display:flex;flex-direction:column;} html.v5 :is(.ns-sx,.ns-dx){display:contents;}
 html.v5 .ns-1{order:1;} html.v5 .ns-2{order:2;} html.v5 .ns-3{order:3;} html.v5 .ns-4{order:4;} html.v5 .ns-5{order:5;}
 /* il cerchio: esce dal bordo destro, i testi stanno a sinistra */
@@ -3449,3 +3454,28 @@ html.v5 .ns:not(.bs,.ts) .ns-schede{justify-content:space-between;gap:0;} html.v
 .rc-riga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:16px;} .rc-riga .inp{min-width:0;} .rc-riga .inp:first-child{grid-column:1/-1;} .rc-foglio p + .rc-lungo{margin-top:12px;}
 @media(max-width:374px){ html.v5 .ns:not(.bs,.ts) .ns-schede button{padding:0 2px;font-size:14px;} }
 @media(min-width:900px){ html.v5 .ns:not(.bs,.ts) .ns-schede{gap:4px;} html.v5 .rc-filtri{max-width:none;} html.v5 .rc-filtri button{flex:0 1 auto;padding:0 14px;} }
+
+/* ── Movimento (30 dicembre 2026; il resto in app/movimento.js) ──
+   Qui l'apertura dei fogli, la chiusura di quelli fissi e il tasto sotto il dito. I fogli dentro una pagina (Training) no: si ridisegnano ogni secondo. */
+@keyframes hs-velo{from{opacity:0;}}
+@keyframes hs-sale-foglio{from{transform:translateY(100%);}}
+@keyframes hs-apre-foglio{from{transform:translateY(10px) scale(.97);}}
+@keyframes hs-apre-schermo{from{opacity:0;transform:translateY(28px);}}
+html.v5 body > :is(.weight-modal,.info-modal-overlay){animation:hs-velo .16s var(--curva-esce);}
+html.v5 body > .weight-modal > .weight-modal-inner{animation:hs-sale-foglio .3s var(--curva-entra);}
+html.v5 body > .info-modal-overlay > *{animation:hs-apre-foglio .24s var(--curva-entra);}
+html.v5 body > .pkg-editor-overlay{animation:hs-apre-schermo .28s var(--curva-entra);}
+/* i fogli fissi si nascondono con display:none: dove il browser lo sa fare svaniscono, altrove spariscono come prima */
+html.v5 body > .weight-modal{transition:opacity .17s var(--curva-esce),display .17s allow-discrete;}
+html.v5 body > .weight-modal > .weight-modal-inner{transition:transform .17s var(--curva-esce);}
+html.v5 body > .weight-modal[style*="display: none"]{opacity:0;pointer-events:none;} html.v5 body > .weight-modal[style*="display: none"] > .weight-modal-inner{transform:translateY(32px);}
+/* la copia che svanisce e il foglio solo ridisegnato non rifanno l'apertura */
+html.v5 .mv-uscita{pointer-events:none;} html.v5 body > :is(.mv-uscita,.mv-fermo),html.v5 body > :is(.mv-uscita,.mv-fermo) > *{animation:none!important;}
+/* lo splash, una volta svanito, smette di pulsare: prima continuava invisibile per tutta la durata dell'app */
+html.v5 #splash.hide{visibility:hidden;transition:opacity .5s ease,transform .5s ease,visibility 0s .5s;} html.v5 #splash.hide *{animation:none;}
+html.v5 .hs :is(.hs-vai,.hs-btn,.hs-scorciatoie button,.ts-passo button,.ns-periodi button){transition:transform .14s var(--curva-esce),opacity .14s var(--curva-esce);}
+html.v5 .hs :is(.hs-vai,.hs-btn,.hs-scorciatoie button):active{transform:scale(.97);}
+/* «Riduci movimento» vale per tutta l'app, anche per le animazioni nate prima; restano solo le rotelline di attesa, che dicono «sto lavorando» */
+@media(prefers-reduced-motion:reduce){
+  html.v5 *:not(.loading,.bca-spin),html.v5 *:before,html.v5 *:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important;}
+}
