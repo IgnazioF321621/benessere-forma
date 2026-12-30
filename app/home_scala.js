@@ -15,7 +15,7 @@ const _HS_GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Ven
 
 // ── «Più tardi» e «Non oggi» ──
 // Un rinvio vale su questo telefono e solo per oggi: { giorno, voci: { 'seduta': minuto della giornata fino a cui tacere } }.
-// Più tardi = un'ora; Non oggi = fino a mezzanotte. La cosa rinviata non sparisce: resta nelle righe sotto. Un pasto si salta con saltaOggi.
+// Più tardi = un'ora; Non oggi = fino a mezzanotte. La cosa rinviata non sparisce: resta nelle righe sotto. Un pasto o gli integratori si saltano con saltaOggi.
 const HS_RINVIO_MIN = 60, HS_FINE_GIORNO = 24 * 60;
 function _hsRinviiChiave(){ return 'zt_rinvii_' + ((ST.user && ST.user.id) || 'anon'); }
 function _hsRinvii(){
@@ -46,8 +46,11 @@ async function homeConferma(id){
 }
 async function homeSalta(slot){
   if(_hsInCorso) return;
+  // Un gruppo di integratori («int-08:00») salta tutto insieme; uno alla volta sta in «Uno a uno» (feedback d865020f, 30 dicembre 2026)
+  const v = /^int-/.test(slot) ? confermaVoci().find(x => x.id === slot) : null, chiavi = v ? v.supps.map(s => 'int:' + s.local_id) : ['pasto:' + slot];
+  if(/^int-/.test(slot) && !v) { _hsRidisegna(); return; }
   _hsInCorso = slot; _hsRidisegna();
-  try { if(await saltaOggi(['pasto:' + slot], true)) showToast('Saltato per oggi', '👌'); }
+  try { if(await saltaOggi(chiavi, true)) showToast('Saltato per oggi', '👌'); }
   finally { _hsInCorso = null; chiudiAvvisiRisolti(); _hsRidisegna(); }
 }
 async function homeRimetti(chiave){
@@ -118,7 +121,7 @@ function _hsPrimaVoce(voci, rinviate){
 }
 function _hsAdessoIntegratori(v){
   return { tipo: v.titolo, titolo: v.supps.map(s => s.name).join(', '), perche: 'L\'orario è passato: se li hai presi, segnali.',
-    tasto: v.supps.length === 1 ? 'Preso' : 'Presi', fai: `homeConferma('${esc(v.id)}')`, voce: v.id, altri: [['Uno a uno', `homeCambia('${esc(v.id)}')`], ['Più tardi', `homeRinvia('${esc(v.id)}')`]] };
+    tasto: v.supps.length === 1 ? 'Preso' : 'Presi', fai: `homeConferma('${esc(v.id)}')`, voce: v.id, altri: [['Uno a uno', `homeCambia('${esc(v.id)}')`], ['Più tardi', `homeRinvia('${esc(v.id)}')`], ['Salta', `homeSalta('${esc(v.id)}')`]] };
 }
 function _hsAdesso(voci, cons, target){
   const rinviate = _hsRinviate();

@@ -186,6 +186,7 @@ function _dopoSerieBlocchi(sessionId, exName){
   try{ _unlockAudio(); }catch(e){}
   try{ playLongBeep(); }catch(e){}
   const altro = poi.voce.ex.name !== exName;
+  ST.tsPrepara = null;   // la scheda «Poi» riparte dal primo esercizio del blocco
   startTrainingCountdown(sec, poi.voce.ex.name, sessionId, { traEsercizi: altro, daEx: exName,
     blocco: { tag: poi.voce.tag, serie: poi.serie, di: Number(poi.voce.ex.sets) || 0, prepara: prepara ? { lettera: poi.blocco.lettera, attrezzi: poi.blocco.attrezzi } : null } });
 }
@@ -1709,6 +1710,7 @@ async function ensureRestGif(exName, exCode) {
   // il placeholder. Negli altri casi il prefetch e' silenzioso (cache letta al prossimo render).
   if (ST.page === 'training' && (
         (ST.trainCountdown && ST.trainCountdown.exName === exName) ||
+        (ST.trainCountdown && ST.tsPrepara === exName) ||   // scelto mentre si prepara il blocco
         (ST.trainExecOpen  && ST.trainExecOpen.exName  === exName) ||
         (ST.trainSession && ST.trainAdesso && ST.trainAdesso.exName === exName)   // la scheda «Adesso» ha la GIF (25 dicembre 2026)
       )) {
