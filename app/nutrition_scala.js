@@ -110,19 +110,22 @@ function nsApri(chiave){ ST.nsAperto = ST.nsAperto === chiave ? null : chiave; r
 
 // Il dettaglio di un gruppo di integratori: uno a uno, la dose, l'orario e «Togli» (le stesse scritture di prima)
 function _nsDettaglioSupp(ora, supps, presi){
+  const oggi = ST.activeDay === todayKey(), saltati = oggi ? rsSaltati(getDay(ST.activeDay)) : [];
   const orari = [...new Set(ST.supps.filter(x => x.active).map(x => x.slot).concat(supps.map(s => s.slot)))].filter(Boolean).sort();
   const righe = supps.map(s => {
-    const on = presi.includes(s.local_id), giorni = _suppDaysLeft(s);
-    const nota = [s.kcal ? `${fmtNum(s.kcal)} kcal` : '', Number(s.protein) > 0 ? `${_hsArr(s.protein)} g di proteine` : '', !s.active ? 'sospeso' : '', giorni === 0 ? 'finito' : giorni != null && giorni <= 7 ? `ne resta per ${_nsPiu(giorni, 'giorno', 'giorni')}` : ''].filter(Boolean).join(', ');
+    const on = presi.includes(s.local_id), via = !on && saltati.includes(s.local_id), giorni = _suppDaysLeft(s);
+    const nota = [via ? 'saltato oggi' : '', s.kcal ? `${fmtNum(s.kcal)} kcal` : '', Number(s.protein) > 0 ? `${_hsArr(s.protein)} g di proteine` : '', !s.active ? 'sospeso' : '', giorni === 0 ? 'finito' : giorni != null && giorni <= 7 ? `ne resta per ${_nsPiu(giorni, 'giorno', 'giorni')}` : ''].filter(Boolean).join(', ');
     return `<div class="ns-supp"><button class="ns-spunta${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${esc(s.name)}" onclick="nsSpunta('${s.local_id}')">${on ? '✓' : ''}</button>
       <span class="ns-supp-nome"><b>${esc(s.name)}</b>${nota ? `<small>${esc(nota)}</small>` : ''}</span>
       <label>Dose<input type="number" value="${parseFloat(s.dose_die) || 1}" step="0.5" min="0.5" onchange="liveDoseUpdateOggi('${s.local_id}',+this.value);saveOggiSuppDose('${s.local_id}',+this.value);renderOggi()"></label>
-      <label>Ora<select onchange="setSuppSlotOggi('${s.local_id}',this.value)">${orari.map(o => `<option${o === s.slot ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label></div>`;
+      <label>Ora<select onchange="setSuppSlotOggi('${s.local_id}',this.value)">${orari.map(o => `<option${o === s.slot ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>${oggi && s.active && !on ? `<button class="hs-link ns-salta" aria-label="${via ? 'Rimetti' : 'Salta'} ${esc(s.name)}" onclick="nsSalta('${s.local_id}', ${!via})">${via ? 'Rimetti' : 'Salta'}</button>` : ''}</div>`;
   }).join('');
   return `<div class="ns-aperto">${righe}<div class="ns-aperto-fine"><label>${supps.length > 1 ? 'Sposta tutti alle' : 'Sposta alle'}<input type="time" value="${esc(ora)}" onchange="updateSuppSlotTime('${esc(ora)}',this.value,'${supps.map(s => s.local_id).join(',')}')"></label>
     ${supps.some(s => presi.includes(s.local_id)) ? `<button class="hs-link" onclick="deleteSuppGroup('${esc(ora)}')">Togli dal giorno</button>` : ''}</div></div>`;
 }
 function nsSpunta(id){ const s = ST.supps.find(x => x.local_id === id); if(!s) return; rsImpostaSaltato(getDay(ST.activeDay), id, false); return toggleSuppTaken(id, s.name); }
+// «Salta» solo per oggi, un integratore alla volta: la stessa scrittura del foglio «Da confermare»; si rimette da qui o da «Saltato oggi»
+async function nsSalta(id, si){ if(await saltaOggi(['int:' + id], si) && si) showToast('Saltato per oggi', '👌'); chiudiAvvisiRisolti(); renderOggi(); }
 // «Presi»: tutti quelli del gruppo che mancano, sul giorno aperto
 async function nsPresi(ids){
   const day = getDay(ST.activeDay), da = ids.split(',').map(id => ST.supps.find(s => s.local_id === id)).filter(s => s && !day.suppsTaken.includes(s.local_id));

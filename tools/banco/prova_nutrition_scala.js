@@ -52,6 +52,15 @@ const pulito = (e) => /\bAI\b|NaN|undefined|null|Infinity/.test(e.textContent);
     // il gruppo degli integratori
     q('.ns-g [onclick^="nsApri(\'int-08:00"]').click(); await attendi(50);
     atteso('il gruppo si apre: spunta, dose, ora di ognuno e lo spostamento di tutti', ['nsSpunta(', 'liveDoseUpdateOggi(', 'setSuppSlotOggi(', 'updateSuppSlotTime('].map(fai), [2, 2, 2, 1]);
+    // «Salta» uno a uno e poi tutti insieme dalla scheda «Adesso» (feedback d865020f, 30 dicembre 2026)
+    await tocca('Salta', '.ns-supp');
+    atteso('«Salta» un integratore: resta l\'altro, niente scritto fra i presi', [W.confermaVoci().find(v => v.id === 'int-08:00').supps.map(s => s.name), W.getDay(OGGI).suppsTaken.length, tt('.ns-salta')], [['Vitamina D'], 0, ['Rimetti', 'Salta']]);
+    await tocca('Rimetti', '.ns-supp');
+    await tocca('Più tardi');
+    atteso('Adesso sono gli integratori, con «Salta» come nei pasti', [tt('.ns-adesso h2')[0], tt('.ns-adesso .hs-altri button')], ['Omega 3, Vitamina D', ['Uno a uno', 'Più tardi', 'Salta']]);
+    await tocca('Salta', '.ns-adesso');
+    atteso('«Salta» il gruppo: sta fra i saltati di oggi, nessuno preso', [W.saltatiOggi(), W.getDay(OGGI).suppsTaken.length], [['int:a1', 'int:a2'], 0]);
+    await W.saltaOggi(['int:a1', 'int:a2'], false); W.localStorage.removeItem('zt_rinvii_' + U); W.renderOggi();
     supa._calls.length = 0;
     await tocca('Presi');
     atteso('«Presi»: tutti e due segnati, scritti una volta l\'uno', [W.getDay(OGGI).suppsTaken.length, supa._calls.filter(c => c.table === 'supplements_log' && c.op !== 'select' && c.op !== 'delete').length], [2, 2]);
